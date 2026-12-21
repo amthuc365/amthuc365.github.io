@@ -3,535 +3,209 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ẩm thực 365 — Mỗi ngày một món ngon</title>
+  <title>Chat 365 — Firebase</title>
   <style>
     :root {
-      --bg: #faf7f2;
+      --bg: #f6f4f0;
       --card: #ffffff;
-      --text: #1f1d1a;
+      --text: #1c1b18;
       --muted: #6c665f;
       --accent: #c85a32;
-      --accent-soft: #f6e7e0;
-      --border: #e8e1d7;
-      --radius: 16px;
+      --border: #e4ddd3;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
     }
 
     header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(250, 247, 242, 0.92);
-      backdrop-filter: blur(10px);
+      background: var(--card);
       border-bottom: 1px solid var(--border);
-    }
-
-    .wrap {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 16px 20px;
-    }
-
-    .top-bar {
+      padding: 12px 16px;
       display: flex;
+      gap: 8px;
       flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
-
-    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
-    .brand span { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
-
-    .search-box {
-      flex: 1 1 260px;
-      max-width: 400px;
-      display: flex;
-      gap: 8px;
       align-items: center;
     }
 
-    .search-box input {
-      flex: 1;
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      margin-right: auto;
+    }
+
+    input, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+    }
+
+    input {
+      background: #fff;
+      color: var(--text);
       min-width: 0;
-      padding: 10px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      font-size: 0.95rem;
-      color: var(--text);
-      outline: none;
     }
 
-    .search-box input:focus { border-color: var(--accent); }
+    .small-input { width: 120px; }
 
-    .search-btn {
-      border: none;
+    button {
       background: var(--accent);
       color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .clear-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      padding: 10px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .hero { padding: 24px 0 10px; }
-    .hero-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 280px 1fr;
-    }
-
-    .hero-img {
-      width: 100%;
-      height: 100%;
-      min-height: 190px;
-      object-fit: cover;
-      background: var(--accent-soft);
-      display: block;
-    }
-
-    .hero-content {
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .hero-tag {
-      display: inline-block;
-      width: fit-content;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 0.8rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .hero h2 { margin: 0; font-size: 1.35rem; }
-    .hero p { margin: 0; color: var(--muted); font-size: 0.94rem; }
-
-    .btn {
-      width: fit-content;
-      margin-top: 6px;
       border: none;
-      background: var(--accent);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .filters {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 14px 0 6px;
-      scrollbar-width: none;
-    }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .chip.active {
-      background: var(--text);
-      color: #fff;
-      border-color: var(--text);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 16px;
-      padding: 14px 0 40px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
-
-    .card-img {
-      width: 100%;
-      height: 175px;
-      object-fit: cover;
-      background: var(--accent-soft);
-      display: block;
-    }
-
-    .card-body {
+    #messages {
+      flex: 1;
+      overflow-y: auto;
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      flex: 1;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 82%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 13px;
+      align-self: flex-start;
+    }
+
+    .msg.mine {
+      align-self: flex-end;
+      background: #f9ebe5;
+      border-color: #ecc6b7;
     }
 
     .meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
+      margin-bottom: 4px;
     }
 
-    .badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .card h3 { margin: 0; font-size: 1.08rem; }
-    .card p { margin: 0; color: var(--muted); font-size: 0.9rem; flex: 1; }
-
-    .empty, .error-box {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-    }
-
-    dialog {
-      width: min(560px, calc(100% - 28px));
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0;
+    form {
       background: var(--card);
-      color: var(--text);
-    }
-
-    dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
-
-    .modal-img {
-      width: 100%;
-      height: 220px;
-      object-fit: cover;
-      display: block;
-      background: var(--accent-soft);
-    }
-
-    .modal-body { padding: 20px 22px 24px; }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: start;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-
-    .modal-head h3 { margin: 4px 0 0; font-size: 1.25rem; }
-
-    .close-btn {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      border-radius: 10px;
-      padding: 6px 11px;
-      cursor: pointer;
-    }
-
-    .modal-body h4 { margin: 14px 0 6px; font-size: 0.95rem; }
-    .modal-body ul, .modal-body ol {
-      margin: 0;
-      padding-left: 20px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    footer {
       border-top: 1px solid var(--border);
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-      padding: 22px 16px 36px;
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
     }
 
-    @media (max-width: 680px) {
-      .hero-card { grid-template-columns: 1fr; }
-      .hero-img { height: 200px; }
-    }
+    #msgInput { flex: 1; }
   </style>
 </head>
 <body>
   <header>
-    <div class="wrap top-bar">
-      <div class="brand">
-        <h1>Ẩm thực 365</h1>
-        <span>Mỗi ngày 1 món</span>
-      </div>
-      <form class="search-box" id="searchForm" role="search">
-        <input id="searchInput" type="search" placeholder="Tìm món ăn, nguyên liệu..." />
-        <button class="clear-btn" id="clearSearchBtn" type="button" hidden>Xóa</button>
-        <button class="search-btn" type="submit">Tìm</button>
-      </form>
-    </div>
+    <h1>Chat 365</h1>
+    <input id="roomInput" class="small-input" value="chung" placeholder="Phòng" />
+    <input id="nameInput" class="small-input" placeholder="Tên bạn" />
+    <button id="joinBtn" type="button">Vào phòng</button>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <div class="hero-card">
-        <img id="featuredImg" class="hero-img" alt="Món gợi ý hôm nay" />
-        <div class="hero-content">
-          <div class="hero-tag" id="dayLabel">Món gợi ý hôm nay</div>
-          <h2 id="featuredTitle">Đang tải dữ liệu...</h2>
-          <p id="featuredDesc"></p>
-          <button class="btn" id="openFeaturedBtn" type="button">Xem công thức</button>
-        </div>
-      </div>
-    </section>
+  <main id="messages"></main>
 
-    <nav class="filters" id="filterBar" aria-label="Bộ lọc bữa ăn"></nav>
+  <form id="chatForm">
+    <input id="msgInput" placeholder="Nhập tin nhắn..." autocomplete="off" required />
+    <button type="submit">Gửi</button>
+  </form>
 
-    <section class="grid" id="dishGrid"></section>
-    <div class="empty" id="emptyState" hidden>Không tìm thấy món phù hợp. Thử từ khóa khác nhé.</div>
-    <div class="error-box" id="errorState" hidden>
-      Không tải được <code>recipes.json</code>. Hãy kiểm tra file nằm cùng thư mục với <code>index.html</code> và chạy qua máy chủ web (như GitHub Pages).
-    </div>
-  </main>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase, ref, push, onChildAdded, query, limitToLast, off
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-  <dialog id="recipeModal">
-    <img id="modalImg" class="modal-img" alt="" />
-    <div class="modal-body">
-      <div class="modal-head">
-        <div>
-          <span class="badge" id="modalCategory"></span>
-          <h3 id="modalTitle"></h3>
-        </div>
-        <button class="close-btn" id="closeModalBtn" type="button">Đóng</button>
-      </div>
-      <p id="modalDesc" style="color: var(--muted); margin: 0;"></p>
-      <h4>Nguyên liệu</h4>
-      <ul id="modalIngredients"></ul>
-      <h4>Cách làm nhanh</h4>
-      <ol id="modalSteps"></ol>
-    </div>
-  </dialog>
+    // Thay bằng cấu hình thật từ Firebase Console
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
 
-  <footer>
-    Copyright By Vũ Trí Đức.
-  </footer>
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
-  <script>
-    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-        <rect width="800" height="500" fill="#f6e7e0"/>
-        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#c85a32" font-family="sans-serif" font-size="28">Ẩm thực 365</text>
-      </svg>`
-    );
+    const roomInput = document.getElementById("roomInput");
+    const nameInput = document.getElementById("nameInput");
+    const joinBtn = document.getElementById("joinBtn");
+    const messagesEl = document.getElementById("messages");
+    const chatForm = document.getElementById("chatForm");
+    const msgInput = document.getElementById("msgInput");
 
-    let recipes = [];
-    let categories = ["Tất cả"];
-    let activeCategory = "Tất cả";
-    let searchQuery = "";
+    nameInput.value = localStorage.getItem("chat_name") || "Khách";
 
-    const filterBar = document.getElementById("filterBar");
-    const dishGrid = document.getElementById("dishGrid");
-    const emptyState = document.getElementById("emptyState");
-    const errorState = document.getElementById("errorState");
-    const searchForm = document.getElementById("searchForm");
-    const searchInput = document.getElementById("searchInput");
-    const clearSearchBtn = document.getElementById("clearSearchBtn");
-    const modal = document.getElementById("recipeModal");
+    let currentRef = null;
 
-    function bindFallback(imgEl, src) {
-      imgEl.src = src || FALLBACK_IMG;
-      imgEl.onerror = () => {
-        imgEl.onerror = null;
-        imgEl.src = FALLBACK_IMG;
-      };
+    function escapeText(str) {
+      const div = document.createElement("div");
+      div.textContent = str || "";
+      return div.innerHTML;
     }
 
-    function renderFeatured() {
-      if (!recipes.length) return;
-      const day = new Date().getDate();
-      const featured = recipes[day % recipes.length];
-      document.getElementById("dayLabel").textContent = `Gợi ý ngày ${day}`;
-      document.getElementById("featuredTitle").textContent = featured.name;
-      document.getElementById("featuredDesc").textContent = `${featured.desc} (${featured.time})`;
-      const heroImg = document.getElementById("featuredImg");
-      heroImg.alt = featured.name;
-      bindFallback(heroImg, featured.image);
-      document.getElementById("openFeaturedBtn").onclick = () => openModal(featured);
-    }
+    function subscribeRoom() {
+      if (currentRef) off(currentRef);
+      messagesEl.innerHTML = "";
 
-    function renderFilters() {
-      filterBar.innerHTML = "";
-      categories.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (cat === activeCategory ? " active" : "");
-        btn.textContent = cat;
-        btn.onclick = () => {
-          activeCategory = cat;
-          renderFilters();
-          renderDishes();
-        };
-        filterBar.appendChild(btn);
-      });
-    }
+      const room = (roomInput.value.trim() || "chung").replace(/[.#$/[\]]/g, "_");
+      roomInput.value = room;
+      currentRef = query(ref(db, `rooms/${room}/messages`), limitToLast(50));
 
-    function openModal(recipe) {
-      const modalImg = document.getElementById("modalImg");
-      modalImg.alt = recipe.name;
-      bindFallback(modalImg, recipe.image);
-
-      document.getElementById("modalCategory").textContent = `${recipe.category} · ${recipe.time}`;
-      document.getElementById("modalTitle").textContent = recipe.name;
-      document.getElementById("modalDesc").textContent = recipe.desc;
-
-      document.getElementById("modalIngredients").innerHTML =
-        recipe.ingredients.map((i) => `<li>${i}</li>`).join("");
-      document.getElementById("modalSteps").innerHTML =
-        recipe.steps.map((s) => `<li>${s}</li>`).join("");
-
-      modal.showModal();
-    }
-
-    function renderDishes() {
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = recipes.filter((r) => {
-        const matchCat = activeCategory === "Tất cả" || r.category === activeCategory;
-        const matchText =
-          !q ||
-          r.name.toLowerCase().includes(q) ||
-          r.desc.toLowerCase().includes(q) ||
-          r.ingredients.some((i) => i.toLowerCase().includes(q));
-        return matchCat && matchText;
-      });
-
-      dishGrid.innerHTML = "";
-      emptyState.hidden = filtered.length > 0;
-
-      filtered.forEach((recipe) => {
-        const card = document.createElement("article");
-        card.className = "card";
-
-        const img = document.createElement("img");
-        img.className = "card-img";
-        img.loading = "lazy";
-        img.alt = recipe.name;
-        bindFallback(img, recipe.image);
-
-        const body = document.createElement("div");
-        body.className = "card-body";
-        body.innerHTML = `
-          <div class="meta">
-            <span class="badge">${recipe.category}</span>
-            <span>${recipe.time}</span>
-          </div>
-          <h3>${recipe.name}</h3>
-          <p>${recipe.desc}</p>
+      onChildAdded(currentRef, (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        const myName = (nameInput.value.trim() || "Khách");
+        const div = document.createElement("div");
+        div.className = "msg" + (data.sender === myName ? " mine" : "");
+        const time = data.createdAt
+          ? new Date(data.createdAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+          : "";
+        div.innerHTML = `
+          <div class="meta"><strong>${escapeText(data.sender)}</strong> · ${time}</div>
+          <div>${escapeText(data.text)}</div>
         `;
-
-        card.append(img, body);
-        card.onclick = () => openModal(recipe);
-        dishGrid.appendChild(card);
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
       });
     }
 
-    function syncSearchUI() {
-      clearSearchBtn.hidden = searchInput.value.trim().length === 0;
-    }
-
-    async function init() {
-      try {
-        const res = await fetch("./recipes.json", { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        recipes = Array.isArray(data.recipes) ? data.recipes : [];
-        categories = Array.isArray(data.categories) && data.categories.length
-          ? data.categories
-          : ["Tất cả", ...new Set(recipes.map((r) => r.category))];
-
-        renderFeatured();
-        renderFilters();
-        renderDishes();
-      } catch (err) {
-        console.error(err);
-        errorState.hidden = false;
-        document.getElementById("featuredTitle").textContent = "Chưa tải được danh sách món";
-      }
-    }
-
-    searchInput.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      syncSearchUI();
-      renderDishes();
+    joinBtn.addEventListener("click", () => {
+      localStorage.setItem("chat_name", nameInput.value.trim() || "Khách");
+      subscribeRoom();
     });
 
-    searchForm.addEventListener("submit", (e) => {
+    chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      searchQuery = searchInput.value;
-      syncSearchUI();
-      renderDishes();
-      dishGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+      const text = msgInput.value.trim();
+      const sender = (nameInput.value.trim() || "Khách");
+      const room = (roomInput.value.trim() || "chung").replace(/[.#$/[\]]/g, "_");
+      if (!text) return;
+
+      localStorage.setItem("chat_name", sender);
+      await push(ref(db, `rooms/${room}/messages`), {
+        sender,
+        text,
+        createdAt: Date.now()
+      });
+      msgInput.value = "";
     });
 
-    clearSearchBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      searchQuery = "";
-      syncSearchUI();
-      renderDishes();
-      searchInput.focus();
-    });
-
-    document.getElementById("closeModalBtn").onclick = () => modal.close();
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) modal.close();
-    });
-
-    init();
+    subscribeRoom();
   </script>
 </body>
 </html>
