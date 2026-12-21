@@ -58,9 +58,17 @@
     .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
     .brand span { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
 
-    .search-box { flex: 1 1 240px; max-width: 360px; }
+    .search-box {
+      flex: 1 1 260px;
+      max-width: 400px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     .search-box input {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       padding: 10px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -69,7 +77,31 @@
       color: var(--text);
       outline: none;
     }
+
     .search-box input:focus { border-color: var(--accent); }
+
+    .search-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .clear-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
     .hero { padding: 24px 0 10px; }
     .hero-card {
@@ -278,9 +310,11 @@
         <h1>Ẩm thực 365</h1>
         <span>Mỗi ngày 1 món</span>
       </div>
-      <div class="search-box">
+      <form class="search-box" id="searchForm" role="search">
         <input id="searchInput" type="search" placeholder="Tìm món ăn, nguyên liệu..." />
-      </div>
+        <button class="clear-btn" id="clearSearchBtn" type="button" hidden>Xóa</button>
+        <button class="search-btn" type="submit">Tìm</button>
+      </form>
     </div>
   </header>
 
@@ -345,7 +379,9 @@
     const dishGrid = document.getElementById("dishGrid");
     const emptyState = document.getElementById("emptyState");
     const errorState = document.getElementById("errorState");
+    const searchForm = document.getElementById("searchForm");
     const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
     const modal = document.getElementById("recipeModal");
 
     function bindFallback(imgEl, src) {
@@ -444,6 +480,10 @@
       });
     }
 
+    function syncSearchUI() {
+      clearSearchBtn.hidden = searchInput.value.trim().length === 0;
+    }
+
     async function init() {
       try {
         const res = await fetch("./recipes.json", { cache: "no-store" });
@@ -466,7 +506,24 @@
 
     searchInput.addEventListener("input", (e) => {
       searchQuery = e.target.value;
+      syncSearchUI();
       renderDishes();
+    });
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      searchQuery = searchInput.value;
+      syncSearchUI();
+      renderDishes();
+      dishGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      syncSearchUI();
+      renderDishes();
+      searchInput.focus();
     });
 
     document.getElementById("closeModalBtn").onclick = () => modal.close();
