@@ -16,9 +16,7 @@
       --radius: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -57,23 +55,10 @@
       gap: 10px;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      letter-spacing: -0.02em;
-    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .brand span { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
 
-    .brand span {
-      font-size: 0.85rem;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .search-box {
-      flex: 1 1 240px;
-      max-width: 360px;
-    }
-
+    .search-box { flex: 1 1 240px; max-width: 360px; }
     .search-box input {
       width: 100%;
       padding: 10px 14px;
@@ -84,62 +69,60 @@
       color: var(--text);
       outline: none;
     }
+    .search-box input:focus { border-color: var(--accent); }
 
-    .search-box input:focus {
-      border-color: var(--accent);
-    }
-
-    .hero {
-      padding: 28px 0 12px;
-    }
-
+    .hero { padding: 24px 0 10px; }
     .hero-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+    }
+
+    .hero-img {
+      width: 100%;
+      height: 100%;
+      min-height: 190px;
+      object-fit: cover;
+      background: var(--accent-soft);
+      display: block;
+    }
+
+    .hero-content {
+      padding: 20px 22px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
     }
 
     .hero-tag {
       display: inline-block;
+      width: fit-content;
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 600;
       font-size: 0.8rem;
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 8px;
     }
 
-    .hero h2 {
-      margin: 0 0 6px;
-      font-size: 1.4rem;
-    }
-
-    .hero p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
+    .hero h2 { margin: 0; font-size: 1.35rem; }
+    .hero p { margin: 0; color: var(--muted); font-size: 0.94rem; }
 
     .btn {
+      width: fit-content;
+      margin-top: 6px;
       border: none;
       background: var(--accent);
       color: #fff;
-      padding: 11px 18px;
+      padding: 10px 16px;
       border-radius: 12px;
       font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    .btn:hover {
-      opacity: 0.92;
     }
 
     .filters {
@@ -178,17 +161,29 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 10px;
       cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+    .card-img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      background: var(--accent-soft);
+      display: block;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
     }
 
     .meta {
@@ -206,21 +201,12 @@
       font-weight: 600;
     }
 
-    .card h3 {
-      margin: 0;
-      font-size: 1.1rem;
-    }
+    .card h3 { margin: 0; font-size: 1.08rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.9rem; flex: 1; }
 
-    .card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-      flex: 1;
-    }
-
-    .empty {
+    .empty, .error-box {
       text-align: center;
-      padding: 40px 16px;
+      padding: 36px 16px;
       color: var(--muted);
     }
 
@@ -233,26 +219,27 @@
       color: var(--text);
     }
 
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.45);
+    dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+
+    .modal-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      background: var(--accent-soft);
     }
 
-    .modal-body {
-      padding: 22px;
-    }
+    .modal-body { padding: 20px 22px 24px; }
 
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: start;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .modal-head h3 {
-      margin: 0;
-      font-size: 1.25rem;
-    }
+    .modal-head h3 { margin: 4px 0 0; font-size: 1.25rem; }
 
     .close-btn {
       border: 1px solid var(--border);
@@ -262,13 +249,8 @@
       cursor: pointer;
     }
 
-    .modal-body h4 {
-      margin: 14px 0 6px;
-      font-size: 0.95rem;
-    }
-
-    .modal-body ul,
-    .modal-body ol {
+    .modal-body h4 { margin: 14px 0 6px; font-size: 0.95rem; }
+    .modal-body ul, .modal-body ol {
       margin: 0;
       padding-left: 20px;
       color: var(--muted);
@@ -281,6 +263,11 @@
       color: var(--muted);
       font-size: 0.85rem;
       padding: 22px 16px 36px;
+    }
+
+    @media (max-width: 680px) {
+      .hero-card { grid-template-columns: 1fr; }
+      .hero-img { height: 200px; }
     }
   </style>
 </head>
@@ -300,12 +287,13 @@
   <main class="wrap">
     <section class="hero">
       <div class="hero-card">
-        <div>
+        <img id="featuredImg" class="hero-img" alt="Món gợi ý hôm nay" />
+        <div class="hero-content">
           <div class="hero-tag" id="dayLabel">Món gợi ý hôm nay</div>
-          <h2 id="featuredTitle">Đang tải...</h2>
+          <h2 id="featuredTitle">Đang tải dữ liệu...</h2>
           <p id="featuredDesc"></p>
+          <button class="btn" id="openFeaturedBtn" type="button">Xem công thức</button>
         </div>
-        <button class="btn" id="openFeaturedBtn" type="button">Xem công thức</button>
       </div>
     </section>
 
@@ -313,9 +301,13 @@
 
     <section class="grid" id="dishGrid"></section>
     <div class="empty" id="emptyState" hidden>Không tìm thấy món phù hợp. Thử từ khóa khác nhé.</div>
+    <div class="error-box" id="errorState" hidden>
+      Không tải được <code>recipes.json</code>. Hãy kiểm tra file nằm cùng thư mục với <code>index.html</code> và chạy qua máy chủ web (như GitHub Pages).
+    </div>
   </main>
 
   <dialog id="recipeModal">
+    <img id="modalImg" class="modal-img" alt="" />
     <div class="modal-body">
       <div class="modal-head">
         <div>
@@ -333,111 +325,53 @@
   </dialog>
 
   <footer>
-    Ẩm thực 365 — Gợi ý thực đơn gia đình gọn nhẹ, dễ nấu.
+    Ẩm thực 365 — Dữ liệu công thức tách riêng tại <code>recipes.json</code>.
   </footer>
 
   <script>
-    const RECIPES = [
-      {
-        id: 1,
-        name: "Cá chép kho riềng lá sấu",
-        category: "Món mặn",
-        time: "55 phút",
-        desc: "Thịt cá săn chắc, dậy mùi riềng giã và vị chua thanh nhẹ của lá sấu.",
-        ingredients: ["1 kg cá chép", "Riềng non thái lát", "Lá sấu tươi", "Nước màu, nước mắm, tiêu"],
-        steps: [
-          "Ướp cá với nước mắm, đường, hành khô và nước màu khoảng 20 phút.",
-          "Lót riềng dưới đáy nồi, xếp cá lên trên, thêm lá sấu và nước sôi xâm xấp.",
-          "Kho lửa nhỏ đến khi nước sánh lại rồi rắc thêm tiêu."
-        ]
-      },
-      {
-        id: 2,
-        name: "Bầu luộc chấm mắm tỏi ớt",
-        category: "Rau canh",
-        time: "12 phút",
-        desc: "Món ăn kèm thanh mát, giữ độ giòn ngọt tự nhiên cho bữa cơm đậm đà.",
-        ingredients: ["1 quả bầu xanh", "Nước mắm ngon", "Tỏi, ớt, chanh"],
-        steps: [
-          "Gọt vỏ bầu, cắt khúc vừa ăn.",
-          "Thả vào nước đang sôi có chút muối, luộc 5–7 phút rồi vớt ra để ráo.",
-          "Pha nước mắm tỏi ớt chanh ăn kèm khi còn ấm."
-        ]
-      },
-      {
-        id: 3,
-        name: "Thịt gà rang sả hành khô",
-        category: "Món mặn",
-        time: "30 phút",
-        desc: "Thơm nồng mùi sả và hành phi, hợp ăn cùng cơm trắng nóng.",
-        ingredients: ["600g thịt gà chặt miếng", "3–4 nhánh sả", "Hành khô", "Nước mắm, dầu ăn"],
-        steps: [
-          "Phi thơm sả băm và hành khô, cho gà vào đảo săn.",
-          "Nêm gia vị, đậy nắp rim lửa vừa cho gà thấm.",
-          "Mở vung đảo đến khi ráo nước và bám đều gia vị."
-        ]
-      },
-      {
-        id: 4,
-        name: "Thịt bò xào cần tây cà chua",
-        category: "Bữa trưa",
-        time: "18 phút",
-        desc: "Nhanh gọn, đủ đạm và rau cho ngày bận rộn.",
-        ingredients: ["250g thịt bò thái mỏng", "Cần tây", "2 quả cà chua", "Tỏi băm"],
-        steps: [
-          "Xào nhanh thịt bò trên lửa lớn rồi trút ra đĩa.",
-          "Xào cà chua cho mềm, thêm cần tây đảo đều.",
-          "Trút thịt bò lại chảo, đảo thêm 30 giây rồi tắt bếp."
-        ]
-      },
-      {
-        id: 5,
-        name: "Trứng chim bồ câu hấp",
-        category: "Bữa sáng",
-        time: "15 phút",
-        desc: "Nhẹ bụng, mềm mịn, dễ kết hợp với bánh mì hoặc cháo trắng.",
-        ingredients: ["10–12 quả trứng chim bồ câu", "Hành lá", "Nước tương, tiêu"],
-        steps: [
-          "Luộc trứng vừa chín tới, bóc vỏ.",
-          "Xếp vào bát, rưới nhẹ nước tương pha loãng và hành lá.",
-          "Hấp cách thủy 5 phút trước khi dùng."
-        ]
-      },
-      {
-        id: 6,
-        name: "Canh bí xanh nấu tôm khô",
-        category: "Rau canh",
-        time: "20 phút",
-        desc: "Nước canh trong, ngọt dịu, dễ ăn cả ngày hè lẫn ngày se lạnh.",
-        ingredients: ["1 quả bí xanh", "30g tôm khô ngâm mềm", "Hành ngò", "Gia vị"],
-        steps: [
-          "Rang nhẹ tôm khô rồi nấu với nước lọc khoảng 10 phút.",
-          "Cho bí xanh cắt lát vào nấu đến khi vừa chín tới.",
-          "Nêm gia vị, thêm hành ngò rồi tắt bếp."
-        ]
-      }
-    ];
+    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+        <rect width="800" height="500" fill="#f6e7e0"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#c85a32" font-family="sans-serif" font-size="28">Ẩm thực 365</text>
+      </svg>`
+    );
 
-    const CATEGORIES = ["Tất cả", "Món mặn", "Rau canh", "Bữa trưa", "Bữa sáng"];
+    let recipes = [];
+    let categories = ["Tất cả"];
     let activeCategory = "Tất cả";
     let searchQuery = "";
 
     const filterBar = document.getElementById("filterBar");
     const dishGrid = document.getElementById("dishGrid");
     const emptyState = document.getElementById("emptyState");
+    const errorState = document.getElementById("errorState");
     const searchInput = document.getElementById("searchInput");
     const modal = document.getElementById("recipeModal");
 
-    const dayIndex = new Date().getDate() % RECIPES.length;
-    const featured = RECIPES[dayIndex];
-    document.getElementById("dayLabel").textContent = `Gợi ý ngày ${new Date().getDate()}`;
-    document.getElementById("featuredTitle").textContent = featured.name;
-    document.getElementById("featuredDesc").textContent = `${featured.desc} (${featured.time})`;
-    document.getElementById("openFeaturedBtn").onclick = () => openModal(featured);
+    function bindFallback(imgEl, src) {
+      imgEl.src = src || FALLBACK_IMG;
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = FALLBACK_IMG;
+      };
+    }
+
+    function renderFeatured() {
+      if (!recipes.length) return;
+      const day = new Date().getDate();
+      const featured = recipes[day % recipes.length];
+      document.getElementById("dayLabel").textContent = `Gợi ý ngày ${day}`;
+      document.getElementById("featuredTitle").textContent = featured.name;
+      document.getElementById("featuredDesc").textContent = `${featured.desc} (${featured.time})`;
+      const heroImg = document.getElementById("featuredImg");
+      heroImg.alt = featured.name;
+      bindFallback(heroImg, featured.image);
+      document.getElementById("openFeaturedBtn").onclick = () => openModal(featured);
+    }
 
     function renderFilters() {
       filterBar.innerHTML = "";
-      CATEGORIES.forEach((cat) => {
+      categories.forEach((cat) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "chip" + (cat === activeCategory ? " active" : "");
@@ -452,22 +386,25 @@
     }
 
     function openModal(recipe) {
+      const modalImg = document.getElementById("modalImg");
+      modalImg.alt = recipe.name;
+      bindFallback(modalImg, recipe.image);
+
       document.getElementById("modalCategory").textContent = `${recipe.category} · ${recipe.time}`;
       document.getElementById("modalTitle").textContent = recipe.name;
       document.getElementById("modalDesc").textContent = recipe.desc;
 
-      const ingList = document.getElementById("modalIngredients");
-      ingList.innerHTML = recipe.ingredients.map((i) => `<li>${i}</li>`).join("");
-
-      const stepList = document.getElementById("modalSteps");
-      stepList.innerHTML = recipe.steps.map((s) => `<li>${s}</li>`).join("");
+      document.getElementById("modalIngredients").innerHTML =
+        recipe.ingredients.map((i) => `<li>${i}</li>`).join("");
+      document.getElementById("modalSteps").innerHTML =
+        recipe.steps.map((s) => `<li>${s}</li>`).join("");
 
       modal.showModal();
     }
 
     function renderDishes() {
       const q = searchQuery.trim().toLowerCase();
-      const filtered = RECIPES.filter((r) => {
+      const filtered = recipes.filter((r) => {
         const matchCat = activeCategory === "Tất cả" || r.category === activeCategory;
         const matchText =
           !q ||
@@ -483,7 +420,16 @@
       filtered.forEach((recipe) => {
         const card = document.createElement("article");
         card.className = "card";
-        card.innerHTML = `
+
+        const img = document.createElement("img");
+        img.className = "card-img";
+        img.loading = "lazy";
+        img.alt = recipe.name;
+        bindFallback(img, recipe.image);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+        body.innerHTML = `
           <div class="meta">
             <span class="badge">${recipe.category}</span>
             <span>${recipe.time}</span>
@@ -491,9 +437,31 @@
           <h3>${recipe.name}</h3>
           <p>${recipe.desc}</p>
         `;
+
+        card.append(img, body);
         card.onclick = () => openModal(recipe);
         dishGrid.appendChild(card);
       });
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("./recipes.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        recipes = Array.isArray(data.recipes) ? data.recipes : [];
+        categories = Array.isArray(data.categories) && data.categories.length
+          ? data.categories
+          : ["Tất cả", ...new Set(recipes.map((r) => r.category))];
+
+        renderFeatured();
+        renderFilters();
+        renderDishes();
+      } catch (err) {
+        console.error(err);
+        errorState.hidden = false;
+        document.getElementById("featuredTitle").textContent = "Chưa tải được danh sách món";
+      }
     }
 
     searchInput.addEventListener("input", (e) => {
@@ -506,8 +474,7 @@
       if (e.target === modal) modal.close();
     });
 
-    renderFilters();
-    renderDishes();
+    init();
   </script>
 </body>
 </html>
