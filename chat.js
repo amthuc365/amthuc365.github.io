@@ -42,6 +42,12 @@ const typingBar = document.getElementById("typingBar");
 const chatForm = document.getElementById("chatForm");
 const msgInput = document.getElementById("msgInput");
 
+const imageInput = document.getElementById("imageInput");
+const imagePreviewBar = document.getElementById("imagePreviewBar");
+const imagePreviewThumb = document.getElementById("imagePreviewThumb");
+const imagePreviewName = document.getElementById("imagePreviewName");
+const clearImageBtn = document.getElementById("clearImageBtn");
+
 // Nút đổi nhanh Sáng hồng / Tối (mặc định Sáng hồng)
 const themeBtn = document.createElement("button");
 themeBtn.type = "button";
@@ -78,6 +84,7 @@ let myTypingRef = null;
 let typingStopTimer = null;
 let typingRenderTimer = null;
 let latestTypingMap = {};
+let pendingImageData = "";
 
 // Theo dõi tin nhắn mới ở tất cả các phòng
 const unreadCounts = Object.fromEntries(ROOMS.map((r) => [r.id, 0]));
@@ -104,6 +111,11 @@ function escapeText(str) {
   const div = document.createElement("div");
   div.textContent = str || "";
   return div.innerHTML;
+}
+
+function sanitizeImageDataUrl(val) {
+  if (typeof val !== "string") return "";
+  return /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val) ? val : "";
 }
 
 function formatFullDateTime(ts) {
@@ -232,6 +244,70 @@ async function setTypingState(isTyping) {
   } catch (_) {}
 }
 
+function compressImageToDataUrl(file, maxSide = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxSide || height > maxSide) {
+          if (width >= height) {
+            height = Math.round((height * maxSide) / width);
+            width = maxSide;
+          } else {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function clearPendingImage() {
+  pendingImageData = "";
+  if (imageInput) imageInput.value = "";
+  if (imagePreviewThumb) imagePreviewThumb.removeAttribute("src");
+  if (imagePreviewBar) imagePreviewBar.hidden = true;
+}
+
+if (imageInput) {
+  imageInput.addEventListener("change", async () => {
+    const file = imageInput.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageToDataUrl(file);
+      if (compressed.length > 1_400_000) {
+        alert("Ảnh hơi lớn sau khi nén, hãy chọn ảnh nhẹ hơn.");
+        clearPendingImage();
+        return;
+      }
+      pendingImageData = compressed;
+      if (imagePreviewThumb) imagePreviewThumb.src = compressed;
+      if (imagePreviewName) imagePreviewName.textContent = file.name;
+      if (imagePreviewBar) imagePreviewBar.hidden = false;
+    } catch {
+      alert("Không đọc được ảnh này.");
+      clearPendingImage();
+    }
+  });
+}
+
+if (clearImageBtn) {
+  clearImageBtn.addEventListener("click", clearPendingImage);
+}
+
 function subscribeRoom() {
   if (currentMsgQuery) off(currentMsgQuery);
   if (currentTypingRef) off(currentTypingRef);
@@ -253,9 +329,16 @@ function subscribeRoom() {
     const div = document.createElement("div");
     div.className = "msg" + (data.sender === myName ? " mine" : "");
     const timeStr = formatFullDateTime(data.createdAt);
+    const safeImg = sanitizeImageDataUrl(data.imageData);
+    const text = (data.text || "").trim();
+    const photoHtml = safeImg
+      ? `<img class="msg-photo" src="${safeImg}" alt="Ảnh đính kèm" loading="lazy" />`
+      : "";
+
     div.innerHTML = `
       <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
-      <div>${escapeText(data.text)}</div>
+      ${text ? `<div>${escapeText(text)}</div>` : ""}
+      ${photoHtml}
     `;
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -302,19 +385,26 @@ chatForm.addEventListener("submit", async (e) => {
   const text = msgInput.value.trim();
   const sender = (nameInput.value.trim() || "Khách");
   const room = getRoom();
-  if (!text) return;
+  if (!text && !pendingImageData) return;
 
   clearTimeout(typingStopTimer);
   localStorage.setItem("chat_name", sender);
   const now = Date.now();
-  await push(ref(db, `rooms/${room}/messages`), {
-    sender,
-    text,
-    createdAt: now
-  });
-  markRoomAsRead(room, now);
-  await setTypingState(false);
-  msgInput.value = "";
+
+  try {
+    await push(ref(db, `rooms/${room}/messages`), {
+      sender,
+      text,
+      imageData: pendingImageData || "",
+      createdAt: now
+    });
+    markRoomAsRead(room, now);
+    await setTypingState(false);
+    clearPendingImage();
+    msgInput.value = "";
+  } catch (err) {
+    alert("Lỗi gửi tin nhắn: " + (err?.message || err));
+  }
 });
 
 typingRenderTimer = setInterval(renderTypingBar, 1000);
