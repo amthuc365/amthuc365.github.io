@@ -52,6 +52,7 @@
       mask-image: radial-gradient(circle at center, #000 45%, transparent 92%);
     }
 
+    /* Auth Card tối giản */
     .auth-box {
       position: relative;
       z-index: 1;
@@ -151,28 +152,23 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 10px 24px rgba(255, 77, 141, 0.32);
-      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
 
-    .btn-primary:hover:not(:disabled) {
+    .btn-primary:hover {
       transform: translateY(-1px);
       box-shadow: 0 14px 28px rgba(255, 77, 141, 0.38);
     }
 
-    .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
     .error-msg {
       color: var(--danger);
-      font-size: 12.5px;
+      font-size: 13px;
       margin-top: 12px;
       min-height: 18px;
       text-align: center;
-      word-break: break-word;
     }
 
+    /* Chat App */
     .chat-app {
       position: relative;
       z-index: 1;
@@ -281,26 +277,6 @@
         rgba(255, 250, 253, 0.55);
     }
 
-    .msg-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      animation: popIn 0.2s ease;
-    }
-
-    .msg-row.mine {
-      justify-content: flex-end;
-    }
-
-    .msg-row.other {
-      justify-content: flex-start;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(6px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
     .msg {
       max-width: 72%;
       padding: 11px 15px;
@@ -308,9 +284,16 @@
       line-height: 1.48;
       font-size: 14.5px;
       word-wrap: break-word;
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .msg.other {
+      align-self: flex-start;
       background: var(--bubble-other);
       color: var(--text);
       border: 1px solid var(--border);
@@ -319,6 +302,7 @@
     }
 
     .msg.mine {
+      align-self: flex-end;
       background: linear-gradient(135deg, #ff4d8d, #c084fc);
       color: #fff;
       border-bottom-right-radius: 6px;
@@ -332,53 +316,6 @@
       display: flex;
       gap: 8px;
       justify-content: space-between;
-    }
-
-    .msg-footer {
-      margin-top: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .like-btn {
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.9);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
-    }
-
-    .like-btn:hover {
-      transform: scale(1.06);
-      border-color: var(--pink);
-      color: var(--pink-deep);
-    }
-
-    .like-btn.liked {
-      background: var(--pink-soft);
-      border-color: rgba(255, 77, 141, 0.45);
-      color: var(--pink-deep);
-    }
-
-    .like-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: var(--pink-soft);
-      color: var(--pink-deep);
-      border: 1px solid rgba(255, 77, 141, 0.22);
     }
 
     .chat-status {
@@ -533,7 +470,6 @@
     const tabLogin = document.getElementById("tabLogin");
     const tabRegister = document.getElementById("tabRegister");
     const authForm = document.getElementById("authForm");
-    const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("password");
     const authSubmit = document.getElementById("authSubmit");
     const authError = document.getElementById("authError");
@@ -546,7 +482,6 @@
     const heartBtn = document.getElementById("heartBtn");
 
     let mode = "login";
-    let isSubmittingAuth = false;
     let unsubscribeMessages = null;
 
     function setMode(nextMode) {
@@ -570,16 +505,9 @@
 
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (isSubmittingAuth) return;
-
       authError.textContent = "";
-      const email = emailInput.value.trim();
+      const email = document.getElementById("email").value.trim();
       const password = passwordInput.value;
-
-      isSubmittingAuth = true;
-      authSubmit.disabled = true;
-      const prevLabel = authSubmit.textContent;
-      authSubmit.textContent = "Đang xử lý...";
 
       try {
         if (mode === "login") {
@@ -588,12 +516,7 @@
           await createUserWithEmailAndPassword(auth, email, password);
         }
       } catch (err) {
-        console.error("Auth error:", err);
-        authError.textContent = `${mapAuthError(err.code)} (${err.code || "unknown"})`;
-      } finally {
-        isSubmittingAuth = false;
-        authSubmit.disabled = false;
-        authSubmit.textContent = prevLabel;
+        authError.textContent = mapAuthError(err.code);
       }
     });
 
@@ -613,12 +536,8 @@
           return "Sai thông tin đăng nhập.";
         case "auth/weak-password":
           return "Mật khẩu tối thiểu 6 ký tự.";
-        case "auth/operation-not-allowed":
-          return "Chưa bật Email/Password trên Firebase.";
-        case "auth/network-request-failed":
-          return "Lỗi mạng hoặc bị chặn kết nối.";
         default:
-          return "Không thể xử lý.";
+          return "Thử lại sau.";
       }
     }
 
@@ -637,18 +556,6 @@
       return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
     }
 
-    async function toggleHeart(msgId, currentlyLiked) {
-      const user = auth.currentUser;
-      if (!user || !msgId) return;
-      try {
-        const heartRef = ref(db, `messages/${msgId}/hearts/${user.uid}`);
-        await set(heartRef, currentlyLiked ? null : true);
-      } catch (err) {
-        console.error("Toggle heart error:", err);
-        alert("Không thể thả tim: " + (err.code || err.message));
-      }
-    }
-
     function subscribeMessages(currentUid) {
       if (unsubscribeMessages) unsubscribeMessages();
 
@@ -658,9 +565,6 @@
       unsubscribeMessages = onValue(
         messagesQuery,
         (snapshot) => {
-          const nearBottom =
-            messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 90;
-
           messagesEl.innerHTML = "";
           if (!snapshot.exists()) {
             msgCountEl.textContent = "0 tin";
@@ -671,37 +575,76 @@
           let count = 0;
           snapshot.forEach((child) => {
             count += 1;
-            const msgId = child.key;
             const data = child.val() || {};
             const isMine = data.uid === currentUid;
-            const hearts = data.hearts && typeof data.hearts === "object" ? data.hearts : {};
-            const heartCount = Object.keys(hearts).length;
-            const likedByMe = Boolean(hearts[currentUid]);
-
-            const row = document.createElement("div");
-            row.className = `msg-row ${isMine ? "mine" : "other"}`;
-
-            const bubble = document.createElement("div");
-            bubble.className = `msg ${isMine ? "mine" : "other"}`;
-            bubble.innerHTML = `
+            const div = document.createElement("div");
+            div.className = `msg ${isMine ? "mine" : "other"}`;
+            div.innerHTML = `
               <div class="msg-meta">
                 <span>${escapeHTML(data.email || "")}</span>
                 <span>${escapeHTML(formatTime(data.createdAt))}</span>
               </div>
               <div>${escapeHTML(data.text || "")}</div>
             `;
+            messagesEl.appendChild(div);
+          });
 
-            if (!isMine) {
-              const footer = document.createElement("div");
-              footer.className = "msg-footer";
+          msgCountEl.textContent = `${count} tin`;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        },
+        (err) => {
+          console.error("Realtime DB read error:", err);
+          messagesEl.innerHTML = `<div class="chat-status" style="color:var(--danger);">Lỗi: ${escapeHTML(err.code || err.message)}</div>`;
+        }
+      );
+    }
 
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = `like-btn ${likedByMe ? "liked" : ""}`;
-              btn.title = likedByMe ? "Bỏ thả tim" : "Thả tim";
-              btn.innerHTML = `<span>${likedByMe ? "♥" : "♡"}</span><span>${heartCount || ""}</span>`;
-              btn.addEventListener("click", () => toggleHeart(msgId, likedByMe));
+    async function sendMessage(text) {
+      const user = auth.currentUser;
+      if (!user || !text) return;
+      try {
+        const newMsgRef = push(ref(db, "messages"));
+        await set(newMsgRef, {
+          text,
+          uid: user.uid,
+          email: user.email,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("Realtime DB write error:", err);
+        alert("Lỗi gửi tin: " + (err.code || err.message));
+      }
+    }
 
-              footer.appendChild(btn);
-              bubble.appendChild(footer);
-            } e
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text) return;
+      messageInput.value = "";
+      await sendMessage(text);
+    });
+
+    heartBtn.addEventListener("click", async () => {
+      await sendMessage("♥");
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authBox.style.display = "none";
+        chatApp.classList.add("active");
+        currentUserEmail.textContent = user.email;
+        subscribeMessages(user.uid);
+      } else {
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
+        messagesEl.innerHTML = "";
+        msgCountEl.textContent = "0 tin";
+        chatApp.classList.remove("active");
+        authBox.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
