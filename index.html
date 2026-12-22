@@ -2,613 +2,604 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SparkSwipe - Ghép đôi & Hẹn hò</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopeeLite - Sàn TMĐT Mini</title>
     <style>
         :root {
-            --bg: #0f172a;
-            --card-bg: #1e293b;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --like: #22c55e;
-            --nope: #ef4444;
-            --accent: #f43f5e;
+            --brand: #ee4d2d;
+            --brand-dark: #d73211;
+            --bg: #f5f5f5;
+            --card: #ffffff;
+            --text: #222222;
+            --muted: #757575;
+            --border: #e5e7eb;
         }
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-drag: none;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: var(--bg);
             color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            height: 100dvh;
-            display: flex;
-            justify-content: center;
-            overflow: hidden;
-        }
-        .app {
-            width: 100%;
-            max-width: 430px;
-            height: 100dvh;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            background: #111827;
+            padding-bottom: 40px;
         }
 
-        /* Header */
+        /* Header cam kiểu Shopee */
         header {
+            background: linear-gradient(180deg, #f53d2d, #f63);
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+        .topbar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+        .search-wrap {
+            flex: 1;
+            display: flex;
+            background: #fff;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .search-wrap input {
+            flex: 1;
+            border: none;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .search-wrap button {
+            background: var(--brand);
+            color: #fff;
+            border: none;
+            padding: 0 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .cart-btn {
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.35);
+            color: #fff;
+            padding: 9px 14px;
+            border-radius: 4px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 18px auto;
+            padding: 0 16px;
+        }
+
+        /* Banner Flash Sale */
+        .flash-bar {
+            background: var(--card);
+            border-radius: 8px;
             padding: 14px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-            z-index: 10;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            border-left: 5px solid var(--brand);
         }
-        .logo {
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: var(--accent);
-            letter-spacing: -0.5px;
+        .flash-title {
+            color: var(--brand);
+            font-weight: 900;
+            font-size: 1.1rem;
         }
-        .tabs {
-            display: flex;
-            gap: 8px;
-        }
-        .tab-btn {
-            background: rgba(255,255,255,0.08);
-            color: var(--text);
-            border: none;
-            padding: 7px 12px;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .tab-btn.active {
-            background: var(--accent);
+        .countdown {
+            background: #111827;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            font-size: 0.9rem;
         }
 
-        /* Deck khu vực vuốt thẻ */
-        .view {
-            flex: 1;
-            position: relative;
-            display: none;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        .view.active {
+        /* Danh mục */
+        .cats {
             display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 16px;
         }
-        .deck-wrap {
-            flex: 1;
-            position: relative;
-            margin: 14px;
+        .cat-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cat-btn.active {
+            background: var(--brand);
+            color: #fff;
+            border-color: var(--brand);
+        }
+
+        /* Lưới sản phẩm */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
         }
         .card {
-            position: absolute;
-            inset: 0;
-            border-radius: 20px;
+            background: var(--card);
+            border-radius: 6px;
             overflow: hidden;
-            background: var(--card-bg);
-            box-shadow: 0 18px 36px rgba(0,0,0,0.45);
-            touch-action: none;
-            cursor: grab;
-            transition: transform 0.25s ease, opacity 0.25s ease;
+            border: 1px solid transparent;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.15s, border-color 0.15s;
         }
-        .card.dragging {
-            transition: none;
-            cursor: grabbing;
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: var(--brand);
         }
-        .card img {
+        .thumb-wrap {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            background: #f3f4f6;
+            overflow: hidden;
+        }
+        .thumb-wrap img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            pointer-events: none;
         }
-        .card-overlay {
+        .discount-badge {
             position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.25) 45%, transparent 100%);
+            top: 0;
+            right: 0;
+            background: rgba(255, 212, 36, 0.95);
+            color: var(--brand-dark);
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 4px 8px;
+            border-bottom-left-radius: 6px;
+        }
+        .card-body {
+            padding: 12px;
             display: flex;
             flex-direction: column;
-            justify-content: flex-end;
-            padding: 20px;
-            pointer-events: none;
+            flex: 1;
+            justify-content: space-between;
+            gap: 10px;
         }
-        .name-age {
-            font-size: 1.65rem;
-            font-weight: 800;
-        }
-        .meta {
-            font-size: 0.9rem;
-            color: #cbd5e1;
-            margin: 4px 0 8px;
-        }
-        .bio {
+        .title {
             font-size: 0.92rem;
-            line-height: 1.4;
-            color: #f1f5f9;
-            margin-bottom: 10px;
+            font-weight: 600;
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
-        .tags {
+        .variants {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 5px;
+            margin-top: 6px;
         }
-        .tag {
-            background: rgba(255,255,255,0.16);
-            backdrop-filter: blur(4px);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-        }
-
-        /* Nhãn LIKE / NOPE */
-        .stamp {
-            position: absolute;
-            top: 28px;
-            padding: 6px 14px;
-            border: 4px solid;
-            border-radius: 8px;
-            font-size: 1.5rem;
-            font-weight: 900;
-            letter-spacing: 2px;
-            opacity: 0;
-            pointer-events: none;
-        }
-        .stamp.like {
-            left: 22px;
-            color: var(--like);
-            border-color: var(--like);
-            transform: rotate(-16deg);
-        }
-        .stamp.nope {
-            right: 22px;
-            color: var(--nope);
-            border-color: var(--nope);
-            transform: rotate(16deg);
-        }
-
-        /* Nút điều khiển */
-        .controls {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-            padding: 10px 0 22px;
-        }
-        .ctrl-btn {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            border: 2px solid rgba(255,255,255,0.15);
-            background: #1e293b;
-            font-size: 1.6rem;
+        .var-chip {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: #fff;
             cursor: pointer;
-            transition: transform 0.15s;
         }
-        .ctrl-btn:active { transform: scale(0.9); }
-        .ctrl-btn.nope { color: var(--nope); border-color: rgba(239,68,68,0.4); }
-        .ctrl-btn.like { color: var(--like); border-color: rgba(34,197,94,0.4); }
-        .ctrl-btn.rewind { width: 46px; height: 46px; font-size: 1.1rem; color: #fbbf24; }
+        .var-chip.active {
+            border-color: var(--brand);
+            color: var(--brand);
+            background: #fff5f2;
+            font-weight: 700;
+        }
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .price {
+            color: var(--brand);
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+        .sold {
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+        .add-btn {
+            width: 100%;
+            background: var(--brand);
+            color: #fff;
+            border: none;
+            padding: 9px;
+            border-radius: 4px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .add-btn:hover { background: var(--brand-dark); }
 
-        .empty-state {
+        /* Drawer Giỏ hàng */
+        .drawer-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 60;
+            justify-content: flex-end;
+        }
+        .drawer-bg.open { display: flex; }
+        .drawer {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
             height: 100%;
             display: flex;
             flex-direction: column;
+            padding: 20px;
+        }
+        .drawer-head {
+            display: flex;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 24px;
-            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
         }
-        .btn-reset {
-            margin-top: 14px;
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        /* Tab Matches & Chat */
-        .matches-list {
-            padding: 16px;
+        .cart-items {
+            flex: 1;
             overflow-y: auto;
+            padding: 12px 0;
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
-        .match-item {
+        .cart-row {
             display: flex;
+            gap: 10px;
             align-items: center;
-            gap: 12px;
-            background: var(--card-bg);
-            padding: 12px;
-            border-radius: 14px;
-            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 10px;
         }
-        .match-item img {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
+        .cart-row img {
+            width: 58px;
+            height: 58px;
+            border-radius: 6px;
             object-fit: cover;
         }
-        .chat-drawer {
-            position: absolute;
-            inset: 0;
-            background: #0f172a;
-            display: none;
-            flex-direction: column;
-            z-index: 30;
-        }
-        .chat-drawer.open { display: flex; }
-        .chat-head {
-            padding: 14px 16px;
-            background: #1e293b;
+        .qty-box {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 6px;
+            margin-top: 6px;
         }
-        .chat-messages {
-            flex: 1;
-            padding: 16px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .qty-box button {
+            width: 24px;
+            height: 24px;
+            border: 1px solid var(--border);
+            background: #fff;
+            cursor: pointer;
+            font-weight: 700;
         }
-        .msg {
-            max-width: 78%;
-            padding: 10px 14px;
-            border-radius: 14px;
-            font-size: 0.92rem;
-            line-height: 1.35;
-        }
-        .msg.me {
-            align-self: flex-end;
-            background: var(--accent);
-        }
-        .msg.them {
-            align-self: flex-start;
-            background: #1e293b;
-        }
-        .chat-form {
+        .voucher-row {
             display: flex;
             gap: 8px;
-            padding: 12px;
-            background: #1e293b;
+            margin: 10px 0;
         }
-        .chat-form input {
+        .voucher-row input {
             flex: 1;
-            padding: 11px 14px;
-            border-radius: 999px;
-            border: none;
-            background: #0f172a;
-            color: #fff;
-            outline: none;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
         }
-        .chat-form button {
-            background: var(--accent);
+        .voucher-row button {
+            background: #111827;
             color: #fff;
             border: none;
-            padding: 0 18px;
-            border-radius: 999px;
+            padding: 0 14px;
+            border-radius: 4px;
             font-weight: 700;
             cursor: pointer;
         }
+        .checkout-btn {
+            width: 100%;
+            background: var(--brand);
+            color: #fff;
+            border: none;
+            padding: 13px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
 
-        /* Modal Match */
-        .match-modal {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0.88);
+        /* Modal Thanh toán QR */
+        .modal-bg {
             display: none;
-            flex-direction: column;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            z-index: 80;
             align-items: center;
             justify-content: center;
-            text-align: center;
+            padding: 16px;
+        }
+        .modal-bg.open { display: flex; }
+        .modal-box {
+            background: #fff;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 12px;
             padding: 24px;
-            z-index: 40;
+            text-align: center;
+            position: relative;
         }
-        .match-modal.show { display: flex; }
-        .match-modal h2 {
-            font-size: 2.2rem;
-            color: #4ade80;
-            margin-bottom: 10px;
-        }
-        .match-modal img {
-            width: 140px;
-            height: 140px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 4px solid var(--accent);
-            margin: 14px 0;
+        .modal-box img {
+            width: 220px;
+            height: 220px;
+            margin: 12px auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
         }
     </style>
 </head>
 <body>
-<div class="app">
-    <header>
-        <div class="logo">SparkSwipe</div>
-        <div class="tabs">
-            <button class="tab-btn active" id="tabDiscover" onclick="switchTab('discover')">Khám phá</button>
-            <button class="tab-btn" id="tabMatches" onclick="switchTab('matches')">Matches (<span id="matchCount">0</span>)</button>
-        </div>
-    </header>
 
-    <!-- Tab Khám phá -->
-    <section class="view active" id="viewDiscover">
-        <div class="deck-wrap" id="deckWrap"></div>
-        <div class="controls">
-            <button class="ctrl-btn rewind" onclick="rewindProfile()" title="Hoàn tác">↺</button>
-            <button class="ctrl-btn nope" onclick="swipeAction('nope')" title="Bỏ qua">✕</button>
-            <button class="ctrl-btn like" onclick="swipeAction('like')" title="Thích">♥</button>
+<header>
+    <div class="topbar">
+        <div class="logo">ShopeeLite</div>
+        <div class="search-wrap">
+            <input id="searchInput" type="text" placeholder="Tìm sản phẩm, phụ kiện, sách..." oninput="renderProducts()">
+            <button onclick="renderProducts()">Tìm</button>
         </div>
-    </section>
+        <button class="cart-btn" onclick="openCart()">Giỏ hàng (<span id="cartCount">0</span>)</button>
+    </div>
+</header>
 
-    <!-- Tab Matches -->
-    <section class="view" id="viewMatches">
-        <div class="matches-list" id="matchesList"></div>
-    </section>
-
-    <!-- Modal Ghép đôi thành công -->
-    <div class="match-modal" id="matchModal">
-        <h2>It's a Match!</h2>
-        <p id="matchText"></p>
-        <img id="matchAvatar" src="" alt="">
-        <div style="display:flex; gap:10px; margin-top:10px;">
-            <button class="btn-reset" style="background:#334155;" onclick="closeMatchModal()">Vuốt tiếp</button>
-            <button class="btn-reset" id="openChatFromMatchBtn">Nhắn tin ngay</button>
-        </div>
+<div class="container">
+    <div class="flash-bar">
+        <div class="flash-title">⚡ FLASH SALE • Mã giảm 50K: SHOPEE50 (đơn từ 200K)</div>
+        <div class="countdown" id="countdown">02:45:19</div>
     </div>
 
-    <!-- Khung Chat -->
-    <div class="chat-drawer" id="chatDrawer">
-        <div class="chat-head">
-            <button onclick="closeChat()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">←</button>
-            <img id="chatAvatar" src="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;">
-            <strong id="chatName"></strong>
+    <div class="cats" id="catBar"></div>
+    <div class="grid" id="productGrid"></div>
+</div>
+
+<!-- Drawer Giỏ hàng -->
+<div class="drawer-bg" id="cartDrawer" onclick="closeCartOnBg(event)">
+    <div class="drawer">
+        <div class="drawer-head">
+            <h3>Giỏ hàng của bạn</h3>
+            <button onclick="closeCart()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;">✕</button>
         </div>
-        <div class="chat-messages" id="chatMessages"></div>
-        <form class="chat-form" onsubmit="sendMessage(event)">
-            <input id="chatInput" type="text" placeholder="Nhập tin nhắn..." autocomplete="off">
-            <button type="submit">Gửi</button>
-        </form>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="voucher-row">
+            <input id="voucherInput" type="text" placeholder="Nhập mã: SHOPEE50">
+            <button onclick="applyVoucher()">Áp dụng</button>
+        </div>
+        <div style="font-size:0.9rem;margin-bottom:10px;display:flex;flex-direction:column;gap:4px;">
+            <div>Tạm tính: <strong id="subtotalText">0đ</strong></div>
+            <div>Giảm giá: <strong id="discountText" style="color:#059669;">0đ</strong></div>
+            <div style="font-size:1.1rem;">Tổng thanh toán: <strong id="totalText" style="color:var(--brand);">0đ</strong></div>
+        </div>
+        <button class="checkout-btn" onclick="openCheckout()">Thanh toán ngay</button>
+    </div>
+</div>
+
+<!-- Modal VietQR -->
+<div class="modal-bg" id="payModal">
+    <div class="modal-box">
+        <button onclick="closeCheckout()" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.3rem;cursor:pointer;">✕</button>
+        <h3>Quét mã VietQR</h3>
+        <p id="payAmount" style="color:var(--brand);font-weight:800;font-size:1.2rem;margin-top:4px;"></p>
+        <img id="qrImg" src="" alt="QR Thanh Toán">
+        <p style="font-size:0.85rem;color:var(--muted);">Nội dung CK: <strong id="orderMemo" style="color:#111;"></strong></p>
+        <button class="checkout-btn" style="background:#059669;margin-top:14px;" onclick="completeOrder()">Tôi đã chuyển khoản xong</button>
     </div>
 </div>
 
 <script>
-    // Dữ liệu hồ sơ mẫu (có thể thay bằng API/JSON của riêng bạn)
-    const PROFILES = [
+    // Cấu hình ngân hàng nhận tiền (VietQR)
+    const BANK_CONFIG = {
+        BANK_ID: "MB",
+        ACCOUNT_NO: "0123456789",
+        ACCOUNT_NAME: "VU TRI DUC"
+    };
+
+    const CATEGORIES = ["Tất cả", "Điện tử", "Gia dụng", "Phụ kiện", "Sách & Số"];
+
+    const PRODUCTS = [
         {
-            id: "p1",
-            name: "Minh Anh",
-            age: 24,
-            city: "Hà Nội",
-            job: "Product Designer",
-            bio: "Thích cà phê sáng, phim tài liệu và những chuyến đi cuối tuần.",
-            tags: ["Design", "Coffee", "Travel"],
-            photo: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=700&q=80",
-            likesMe: true
+            id: "P01",
+            name: "Giá đỡ laptop nhôm nâng hạ tản nhiệt 6 nấc",
+            category: "Phụ kiện",
+            price: 189000,
+            oldPrice: 290000,
+            sold: 1420,
+            variants: ["Bạc", "Xám đậm"],
+            img: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500&q=80"
         },
         {
-            id: "p2",
-            name: "Khánh Linh",
-            age: 26,
-            city: "Bắc Ninh",
-            job: "Kiến trúc sư",
-            bio: "Đam mê không gian tối giản, nhạc acoustic và chụp ảnh kiến trúc.",
-            tags: ["Architecture", "Music", "Photo"],
-            photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=700&q=80",
-            likesMe: true
+            id: "P02",
+            name: "Bàn phím cơ không dây layout gọn nhẹ",
+            category: "Điện tử",
+            price: 690000,
+            oldPrice: 950000,
+            sold: 830,
+            variants: ["Trắng kem", "Đen nhám"],
+            img: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500&q=80"
         },
         {
-            id: "p3",
-            name: "Thu Hà",
-            age: 23,
-            city: "Đà Nẵng",
-            job: "Content Creator",
-            bio: "Tìm người cùng chạy bộ buổi sáng và thử các quán ăn địa phương.",
-            tags: ["Running", "Food", "Vlog"],
-            photo: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=700&q=80",
-            likesMe: false
+            id: "P03",
+            name: "Máy lọc nước để bàn / phụ kiện bếp tối giản",
+            category: "Gia dụng",
+            price: 420000,
+            oldPrice: 560000,
+            sold: 512,
+            variants: ["Tiêu chuẩn", "Kèm lõi dự phòng"],
+            img: "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=500&q=80"
         },
         {
-            id: "p4",
-            name: "Ngọc Diệp",
-            age: 25,
-            city: "TP. HCM",
-            job: "Data Analyst",
-            bio: "Hôm nay đọc sách, mai đi leo núi. Nhắn mở đầu bằng một câu hỏi thú vị nhé.",
-            tags: ["Books", "Hiking", "Tech"],
-            photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&q=80",
-            likesMe: true
+            id: "P04",
+            name: "Combo Ebook & Template tài chính cá nhân",
+            category: "Sách & Số",
+            price: 149000,
+            oldPrice: 249000,
+            sold: 2150,
+            variants: ["PDF + Excel", "Full Bundle"],
+            img: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500&q=80"
         }
     ];
 
-    const STORAGE_KEY = "sparkswipe_state_v1";
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-        index: 0,
-        history: [],
-        matches: [],
-        chats: {}
-    };
-    let activeChatId = null;
+    let activeCat = "Tất cả";
+    let selectedVariants = {};
+    let cart = JSON.parse(localStorage.getItem("shopeelite_cart") || "[]");
+    let discount = 0;
 
-    function saveState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        document.getElementById("matchCount").innerText = state.matches.length;
+    PRODUCTS.forEach(p => { selectedVariants[p.id] = p.variants[0]; });
+
+    function renderCats() {
+        const bar = document.getElementById("catBar");
+        bar.innerHTML = CATEGORIES.map(cat => `
+            <button class="cat-btn ${cat === activeCat ? "active" : ""}" onclick="selectCat('${cat}')">${cat}</button>
+        `).join("");
     }
 
-    function renderDeck() {
-        const wrap = document.getElementById("deckWrap");
-        wrap.innerHTML = "";
-        const remaining = PROFILES.slice(state.index);
+    function selectCat(cat) {
+        activeCat = cat;
+        renderCats();
+        renderProducts();
+    }
 
-        if (remaining.length === 0) {
-            wrap.innerHTML = `
-                <div class="empty-state">
-                    <h3>Hết hồ sơ quanh đây rồi!</h3>
-                    <p>Bạn đã xem hết danh sách hiện tại.</p>
-                    <button class="btn-reset" onclick="resetDeck()">Xem lại từ đầu</button>
-                </div>
-            `;
-            return;
-        }
+    function pickVariant(prodId, variant) {
+        selectedVariants[prodId] = variant;
+        renderProducts();
+    }
 
-        // Render ngược để thẻ đầu nằm trên cùng
-        remaining.slice(0, 3).reverse().forEach((profile, idxFromBack, arr) => {
-            const isTop = idxFromBack === arr.length - 1;
-            const card = document.createElement("div");
-            card.className = "card";
-            card.style.transform = `scale(${1 - (arr.length - 1 - idxFromBack) * 0.03}) translateY(${(arr.length - 1 - idxFromBack) * 8}px)`;
-            card.innerHTML = `
-                <img src="${profile.photo}" alt="${profile.name}">
-                <div class="stamp like">LIKE</div>
-                <div class="stamp nope">NOPE</div>
-                <div class="card-overlay">
-                    <div class="name-age">${profile.name}, ${profile.age}</div>
-                    <div class="meta">${profile.job} • ${profile.city}</div>
-                    <div class="bio">${profile.bio}</div>
-                    <div class="tags">${profile.tags.map(t => `<span class="tag">#${t}</span>`).join("")}</div>
-                </div>
-            `;
-            if (isTop) attachDrag(card, profile);
-            wrap.appendChild(card);
+    function renderProducts() {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const filtered = PRODUCTS.filter(p => {
+            const matchCat = activeCat === "Tất cả" || p.category === activeCat;
+            const matchQ = !q || p.name.toLowerCase().includes(q);
+            return matchCat && matchQ;
         });
-    }
 
-    function attachDrag(card, profile) {
-        let startX = 0, startY = 0, currentX = 0, dragging = false;
-        const likeStamp = card.querySelector(".stamp.like");
-        const nopeStamp = card.querySelector(".stamp.nope");
-
-        const onStart = (e) => {
-            dragging = true;
-            card.classList.add("dragging");
-            const pt = e.touches ? e.touches[0] : e;
-            startX = pt.clientX;
-            startY = pt.clientY;
-        };
-
-        const onMove = (e) => {
-            if (!dragging) return;
-            const pt = e.touches ? e.touches[0] : e;
-            currentX = pt.clientX - startX;
-            const currentY = pt.clientY - startY;
-            const rotate = currentX * 0.06;
-            card.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${rotate}deg)`;
-
-            const ratio = Math.min(Math.abs(currentX) / 110, 1);
-            likeStamp.style.opacity = currentX > 0 ? ratio : 0;
-            nopeStamp.style.opacity = currentX < 0 ? ratio : 0;
-        };
-
-        const onEnd = () => {
-            if (!dragging) return;
-            dragging = false;
-            card.classList.remove("dragging");
-
-            if (currentX > 110) {
-                completeSwipe(card, profile, "like");
-            } else if (currentX < -110) {
-                completeSwipe(card, profile, "nope");
-            } else {
-                card.style.transform = "";
-                likeStamp.style.opacity = 0;
-                nopeStamp.style.opacity = 0;
-            }
-            currentX = 0;
-        };
-
-        card.addEventListener("pointerdown", onStart);
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onEnd);
-    }
-
-    function swipeAction(dir) {
-        const topCard = document.querySelector("#deckWrap .card:last-child");
-        const profile = PROFILES[state.index];
-        if (!topCard || !profile) return;
-        completeSwipe(topCard, profile, dir);
-    }
-
-    function completeSwipe(card, profile, dir) {
-        const flyX = dir === "like" ? 520 : -520;
-        const rot = dir === "like" ? 24 : -24;
-        card.style.transform = `translate(${flyX}px, 40px) rotate(${rot}deg)`;
-        card.style.opacity = "0";
-
-        state.history.push({ index: state.index, dir, profileId: profile.id });
-        state.index += 1;
-
-        if (dir === "like" && profile.likesMe && !state.matches.some(m => m.id === profile.id)) {
-            state.matches.push(profile);
-            state.chats[profile.id] = state.chats[profile.id] || [
-                { sender: "them", text: `Chào bạn, vui được match với bạn trên SparkSwipe!` }
-            ];
-            showMatchModal(profile);
-        }
-
-        saveState();
-        setTimeout(renderDeck, 220);
-    }
-
-    function rewindProfile() {
-        const last = state.history.pop();
-        if (!last) return;
-        state.index = last.index;
-        state.matches = state.matches.filter(m => m.id !== last.profileId);
-        saveState();
-        renderDeck();
-    }
-
-    function resetDeck() {
-        state.index = 0;
-        state.history = [];
-        saveState();
-        renderDeck();
-    }
-
-    function showMatchModal(profile) {
-        document.getElementById("matchText").innerText = `Bạn và ${profile.name} đã thích nhau.`;
-        document.getElementById("matchAvatar").src = profile.photo;
-        document.getElementById("openChatFromMatchBtn").onclick = () => {
-            closeMatchModal();
-            switchTab("matches");
-            openChat(profile.id);
-        };
-        document.getElementById("matchModal").classList.add("show");
-    }
-
-    function closeMatchModal() {
-        document.getElementById("matchModal").classList.remove("show");
-    }
-
-    function switchTab(tab) {
-        document.getElementById("tabDiscover").classList.toggle("active", tab === "discover");
-        document.getElementById("tabMatches").classList.toggle("active", tab === "matches");
-        document.getElementById("viewDiscover").classList.toggle("active", tab === "discover");
-        document.getElementById("viewMatches").classList.toggle("active", tab === "matches");
-        if (tab === "matches") renderMatches();
-    }
-
-    function renderMatches() {
-        const list = document.getElementById("matchesList");
-        if (state.matches.length === 0) {
-            list.innerHTML = `<div class="empty-state">Chưa có Match nào. Hãy vuốt phải để ghép đôi nhé!</div>`;
-            return;
-        }
-        list.innerHTML = state.matches.map(m => {
-            const msgs = state.chats[m.id] || [];
-            const lastMsg = msgs[msgs.length - 1]?.text || "Bắt đầu cuộc trò chuyện";
+        const grid = document.getElementById("productGrid");
+        grid.innerHTML = filtered.map(p => {
+            const pct = Math.round((1 - p.price / p.oldPrice) * 100);
             return `
-                <div class="match-item" onclick="openChat('${
+                <div class="card">
+                    <div class="thumb-wrap">
+                        <img src="${p.img}" alt="${p.name}">
+                        <div class="discount-badge">-${pct}%</div>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="title">${p.name}</div>
+                            <div class="variants">
+                                ${p.variants.map(v => `
+                                    <button class="var-chip ${selectedVariants[p.id] === v ? "active" : ""}" onclick="pickVariant('${p.id}','${v}')">${v}</button>
+                                `).join("")}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="price-row" style="margin-bottom:8px;">
+                                <span class="price">${p.price.toLocaleString("vi-VN")}đ</span>
+                                <span class="sold">Đã bán ${p.sold}</span>
+                            </div>
+                            <button class="add-btn" onclick="addToCart('${p.id}')">Thêm vào giỏ</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function saveCart() {
+        localStorage.setItem("shopeelite_cart", JSON.stringify(cart));
+        const count = cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById("cartCount").innerText = count;
+    }
+
+    function addToCart(prodId) {
+        const prod = PRODUCTS.find(p => p.id === prodId);
+        const variant = selectedVariants[prodId];
+        const existing = cart.find(i => i.id === prodId && i.variant === variant);
+        if (existing) existing.qty += 1;
+        else cart.push({ id: prod.id, name: prod.name, price: prod.price, img: prod.img, variant, qty: 1 });
+        saveCart();
+        openCart();
+    }
+
+    function changeQty(idx, delta) {
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        saveCart();
+        renderCart();
+    }
+
+    function getTotals() {
+        const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const code = document.getElementById("voucherInput").value.trim().toUpperCase();
+        discount = (code === "SHOPEE50" && subtotal >= 200000) ? 50000 : 0;
+        const total = Math.max(0, subtotal - discount);
+        return { subtotal, discount, total };
+    }
+
+    function applyVoucher() {
+        renderCart();
+        const { discount: d } = getTotals();
+        alert(d > 0 ? "Đã áp dụng mã giảm 50.000đ!" : "Mã chưa hợp lệ hoặc đơn chưa đủ 200.000đ.");
+    }
+
+    function renderCart() {
+        const box = document.getElementById("cartItems");
+        if (cart.length === 0) {
+            box.innerHTML = `<p style="color:var(--muted);text-align:center;margin-top:30px;">Giỏ hàng đang trống.</p>`;
+        } else {
+            box.innerHTML = cart.map((item, idx) => `
+                <div class="cart-row">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div style="flex:1;">
+                        <div style="font-size:0.88rem;font-weight:700;">${item.name}</div>
+                        <div style="font-size:0.78rem;color:var(--muted);">Phân loại: ${item.variant}</div>
+                        <div style="color:var(--brand);font-weight:700;font-size:0.9rem;">${(item.price * item.qty).toLocaleString("vi-VN")}đ</div>
+                        <div class="qty-box">
+                            <button onclick="changeQty(${idx}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button onclick="changeQty(${idx}, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+        const { subtotal, discount: d, total } = getTotals();
+        document.getElementById("subtotalText").innerText = subtotal.toLocaleString("vi-VN") + "đ";
+        document.getElementById("discountText").innerText = "-" + d.toLocaleString("vi-VN") + "đ";
+        document.getElementById("totalText").innerText = total.toLocaleString("vi-VN") + "đ";
+    }
+
+    function openCart() { renderCart(); document.getElementById("cartDrawer").classList.add("open"); }
+    function closeCart() { document.getElementById("cartDrawer").classList.remove("open"); }
+    function cl
