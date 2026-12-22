@@ -2,74 +2,57 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cờ Caro AI • Violet Future</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Snake Neon Violet</title>
     <style>
         :root {
-            --bg-deep: #090414;
-            --bg-glow: radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.28), transparent 42%),
-                       radial-gradient(circle at 84% 20%, rgba(217, 70, 239, 0.22), transparent 38%),
-                       radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.14), transparent 48%);
-            --panel: rgba(24, 13, 48, 0.72);
-            --panel-border: rgba(192, 132, 252, 0.26);
-            --board-bg: rgba(17, 8, 36, 0.92);
-            --line: rgba(167, 139, 250, 0.28);
+            --bg: #090414;
+            --glow: radial-gradient(circle at 20% 15%, rgba(168, 85, 247, 0.28), transparent 42%),
+                    radial-gradient(circle at 82% 20%, rgba(232, 121, 249, 0.2), transparent 38%),
+                    radial-gradient(circle at 50% 95%, rgba(34, 211, 238, 0.14), transparent 48%);
+            --panel: rgba(24, 13, 48, 0.78);
+            --border: rgba(192, 132, 252, 0.28);
             --text: #f5f3ff;
             --muted: #c4b5fd;
-            --fuchsia: #e879f9;
+            --accent: #d946ef;
             --cyan: #22d3ee;
             --coin: #facc15;
-            --x-color: #fb7185;
-            --o-color: #67e8f9;
-            --win-bg: rgba(192, 132, 252, 0.28);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg-deep);
-            background-image: var(--bg-glow);
+            background: var(--bg);
+            background-image: var(--glow);
             color: var(--text);
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px 12px 42px;
+            padding: 18px 12px 36px;
         }
         .app {
             width: 100%;
-            max-width: 740px;
+            max-width: 640px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
         }
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 10px;
         }
-        .brand {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        header h1 {
-            font-size: 1.55rem;
+        h1 {
+            font-size: 1.5rem;
             font-weight: 900;
-            letter-spacing: -0.02em;
-            background: linear-gradient(90deg, #fff, #e879f9, #a78bfa);
+            background: linear-gradient(90deg, #fff, #e879f9, #22d3ee);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
         }
-        .sub {
-            font-size: 0.78rem;
-            color: var(--muted);
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-        .score-bar {
+        .stats {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
@@ -78,59 +61,39 @@
         }
         .pill {
             background: var(--panel);
-            backdrop-filter: blur(12px);
-            padding: 7px 13px;
+            border: 1px solid var(--border);
+            padding: 6px 12px;
             border-radius: 999px;
-            border: 1px solid var(--panel-border);
         }
-        .pill.coins {
-            color: var(--coin);
-            border-color: rgba(250, 204, 21, 0.45);
-            box-shadow: 0 0 18px rgba(250, 204, 21, 0.14);
-        }
+        .pill.coin { color: var(--coin); border-color: rgba(250, 204, 21, 0.45); }
 
         .controls {
             background: var(--panel);
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--panel-border);
-            border-radius: 16px;
-            padding: 12px 14px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 12px 32px rgba(76, 29, 149, 0.25);
-        }
-        .group {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 12px;
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
             align-items: center;
+            justify-content: space-between;
         }
+        .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         select, button {
-            padding: 8px 13px;
-            border-radius: 10px;
-            border: 1px solid rgba(192, 132, 252, 0.32);
-            background: rgba(15, 7, 34, 0.85);
+            background: rgba(15, 7, 34, 0.88);
             color: var(--text);
-            font-weight: 600;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
             font-size: 0.86rem;
+            font-weight: 600;
             cursor: pointer;
-            transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        select:hover, button:hover:not(:disabled) {
-            border-color: var(--fuchsia);
-            box-shadow: 0 0 14px rgba(217, 70, 239, 0.25);
-        }
-        button:active:not(:disabled) { transform: scale(0.97); }
         button.primary {
             background: linear-gradient(135deg, #7c3aed, #d946ef);
-            border-color: transparent;
+            border: none;
             color: #fff;
-            box-shadow: 0 6px 20px rgba(192, 38, 211, 0.42);
         }
-        button:disabled { opacity: 0.42; cursor: not-allowed; }
         .toggle {
             display: inline-flex;
             align-items: center;
@@ -139,467 +102,352 @@
             color: var(--muted);
             cursor: pointer;
         }
-        .toggle input { accent-color: #d946ef; }
+        .toggle input { accent-color: var(--accent); }
 
-        .status-row {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .status {
-            font-size: 1rem;
-            font-weight: 700;
-            min-height: 24px;
-            color: #f5d0fe;
-            text-shadow: 0 0 16px rgba(232, 121, 249, 0.35);
-        }
-        .timer {
-            background: var(--panel);
-            border: 1px solid rgba(34, 211, 238, 0.45);
-            padding: 4px 13px;
-            border-radius: 999px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            color: var(--cyan);
-            box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
-        }
-        .timer.danger {
-            color: #fda4af;
-            border-color: rgba(251, 113, 133, 0.8);
-            box-shadow: 0 0 18px rgba(251, 113, 133, 0.42);
-            animation: pulse 0.8s infinite alternate;
-        }
-        @keyframes pulse {
-            from { transform: scale(1); }
-            to { transform: scale(1.06); }
-        }
-
-        .board-wrap {
-            background: linear-gradient(145deg, rgba(168, 85, 247, 0.55), rgba(236, 72, 153, 0.45), rgba(34, 211, 238, 0.35));
+        .stage-wrap {
+            background: linear-gradient(145deg, rgba(168, 85, 247, 0.6), rgba(232, 121, 249, 0.4), rgba(34, 211, 238, 0.35));
             padding: 2px;
             border-radius: 18px;
-            box-shadow: 0 22px 54px rgba(124, 58, 237, 0.35);
+            box-shadow: 0 20px 50px rgba(124, 58, 237, 0.32);
             aspect-ratio: 1 / 1;
             width: 100%;
-            max-width: 610px;
+            max-width: 520px;
             margin: 0 auto;
-            display: flex;
+            position: relative;
         }
-        .board-inner {
-            flex: 1;
-            min-width: 0;
-            min-height: 0;
-            background: var(--board-bg);
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: #0d061f;
             border-radius: 16px;
-            padding: 8px;
-            display: flex;
+            touch-action: none;
         }
-        .board {
-            flex: 1;
-            min-width: 0;
-            min-height: 0;
-            display: grid;
-            grid-template-columns: repeat(15, minmax(0, 1fr));
-            grid-template-rows: repeat(15, minmax(0, 1fr));
-            border-top: 1px solid var(--line);
-            border-left: 1px solid var(--line);
-        }
-        .cell {
-            min-width: 0;
-            min-height: 0;
-            border-right: 1px solid var(--line);
-            border-bottom: 1px solid var(--line);
-            display: flex;
+        .overlay {
+            position: absolute;
+            inset: 2px;
+            border-radius: 16px;
+            background: rgba(9, 4, 20, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: clamp(0.82rem, 3vw, 1.55rem);
-            font-weight: 900;
-            cursor: pointer;
-            position: relative;
-            user-select: none;
-            transition: background 0.14s ease;
+            gap: 12px;
+            text-align: center;
+            padding: 20px;
         }
-        .cell:hover { background: rgba(168, 85, 247, 0.14); }
-        .cell.x {
-            color: var(--x-color);
-            text-shadow: 0 0 12px rgba(251, 113, 133, 0.75);
+        .overlay.show { display: flex; }
+        .overlay h2 { font-size: 1.6rem; color: #f5d0fe; }
+
+        /* D-pad cho mobile */
+        .dpad {
+            display: none;
+            grid-template-columns: repeat(3, 56px);
+            grid-template-rows: repeat(2, 52px);
+            gap: 8px;
+            justify-content: center;
+            margin-top: 4px;
         }
-        .cell.o {
-            color: var(--o-color);
-            text-shadow: 0 0 12px rgba(103, 232, 249, 0.75);
-        }
-        .cell.last {
-            box-shadow: inset 0 0 0 2px #facc15;
-            background: rgba(250, 204, 21, 0.12);
-        }
-        .cell.win {
-            background: var(--win-bg);
-            box-shadow: inset 0 0 0 2px var(--fuchsia);
+        .dpad button { font-size: 1.2rem; }
+        .dpad .up { grid-column: 2; grid-row: 1; }
+        .dpad .left { grid-column: 1; grid-row: 2; }
+        .dpad .down { grid-column: 2; grid-row: 2; }
+        .dpad .right { grid-column: 3; grid-row: 2; }
+
+        @media (max-width: 768px) {
+            .dpad { display: grid; }
         }
     </style>
 </head>
 <body>
 <div class="app">
     <header>
-        <div class="brand">
-            <h1>CARO NEON VIOLET</h1>
-            <span class="sub">AI Arena • 60s Turn • Coin System</span>
-        </div>
-        <div class="score-bar">
-            <span class="pill coins">🪙 <span id="coinBalance">500</span> xu</span>
-            <span class="pill">Bạn: <span id="scoreHuman">0</span></span>
-            <span class="pill">Hòa: <span id="scoreDraw">0</span></span>
-            <span class="pill">Máy: <span id="scoreAI">0</span></span>
+        <h1>SNAKE NEON VIOLET</h1>
+        <div class="stats">
+            <span class="pill">Điểm: <span id="score">0</span></span>
+            <span class="pill">Kỷ lục: <span id="best">0</span></span>
+            <span class="pill coin">🪙 <span id="coins">0</span> xu</span>
         </div>
     </header>
 
     <section class="controls">
         <div class="group">
-            <select id="difficulty" onchange="resetGame()">
-                <option value="easy">Độ khó: Dễ</option>
-                <option value="medium" selected>Độ khó: Vừa</option>
-                <option value="hard">Độ khó: Khó</option>
-            </select>
-            <select id="humanSide" onchange="resetGame()">
-                <option value="X" selected>Bạn đi trước (X)</option>
-                <option value="O">Máy đi trước (O)</option>
+            <select id="speedSelect" onchange="updateSpeed()">
+                <option value="145">Tốc độ: Chậm</option>
+                <option value="105" selected>Tốc độ: Vừa</option>
+                <option value="72">Tốc độ: Nhanh</option>
             </select>
             <label class="toggle">
-                <input type="checkbox" id="blockRule" onchange="resetGame()">
-                Chặn 2 đầu
+                <input type="checkbox" id="wrapToggle">
+                Xuyên tường
             </label>
         </div>
         <div class="group">
-            <button id="soundBtn" onclick="toggleSound()">🔊 Âm thanh: Bật</button>
-            <button id="undoBtn" onclick="undoMove()">Đi lại</button>
-            <button onclick="resetCoins()">Reset xu</button>
-            <button class="primary" onclick="resetGame()">Ván mới</button>
+            <button id="soundBtn" onclick="toggleSound()">🔊 Bật tiếng</button>
+            <button id="pauseBtn" onclick="togglePause()">Tạm dừng</button>
+            <button class="primary" onclick="startGame()">Chơi lại</button>
         </div>
     </section>
 
-    <div class="status-row">
-        <div class="status" id="statusText">Lượt của bạn</div>
-        <div class="timer" id="timerBox">60s</div>
+    <div class="stage-wrap">
+        <canvas id="gameCanvas" width="520" height="520"></canvas>
+        <div class="overlay" id="overlay">
+            <h2 id="overlayTitle">Sẵn sàng!</h2>
+            <p id="overlayDesc" style="color:var(--muted);font-size:0.95rem;">Dùng phím mũi tên / WASD hoặc vuốt màn hình</p>
+            <button class="primary" onclick="startGame()">Bắt đầu</button>
+        </div>
     </div>
 
-    <div class="board-wrap">
-        <div class="board-inner">
-            <div class="board" id="board"></div>
-        </div>
+    <div class="dpad">
+        <button class="up" onclick="setDir(0, -1)">▲</button>
+        <button class="left" onclick="setDir(-1, 0)">◀</button>
+        <button class="down" onclick="setDir(0, 1)">▼</button>
+        <button class="right" onclick="setDir(1, 0)">▶</button>
     </div>
 </div>
 
 <script>
-    const SIZE = 15;
-    const TURN_SECONDS = 60;
-    const WIN_REWARD = 100;
-    const LOSE_PENALTY = 50;
-    const INITIAL_COINS = 500;
-    const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    const GRID = 22;
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const cellSize = canvas.width / GRID;
 
-    const SCORE_KEY = "caro_ai_scores_v1";
-    const COIN_KEY = "caro_ai_coins_v1";
+    const BEST_KEY = "snake_violet_best_v1";
+    const COIN_KEY = "snake_violet_coins_v1";
 
-    let scores = JSON.parse(localStorage.getItem(SCORE_KEY) || '{"human":0,"draw":0,"ai":0}');
-    let coins = Number(localStorage.getItem(COIN_KEY));
-    if (!Number.isFinite(coins)) coins = INITIAL_COINS;
+    let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
+    let coins = Number(localStorage.getItem(COIN_KEY) || 0);
 
-    let board = [];
-    let history = [];
-    let gameOver = false;
-    let aiThinking = false;
-    let winCells = new Set();
-
-    let timeLeft = TURN_SECONDS;
-    let timerId = null;
+    let snake = [];
+    let dir = { x: 1, y: 0 };
+    let nextDir = { x: 1, y: 0 };
+    let food = { x: 15, y: 11 };
+    let bonusFood = null; // { x, y, expiresAt }
+    let score = 0;
+    let eatenCount = 0;
+    let paused = false;
+    let running = false;
+    let tickMs = 105;
+    let loopId = null;
 
     let soundEnabled = true;
     let audioCtx = null;
 
-    function playTone(freq, duration = 0.09, type = "sine", volume = 0.14) {
+    function tone(freq, dur = 0.08, type = "sine", vol = 0.12) {
         if (!soundEnabled) return;
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
         if (!audioCtx) audioCtx = new Ctx();
         if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.value = freq;
-        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-    }
-
-    function playMoveSound(player) {
-        playTone(player === "X" ? 560 : 420, 0.08, "triangle", 0.16);
-    }
-
-    function playWinSound() {
-        playTone(620, 0.12, "sine", 0.16);
-        setTimeout(() => playTone(880, 0.2, "sine", 0.16), 120);
-    }
-
-    function playLoseSound() {
-        playTone(300, 0.16, "sawtooth", 0.11);
-        setTimeout(() => playTone(210, 0.24, "sawtooth", 0.11), 140);
-    }
-
-    function playTimeoutSound() {
-        playTone(220, 0.22, "sawtooth", 0.1);
+        osc.stop(audioCtx.currentTime + dur);
     }
 
     function toggleSound() {
         soundEnabled = !soundEnabled;
-        document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt";
+        document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Bật tiếng" : "🔇 Tắt tiếng";
     }
 
-    function stopTimer() {
-        if (timerId) {
-            clearInterval(timerId);
-            timerId = null;
-        }
-    }
-
-    function updateTimerUI() {
-        const box = document.getElementById("timerBox");
-        box.textContent = `${timeLeft}s`;
-        box.classList.toggle("danger", timeLeft <= 10 && !gameOver);
-    }
-
-    function startTurnTimer(turnOwner) {
-        stopTimer();
-        timeLeft = TURN_SECONDS;
-        updateTimerUI();
-
-        timerId = setInterval(() => {
-            if (gameOver) {
-                stopTimer();
-                return;
-            }
-            timeLeft -= 1;
-            updateTimerUI();
-
-            if (timeLeft <= 0) {
-                stopTimer();
-                playTimeoutSound();
-                const { human, ai } = getSides();
-                if (turnOwner === "human") {
-                    setStatus(`Hết 60s! Mất lượt — Máy (${ai}) đang đi...`);
-                    triggerAITurn(human, ai);
-                } else {
-                    setStatus(`Máy hết 60s! Lượt của bạn (${human})`);
-                    aiThinking = false;
-                    startTurnTimer("human");
-                    renderBoard();
-                }
-            }
-        }, 1000);
-    }
-
-    function getSides() {
-        const human = document.getElementById("humanSide").value;
-        const ai = human === "X" ? "O" : "X";
-        return { human, ai };
-    }
-
-    function updateScoreUI() {
-        document.getElementById("coinBalance").textContent = coins;
-        document.getElementById("scoreHuman").textContent = scores.human;
-        document.getElementById("scoreDraw").textContent = scores.draw;
-        document.getElementById("scoreAI").textContent = scores.ai;
-        localStorage.setItem(SCORE_KEY, JSON.stringify(scores));
+    function updateHUD() {
+        document.getElementById("score").textContent = score;
+        document.getElementById("best").textContent = bestScore;
+        document.getElementById("coins").textContent = coins;
+        localStorage.setItem(BEST_KEY, String(bestScore));
         localStorage.setItem(COIN_KEY, String(coins));
     }
 
-    function applyCoinDelta(delta) {
-        const prev = coins;
-        coins = Math.max(0, coins + delta);
-        const actualDelta = coins - prev;
-        updateScoreUI();
-        if (actualDelta > 0) return `+${actualDelta} xu`;
-        if (actualDelta < 0) return `${actualDelta} xu`;
-        return "0 xu";
+    function randomFreeCell() {
+        const occupied = new Set(snake.map(s => `${s.x},${s.y}`));
+        if (bonusFood) occupied.add(`${bonusFood.x},${bonusFood.y}`);
+        occupied.add(`${food.x},${food.y}`);
+        const free = [];
+        for (let y = 0; y < GRID; y++) {
+            for (let x = 0; x < GRID; x++) {
+                if (!occupied.has(`${x},${y}`)) free.push({ x, y });
+            }
+        }
+        return free.length ? free[Math.floor(Math.random() * free.length)] : null;
     }
 
-    function resetCoins() {
-        coins = INITIAL_COINS;
-        updateScoreUI();
-        setStatus(`Đã đặt lại số dư về ${INITIAL_COINS} xu.`);
+    function startGame() {
+        clearInterval(loopId);
+        snake = [
+            { x: 10, y: 11 },
+            { x: 9, y: 11 },
+            { x: 8, y: 11 }
+        ];
+        dir = { x: 1, y: 0 };
+        nextDir = { x: 1, y: 0 };
+        score = 0;
+        eatenCount = 0;
+        bonusFood = null;
+        paused = false;
+        running = true;
+        food = randomFreeCell() || { x: 15, y: 11 };
+        document.getElementById("pauseBtn").textContent = "Tạm dừng";
+        document.getElementById("overlay").classList.remove("show");
+        updateSpeed();
+        updateHUD();
+        draw();
     }
 
-    function resetGame() {
-        stopTimer();
-        board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
-        history = [];
-        gameOver = false;
-        aiThinking = false;
-        winCells.clear();
+    function updateSpeed() {
+        tickMs = Number(document.getElementById("speedSelect").value);
+        if (!running) return;
+        clearInterval(loopId);
+        loopId = setInterval(step, tickMs);
+    }
 
-        const { human, ai } = getSides();
-        renderBoard();
+    function togglePause() {
+        if (!running) return;
+        paused = !paused;
+        document.getElementById("pauseBtn").textContent = paused ? "Tiếp tục" : "Tạm dừng";
+    }
 
-        if (ai === "X") {
-            setStatus("Máy đang đi nước mở đầu...");
-            aiThinking = true;
-            startTurnTimer("ai");
-            setTimeout(() => {
-                if (gameOver) return;
-                const mid = Math.floor(SIZE / 2);
-                placeStone(mid, mid, ai);
-                aiThinking = false;
-                setStatus(`Lượt của bạn (${human})`);
-                startTurnTimer("human");
-            }, 220);
+    function setDir(x, y) {
+        if (x === -dir.x && y === -dir.y) return;
+        nextDir = { x, y };
+    }
+
+    function gameOver() {
+        running = false;
+        clearInterval(loopId);
+        tone(190, 0.28, "sawtooth", 0.14);
+        const earned = Math.floor(score / 20);
+        coins += earned;
+        if (score > bestScore) bestScore = score;
+        updateHUD();
+
+        document.getElementById("overlayTitle").textContent = "Game Over";
+        document.getElementById("overlayDesc").textContent = `Điểm: ${score} • Thưởng thêm +${earned} xu`;
+        document.getElementById("overlay").classList.add("show");
+    }
+
+    function step() {
+        if (paused || !running) return;
+
+        dir = nextDir;
+        let nx = snake[0].x + dir.x;
+        let ny = snake[0].y + dir.y;
+        const wrap = document.getElementById("wrapToggle").checked;
+
+        if (wrap) {
+            nx = (nx + GRID) % GRID;
+            ny = (ny + GRID) % GRID;
+        } else if (nx < 0 || nx >= GRID || ny < 0 || ny >= GRID) {
+            gameOver();
+            return;
+        }
+
+        const willEatNormal = nx === food.x && ny === food.y;
+        const willEatBonus = bonusFood && nx === bonusFood.x && ny === bonusFood.y;
+        const bodyToCheck = willEatNormal || willEatBonus ? snake : snake.slice(0, -1);
+
+        if (bodyToCheck.some(s => s.x === nx && s.y === ny)) {
+            gameOver();
+            return;
+        }
+
+        snake.unshift({ x: nx, y: ny });
+
+        if (willEatNormal) {
+            score += 10;
+            eatenCount += 1;
+            tone(640, 0.08, "triangle", 0.14);
+            food = randomFreeCell() || food;
+            if (eatenCount % 5 === 0 && !bonusFood) {
+                const pos = randomFreeCell();
+                if (pos) bonusFood = { x: pos.x, y: pos.y, expiresAt: Date.now() + 9000 };
+            }
+        } else if (willEatBonus) {
+            score += 30;
+            coins += 5;
+            bonusFood = null;
+            tone(880, 0.14, "sine", 0.16);
         } else {
-            setStatus(`Lượt của bạn (${human})`);
-            startTurnTimer("human");
-        }
-    }
-
-    function setStatus(text) {
-        document.getElementById("statusText").textContent = text;
-    }
-
-    function renderBoard() {
-        const el = document.getElementById("board");
-        el.innerHTML = "";
-        const last = history[history.length - 1];
-
-        for (let r = 0; r < SIZE; r++) {
-            for (let c = 0; c < SIZE; c++) {
-                const v = board[r][c];
-                const cell = document.createElement("div");
-                cell.className = "cell";
-                if (v === "X") cell.classList.add("x");
-                if (v === "O") cell.classList.add("o");
-                if (last && last.r === r && last.c === c) cell.classList.add("last");
-                if (winCells.has(`${r},${c}`)) cell.classList.add("win");
-                cell.textContent = v || "";
-                cell.onclick = () => onHumanClick(r, c);
-                el.appendChild(cell);
-            }
-        }
-        document.getElementById("undoBtn").disabled = history.length === 0 || aiThinking;
-    }
-
-    function triggerAITurn(human, ai) {
-        aiThinking = true;
-        renderBoard();
-        startTurnTimer("ai");
-
-        setTimeout(() => {
-            if (gameOver) return;
-            const move = pickAIMove(ai, human);
-            if (!move) return;
-            const aiRes = placeStone(move.r, move.c, ai);
-            aiThinking = false;
-
-            if (aiRes === "win") {
-                stopTimer();
-                scores.ai += 1;
-                const deltaText = applyCoinDelta(-LOSE_PENALTY);
-                gameOver = true;
-                playLoseSound();
-                setStatus(`Máy (${ai}) thắng! (${deltaText})`);
-            } else if (aiRes === "draw") {
-                stopTimer();
-                scores.draw += 1;
-                updateScoreUI();
-                gameOver = true;
-                setStatus("Hòa cờ! (0 xu)");
-            } else {
-                setStatus(`Lượt của bạn (${human})`);
-                startTurnTimer("human");
-            }
-            renderBoard();
-        }, 160);
-    }
-
-    function onHumanClick(r, c) {
-        if (gameOver || aiThinking || board[r][c] !== null) return;
-        const { human, ai } = getSides();
-
-        const result = placeStone(r, c, human);
-        if (result === "win") {
-            stopTimer();
-            scores.human += 1;
-            const deltaText = applyCoinDelta(WIN_REWARD);
-            gameOver = true;
-            playWinSound();
-            setStatus(`Bạn (${human}) thắng! (${deltaText})`);
-            renderBoard();
-            return;
-        }
-        if (result === "draw") {
-            stopTimer();
-            scores.draw += 1;
-            updateScoreUI();
-            gameOver = true;
-            setStatus("Hòa cờ! (0 xu)");
-            renderBoard();
-            return;
+            snake.pop();
         }
 
-        setStatus(`Máy (${ai}) đang tính nước...`);
-        triggerAITurn(human, ai);
+        if (bonusFood && Date.now() > bonusFood.expiresAt) {
+            bonusFood = null;
+        }
+
+        if (score > bestScore) bestScore = score;
+        updateHUD();
+        draw();
     }
 
-    function placeStone(r, c, player) {
-        board[r][c] = player;
-        history.push({ r, c, player });
-        playMoveSound(player);
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        const line = checkWinLine(r, c, player);
-        if (line) {
-            winCells = new Set(line.map(([rr, cc]) => `${rr},${cc}`));
-            renderBoard();
-            return "win";
+        // Lưới tím mờ
+        ctx.strokeStyle = "rgba(167, 139, 250, 0.12)";
+        ctx.lineWidth = 1;
+        for (let i = 1; i < GRID; i++) {
+            const p = i * cellSize;
+            ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, canvas.height); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(canvas.width, p); ctx.stroke();
         }
-        if (history.length === SIZE * SIZE) {
-            renderBoard();
-            return "draw";
+
+        // Mồi thường
+        ctx.fillStyle = "#22d3ee";
+        ctx.beginPath();
+        ctx.arc((food.x + 0.5) * cellSize, (food.y + 0.5) * cellSize, cellSize * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mồi thưởng
+        if (bonusFood) {
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc((bonusFood.x + 0.5) * cellSize, (bonusFood.y + 0.5) * cellSize, cellSize * 0.45, 0, Math.PI * 2);
+            ctx.fill();
         }
-        renderBoard();
-        return "continue";
+
+        // Thân rắn
+        snake.forEach((seg, idx) => {
+            ctx.fillStyle = idx === 0 ? "#f5d0fe" : (idx % 2 === 0 ? "#c084fc" : "#9333ea");
+            ctx.beginPath();
+            ctx.roundRect(seg.x * cellSize + 1.5, seg.y * cellSize + 1.5, cellSize - 3, cellSize - 3, 6);
+            ctx.fill();
+        });
     }
 
-    function undoMove() {
-        if (!history.length || aiThinking) return;
-        const { human } = getSides();
-        gameOver = false;
-        winCells.clear();
+    document.addEventListener("keydown", (e) => {
+        if (e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); setDir(0, -1); }
+        else if (e.code === "ArrowDown" || e.code === "KeyS") { e.preventDefault(); setDir(0, 1); }
+        else if (e.code === "ArrowLeft" || e.code === "KeyA") { e.preventDefault(); setDir(-1, 0); }
+        else if (e.code === "ArrowRight" || e.code === "KeyD") { e.preventDefault(); setDir(1, 0); }
+        else if (e.code === "Space") { e.preventDefault(); running ? togglePause() : startGame(); }
+    });
 
-        while (history.length > 0) {
-            const last = history.pop();
-            board[last.r][last.c] = null;
-            if (last.player === human) break;
-        }
-        setStatus(`Lượt của bạn (${human})`);
-        startTurnTimer("human");
-        renderBoard();
-    }
+    // Vuốt chạm trên mobile
+    let touchStart = null;
+    canvas.addEventListener("touchstart", (e) => {
+        const t = e.touches[0];
+        touchStart = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    canvas.addEventListener("touchend", (e) => {
+        if (!touchStart) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStart.x;
+        const dy = t.clientY - touchStart.y;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 20) setDir(dx > 0 ? 1 : -1, 0);
+        else if (Math.abs(dy) > 20) setDir(0, dy > 0 ? 1 : -1);
+        touchStart = null;
+    }, { passive: true });
 
-    function checkWinLine(r, c, player) {
-        const blockRule = document.getElementById("blockRule").checked;
-        for (const [dr, dc] of DIRS) {
-            const cells = [[r, c]];
-            let nr = r + dr, nc = c + dc;
-            while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === player) {
-                cells.push([nr, nc]); nr += dr; nc += dc;
-            }
-            const endBlocked = (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE || board[nr][nc] !== null);
-
-            let pr = r - dr, pc = c - dc;
-            while (pr >= 0 && pr < SIZE && pc >= 0 && pc < SIZE && board[pr][pc] === player) {
-                cells.unshift([pr, pc]); pr -= dr; pc -= dc;
-            }
-            const startBlocked = (pr < 0 || pr >= SIZE || pc < 0 || pc >= SIZE || board[pr][pc] !== null);
-
-            if (cells.length 
+    updateHUD();
+    draw();
+    document.getElementById("overlay").classList.add("show");
+</script>
+</body>
+</html>
