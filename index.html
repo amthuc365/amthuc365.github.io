@@ -52,6 +52,7 @@
       mask-image: radial-gradient(circle at center, #000 45%, transparent 92%);
     }
 
+    /* Auth Card tối giản */
     .auth-box {
       position: relative;
       z-index: 1;
@@ -66,7 +67,10 @@
       box-shadow: var(--glow);
     }
 
-    .brand { text-align: center; margin-bottom: 22px; }
+    .brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
 
     .brand h1 {
       font-size: 30px;
@@ -105,7 +109,9 @@
       box-shadow: 0 4px 14px rgba(255, 77, 141, 0.16);
     }
 
-    .field { margin-bottom: 14px; }
+    .field {
+      margin-bottom: 14px;
+    }
 
     .field label {
       display: block;
@@ -162,6 +168,7 @@
       text-align: center;
     }
 
+    /* Chat App */
     .chat-app {
       position: relative;
       z-index: 1;
@@ -180,7 +187,9 @@
       box-shadow: var(--glow);
     }
 
-    .chat-app.active { display: flex; }
+    .chat-app.active {
+      display: flex;
+    }
 
     .chat-header {
       padding: 16px 22px;
@@ -213,10 +222,23 @@
       100% { box-shadow: 0 0 0 0 rgba(255, 59, 130, 0); }
     }
 
-    .chat-header-left h2 { font-size: 18px; font-weight: 800; color: var(--text); }
-    .chat-header-left span { display: block; font-size: 12.5px; color: var(--muted); }
+    .chat-header-left h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .chat-header-left span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
     .msg-count {
       padding: 6px 11px;
@@ -238,7 +260,10 @@
       cursor: pointer;
     }
 
-    .btn-logout:hover { background: var(--pink-soft); color: var(--pink-deep); }
+    .btn-logout:hover {
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+    }
 
     .messages {
       flex: 1;
@@ -284,97 +309,20 @@
       box-shadow: 0 10px 24px rgba(255, 77, 141, 0.25);
     }
 
-    .msg.recalled {
-      opacity: 0.72;
-      font-style: italic;
-    }
-
     .msg-meta {
       font-size: 11px;
       opacity: 0.78;
       margin-bottom: 4px;
       display: flex;
       gap: 8px;
-      align-items: center;
       justify-content: space-between;
     }
-
-    .msg-meta-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-recall {
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      background: rgba(255, 255, 255, 0.2);
-      color: #fff;
-      border-radius: 999px;
-      padding: 1px 8px;
-      font-size: 10.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-recall:hover { background: rgba(255, 255, 255, 0.35); }
-
-    .msg-img {
-      display: block;
-      max-width: min(320px, 100%);
-      max-height: 280px;
-      border-radius: 14px;
-      margin-top: 4px;
-      object-fit: cover;
-      cursor: zoom-in;
-    }
-
-    .msg-text { margin-top: 4px; }
 
     .chat-status {
       font-size: 13.5px;
       color: var(--muted);
       text-align: center;
       padding: 18px;
-    }
-
-    /* Thanh xem trước ảnh trước khi gửi */
-    .image-preview-bar {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 18px;
-      border-top: 1px solid var(--border);
-      background: rgba(255, 245, 248, 0.92);
-    }
-
-    .image-preview-bar.active { display: flex; }
-
-    .image-preview-bar img {
-      width: 54px;
-      height: 54px;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .image-preview-info {
-      flex: 1;
-      font-size: 12.5px;
-      color: var(--muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .btn-clear-img {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--danger);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
     }
 
     .chat-form {
@@ -385,7 +333,7 @@
       background: rgba(255, 255, 255, 0.85);
     }
 
-    .btn-icon {
+    .btn-heart {
       width: 46px;
       height: 46px;
       border: 1px solid var(--border);
@@ -396,14 +344,13 @@
       cursor: pointer;
       transition: transform 0.15s ease;
       flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    .btn-icon:hover { transform: scale(1.08); }
+    .btn-heart:hover {
+      transform: scale(1.08);
+    }
 
-    .chat-form input[type="text"] {
+    .chat-form input {
       flex: 1;
       padding: 12px 18px;
       border: 1px solid var(--border);
@@ -414,7 +361,7 @@
       outline: none;
     }
 
-    .chat-form input[type="text"]:focus {
+    .chat-form input:focus {
       border-color: var(--pink);
       box-shadow: 0 0 0 3px rgba(255, 77, 141, 0.14);
     }
@@ -430,36 +377,15 @@
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(255, 77, 141, 0.28);
     }
-
-    .chat-form button:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    /* Lightbox xem ảnh lớn */
-    .lightbox {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(20, 8, 16, 0.84);
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .lightbox.active { display: flex; }
-
-    .lightbox img {
-      max-width: 94vw;
-      max-height: 90vh;
-      border-radius: 16px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
-    }
   </style>
 </head>
 <body>
 
   <!-- Màn hình Đăng nhập / Đăng ký -->
   <div class="auth-box" id="authBox">
-    <div class="brand"><h1>Chat 365</h1></div>
+    <div class="brand">
+      <h1>Chat 365</h1>
+    </div>
 
     <div class="tabs">
       <button type="button" class="tab-btn active" id="tabLogin">Đăng nhập</button>
@@ -498,23 +424,11 @@
 
     <div class="messages" id="messages"></div>
 
-    <div class="image-preview-bar" id="imagePreviewBar">
-      <img id="imagePreviewThumb" alt="Xem trước ảnh" />
-      <div class="image-preview-info" id="imagePreviewName"></div>
-      <button type="button" class="btn-clear-img" id="clearImageBtn">Xóa ảnh</button>
-    </div>
-
     <form class="chat-form" id="messageForm">
-      <input type="file" id="imageInput" accept="image/*" hidden />
-      <button type="button" class="btn-icon" id="imageBtn" title="Gửi ảnh">📷</button>
-      <button type="button" class="btn-icon" id="heartBtn" title="Gửi trái tim">♥</button>
-      <input type="text" id="messageInput" placeholder="Nhập tin nhắn hoặc chọn ảnh..." autocomplete="off" />
-      <button type="submit" id="sendBtn">Gửi</button>
+      <button type="button" class="btn-heart" id="heartBtn" title="Gửi trái tim">♥</button>
+      <input type="text" id="messageInput" autocomplete="off" required />
+      <button type="submit">Gửi</button>
     </form>
-  </div>
-
-  <div class="lightbox" id="lightbox" title="Bấm để đóng">
-    <img id="lightboxImg" alt="Ảnh phóng to" />
   </div>
 
   <script type="module">
@@ -531,7 +445,6 @@
       ref,
       push,
       set,
-      update,
       query,
       limitToLast,
       onValue,
@@ -566,20 +479,10 @@
     const messagesEl = document.getElementById("messages");
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
-    const sendBtn = document.getElementById("sendBtn");
     const heartBtn = document.getElementById("heartBtn");
-    const imageBtn = document.getElementById("imageBtn");
-    const imageInput = document.getElementById("imageInput");
-    const imagePreviewBar = document.getElementById("imagePreviewBar");
-    const imagePreviewThumb = document.getElementById("imagePreviewThumb");
-    const imagePreviewName = document.getElementById("imagePreviewName");
-    const clearImageBtn = document.getElementById("clearImageBtn");
-    const lightbox = document.getElementById("lightbox");
-    const lightboxImg = document.getElementById("lightboxImg");
 
     let mode = "login";
     let unsubscribeMessages = null;
-    let pendingImageData = null;
 
     function setMode(nextMode) {
       mode = nextMode;
@@ -618,19 +521,23 @@
     });
 
     logoutBtn.addEventListener("click", async () => {
-      clearPendingImage();
       await signOut(auth);
     });
 
     function mapAuthError(code) {
       switch (code) {
-        case "auth/email-already-in-use": return "Email đã tồn tại.";
-        case "auth/invalid-email": return "Email không hợp lệ.";
+        case "auth/email-already-in-use":
+          return "Email đã tồn tại.";
+        case "auth/invalid-email":
+          return "Email không hợp lệ.";
         case "auth/invalid-credential":
         case "auth/wrong-password":
-        case "auth/user-not-found": return "Sai thông tin đăng nhập.";
-        case "auth/weak-password": return "Mật khẩu tối thiểu 6 ký tự.";
-        default: return "Thử lại sau.";
+        case "auth/user-not-found":
+          return "Sai thông tin đăng nhập.";
+        case "auth/weak-password":
+          return "Mật khẩu tối thiểu 6 ký tự.";
+        default:
+          return "Thử lại sau.";
       }
     }
 
@@ -649,44 +556,95 @@
       return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
     }
 
-    function clearPendingImage() {
-      pendingImageData = null;
-      imageInput.value = "";
-      imagePreviewThumb.src = "";
-      imagePreviewName.textContent = "";
-      imagePreviewBar.classList.remove("active");
+    function subscribeMessages(currentUid) {
+      if (unsubscribeMessages) unsubscribeMessages();
+
+      messagesEl.innerHTML = `<div class="chat-status">Đang tải...</div>`;
+      const messagesQuery = query(ref(db, "messages"), limitToLast(100));
+
+      unsubscribeMessages = onValue(
+        messagesQuery,
+        (snapshot) => {
+          messagesEl.innerHTML = "";
+          if (!snapshot.exists()) {
+            msgCountEl.textContent = "0 tin";
+            messagesEl.innerHTML = `<div class="chat-status">Chưa có tin nhắn.</div>`;
+            return;
+          }
+
+          let count = 0;
+          snapshot.forEach((child) => {
+            count += 1;
+            const data = child.val() || {};
+            const isMine = data.uid === currentUid;
+            const div = document.createElement("div");
+            div.className = `msg ${isMine ? "mine" : "other"}`;
+            div.innerHTML = `
+              <div class="msg-meta">
+                <span>${escapeHTML(data.email || "")}</span>
+                <span>${escapeHTML(formatTime(data.createdAt))}</span>
+              </div>
+              <div>${escapeHTML(data.text || "")}</div>
+            `;
+            messagesEl.appendChild(div);
+          });
+
+          msgCountEl.textContent = `${count} tin`;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        },
+        (err) => {
+          console.error("Realtime DB read error:", err);
+          messagesEl.innerHTML = `<div class="chat-status" style="color:var(--danger);">Lỗi: ${escapeHTML(err.code || err.message)}</div>`;
+        }
+      );
     }
 
-    async function compressImageToDataURL(file, maxSide = 900, quality = 0.75) {
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
-      const img = await new Promise((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = reject;
-        el.src = dataUrl;
-      });
-
-      const ratio = Math.min(1, maxSide / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(img.width * ratio));
-      canvas.height = Math.max(1, Math.round(img.height * ratio));
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-      return canvas.toDataURL("image/jpeg", quality);
+    async function sendMessage(text) {
+      const user = auth.currentUser;
+      if (!user || !text) return;
+      try {
+        const newMsgRef = push(ref(db, "messages"));
+        await set(newMsgRef, {
+          text,
+          uid: user.uid,
+          email: user.email,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("Realtime DB write error:", err);
+        alert("Lỗi gửi tin: " + (err.code || err.message));
+      }
     }
 
-    imageBtn.addEventListener("click", () => imageInput.click());
-    clearImageBtn.addEventListener("click", clearPendingImage);
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text) return;
+      messageInput.value = "";
+      await sendMessage(text);
+    });
 
-    imageInput.addEventListener("change", async () => {
-      const file = imageInput.files?.[0];
-      if (!file) return;
-      if (!file.type.startsWith("image/")) {
-  
+    heartBtn.addEventListener("click", async () => {
+      await sendMessage("♥");
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authBox.style.display = "none";
+        chatApp.classList.add("active");
+        currentUserEmail.textContent = user.email;
+        subscribeMessages(user.uid);
+      } else {
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
+        messagesEl.innerHTML = "";
+        msgCountEl.textContent = "0 tin";
+        chatApp.classList.remove("active");
+        authBox.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
