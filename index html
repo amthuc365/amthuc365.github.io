@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Game Mini</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🕹️ CỔNG GAME MINI</h1>
+        
+        <div class="menu">
+            <button id="btn-snake" class="active" onclick="switchGame('snake')">🐍 Rắn Săn Mồi</button>
+            <button id="btn-flappy" onclick="switchGame('flappy')">🐦 Flappy Bird</button>
+        </div>
+
+        <div class="score-board">
+            <span>Điểm: <strong id="score">0</strong></span>
+            <span>Điểm cao: <strong id="high-score">0</strong></span>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            <div id="overlay" class="overlay">
+                <p id="overlay-text">Nhấn Bắt Đầu để chơi</p>
+                <button id="start-btn" onclick="startCurrentGame()">Bắt đầu</button>
+            </div>
+        </div>
+
+        <p id="controls-hint" class="hint">Dùng các phím mũi tên (⬆️ ⬇️ ⬅️ ➡️) để di chuyển</p>
+    </div>
+
+    <script src="snake.js"></script>
+    <script src="flappy.js"></script>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const highScoreEl = document.getElementById('high-score');
+        const overlay = document.getElementById('overlay');
+        const overlayText = document.getElementById('overlay-text');
+        const hintEl = document.getElementById('controls-hint');
+
+        let currentGame = 'snake';
+        let gameLoopId = null;
+
+        function updateScoreDisplay(score, highScore) {
+            scoreEl.innerText = score;
+            highScoreEl.innerText = highScore;
+        }
+
+        function showOverlay(text, btnText = "Chơi lại") {
+            overlayText.innerText = text;
+            document.getElementById('start-btn').innerText = btnText;
+            overlay.style.display = 'flex';
+        }
+
+        function hideOverlay() {
+            overlay.style.display = 'none';
+        }
+
+        function stopAllGames() {
+            if (gameLoopId) {
+                clearInterval(gameLoopId);
+                cancelAnimationFrame(gameLoopId);
+                gameLoopId = null;
+            }
+            window.onkeydown = null;
+            canvas.onclick = null;
+        }
+
+        function switchGame(game) {
+            stopAllGames();
+            currentGame = game;
+
+            document.getElementById('btn-snake').classList.toggle('active', game === 'snake');
+            document.getElementById('btn-flappy').classList.toggle('active', game === 'flappy');
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (game === 'snake') {
+                canvas.width = 400;
+                canvas.height = 400;
+                hintEl.innerText = "Dùng các phím mũi tên (⬆️ ⬇️ ⬅️ ➡️) để di chuyển";
+                updateScoreDisplay(0, localStorage.getItem('snakeHigh') || 0);
+                showOverlay("Rắn Săn Mồi", "Bắt đầu");
+            } else {
+                canvas.width = 360;
+                canvas.height = 480;
+                hintEl.innerText = "Nhấn phím Space hoặc Click chuột vào màn hình để nhảy";
+                updateScoreDisplay(0, localStorage.getItem('flappyHigh') || 0);
+                showOverlay("Flappy Bird", "Bắt đầu");
+            }
+        }
+
+        function startCurrentGame() {
+            stopAllGames();
+            hideOverlay();
+            if (currentGame === 'snake') {
+                initSnake();
+            } else {
+                initFlappy();
+            }
+        }
+
+        // Khởi tạo mặc định khi tải trang
+        switchGame('snake');
+    </script>
+</body>
+</html>
