@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chat 365 · Love Orbit</title>
+  <title>Chat 365</title>
   <style>
     :root {
       --bg-top: #fff5f8;
       --bg-bottom: #f7ecff;
       --glass: rgba(255, 255, 255, 0.78);
-      --glass-strong: rgba(255, 255, 255, 0.92);
+      --glass-strong: rgba(255, 255, 255, 0.94);
       --text: #2a1722;
       --muted: #8a6477;
       --border: rgba(255, 122, 168, 0.24);
@@ -40,7 +40,6 @@
       overflow-x: hidden;
     }
 
-    /* Lưới tương lai tinh tế */
     body::before {
       content: "";
       position: fixed;
@@ -53,33 +52,19 @@
       mask-image: radial-gradient(circle at center, #000 45%, transparent 92%);
     }
 
-    /* Auth Card */
+    /* Auth Card tối giản */
     .auth-box {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 410px;
+      max-width: 370px;
       background: var(--glass);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
       border-radius: 28px;
-      padding: 34px 28px;
+      padding: 36px 28px 28px;
       box-shadow: var(--glow);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--pink-deep);
-      background: var(--pink-soft);
-      border: 1px solid rgba(255, 77, 141, 0.25);
-      margin-bottom: 12px;
     }
 
     .brand {
@@ -94,12 +79,6 @@
       background: linear-gradient(135deg, #ff3b82, #a855f7);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-    }
-
-    .brand p {
-      color: var(--muted);
-      font-size: 14px;
-      margin-top: 6px;
     }
 
     .tabs {
@@ -134,19 +113,12 @@
       margin-bottom: 14px;
     }
 
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
     .field input {
       width: 100%;
-      padding: 13px 15px;
+      height: 48px;
+      padding: 0 16px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       border-radius: 15px;
       font-size: 15px;
       color: var(--text);
@@ -161,7 +133,8 @@
 
     .btn-primary {
       width: 100%;
-      padding: 13px;
+      height: 48px;
+      margin-top: 4px;
       border: none;
       border-radius: 15px;
       background: linear-gradient(135deg, #ff4d8d, #d946ef);
@@ -399,12 +372,10 @@
 </head>
 <body>
 
-  <!-- Màn hình Đăng nhập / Đăng ký -->
+  <!-- Màn hình Đăng nhập / Đăng ký tối giản -->
   <div class="auth-box" id="authBox">
     <div class="brand">
-      <div class="badge">✦ Couple Orbit · 2026</div>
       <h1>Chat 365</h1>
-      <p>Không gian riêng tư kết nối hai nhịp tim</p>
     </div>
 
     <div class="tabs">
@@ -414,12 +385,10 @@
 
     <form id="authForm">
       <div class="field">
-        <label for="email">Email</label>
-        <input type="email" id="email" placeholder="ban@example.com" required />
+        <input type="email" id="email" aria-label="Email" autocomplete="email" required />
       </div>
       <div class="field">
-        <label for="password">Mật khẩu (tối thiểu 6 ký tự)</label>
-        <input type="password" id="password" placeholder="••••••••" minlength="6" required />
+        <input type="password" id="password" aria-label="Mật khẩu" minlength="6" autocomplete="current-password" required />
       </div>
       <button type="submit" class="btn-primary" id="authSubmit">Đăng nhập</button>
       <div class="error-msg" id="authError"></div>
@@ -430,9 +399,9 @@
   <div class="chat-app" id="chatApp">
     <div class="chat-header">
       <div class="chat-header-left">
-        <div class="pulse-dot" title="Đang kết nối"></div>
+        <div class="pulse-dot"></div>
         <div>
-          <h2>Chat 365 · Love Link</h2>
+          <h2>Chat 365</h2>
           <span id="currentUserEmail"></span>
         </div>
       </div>
@@ -445,8 +414,8 @@
     <div class="messages" id="messages"></div>
 
     <form class="chat-form" id="messageForm">
-      <button type="button" class="btn-heart" id="heartBtn" title="Gửi tín hiệu trái tim">♥</button>
-      <input type="text" id="messageInput" placeholder="Gửi một lời nhắn ngọt ngào..." autocomplete="off" required />
+      <button type="button" class="btn-heart" id="heartBtn" title="Gửi trái tim">♥</button>
+      <input type="text" id="messageInput" autocomplete="off" required />
       <button type="submit">Gửi</button>
     </form>
   </div>
@@ -490,6 +459,7 @@
     const tabLogin = document.getElementById("tabLogin");
     const tabRegister = document.getElementById("tabRegister");
     const authForm = document.getElementById("authForm");
+    const passwordInput = document.getElementById("password");
     const authSubmit = document.getElementById("authSubmit");
     const authError = document.getElementById("authError");
     const currentUserEmail = document.getElementById("currentUserEmail");
@@ -510,10 +480,12 @@
         tabLogin.classList.add("active");
         tabRegister.classList.remove("active");
         authSubmit.textContent = "Đăng nhập";
+        passwordInput.setAttribute("autocomplete", "current-password");
       } else {
         tabRegister.classList.add("active");
         tabLogin.classList.remove("active");
         authSubmit.textContent = "Đăng ký";
+        passwordInput.setAttribute("autocomplete", "new-password");
       }
     }
 
@@ -524,7 +496,7 @@
       e.preventDefault();
       authError.textContent = "";
       const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+      const password = passwordInput.value;
 
       try {
         if (mode === "login") {
@@ -544,17 +516,17 @@
     function mapAuthError(code) {
       switch (code) {
         case "auth/email-already-in-use":
-          return "Email này đã được đăng ký.";
+          return "Email đã tồn tại.";
         case "auth/invalid-email":
-          return "Định dạng email không hợp lệ.";
+          return "Email không hợp lệ.";
         case "auth/invalid-credential":
         case "auth/wrong-password":
         case "auth/user-not-found":
-          return "Email hoặc mật khẩu không đúng.";
+          return "Sai thông tin đăng nhập.";
         case "auth/weak-password":
-          return "Mật khẩu quá yếu (tối thiểu 6 ký tự).";
+          return "Mật khẩu tối thiểu 6 ký tự.";
         default:
-          return "Có lỗi xảy ra, vui lòng thử lại.";
+          return "Thử lại sau.";
       }
     }
 
@@ -576,7 +548,7 @@
     function subscribeMessages(currentUid) {
       if (unsubscribeMessages) unsubscribeMessages();
 
-      messagesEl.innerHTML = `<div class="chat-status">Đang đồng bộ nhịp tim...</div>`;
+      messagesEl.innerHTML = `<div class="chat-status">Đang tải...</div>`;
       const messagesQuery = query(ref(db, "messages"), limitToLast(100));
 
       unsubscribeMessages = onValue(
@@ -585,7 +557,7 @@
           messagesEl.innerHTML = "";
           if (!snapshot.exists()) {
             msgCountEl.textContent = "0 tin";
-            messagesEl.innerHTML = `<div class="chat-status">Chưa có tin nhắn nào. Bấm ♥ hoặc gửi lời đầu tiên nhé!</div>`;
+            messagesEl.innerHTML = `<div class="chat-status">Chưa có tin nhắn.</div>`;
             return;
           }
 
@@ -598,7 +570,7 @@
             div.className = `msg ${isMine ? "mine" : "other"}`;
             div.innerHTML = `
               <div class="msg-meta">
-                <span>${escapeHTML(data.email || "Ẩn danh")}</span>
+                <span>${escapeHTML(data.email || "")}</span>
                 <span>${escapeHTML(formatTime(data.createdAt))}</span>
               </div>
               <div>${escapeHTML(data.text || "")}</div>
@@ -611,7 +583,7 @@
         },
         (err) => {
           console.error("Realtime DB read error:", err);
-          messagesEl.innerHTML = `<div class="chat-status" style="color:var(--danger);">Lỗi đọc tin nhắn: ${escapeHTML(err.code || err.message)}</div>`;
+          messagesEl.innerHTML = `<div class="chat-status" style="color:var(--danger);">Lỗi: ${escapeHTML(err.code || err.message)}</div>`;
         }
       );
     }
@@ -629,7 +601,7 @@
         });
       } catch (err) {
         console.error("Realtime DB write error:", err);
-        alert("Gửi tin nhắn thất bại: " + (err.code || err.message));
+        alert("Lỗi gửi tin: " + (err.code || err.message));
       }
     }
 
@@ -642,7 +614,7 @@
     });
 
     heartBtn.addEventListener("click", async () => {
-      await sendMessage("♥ Đang nghĩ về cậu");
+      await sendMessage("♥");
     });
 
     onAuthStateChanged(auth, (user) => {
