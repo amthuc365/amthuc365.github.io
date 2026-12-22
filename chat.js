@@ -64,6 +64,42 @@ const authPassword = document.getElementById("authPassword");
 const authError = document.getElementById("authError");
 const authSubmitBtn = document.getElementById("authSubmitBtn");
 
+let authMode = "login"; // "login" | "register"
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isRegister = mode === "register";
+  tabLogin.classList.toggle("active", !isRegister);
+  tabRegister.classList.toggle("active", isRegister);
+  authTitle.textContent = isRegister ? "Đăng ký Chat 365" : "Đăng nhập Chat 365";
+  authSubmitBtn.textContent = isRegister ? "Tạo tài khoản" : "Đăng nhập";
+  authDisplayName.hidden = !isRegister;
+  authPassword.autocomplete = isRegister ? "new-password" : "current-password";
+  authError.hidden = true;
+  authError.textContent = "";
+}
+
+function openAuthModal(mode = "login") {
+  setAuthMode(mode);
+  authModal.hidden = false;
+  authEmail.focus();
+}
+
+function closeAuthModal() {
+  authModal.hidden = true;
+  authError.hidden = true;
+  authError.textContent = "";
+}
+
+// Gắn sự kiện mở/đóng modal ngay lập tức
+authOpenBtn.addEventListener("click", () => openAuthModal("login"));
+authCloseBtn.addEventListener("click", closeAuthModal);
+tabLogin.addEventListener("click", () => setAuthMode("login"));
+tabRegister.addEventListener("click", () => setAuthMode("register"));
+authModal.addEventListener("click", (e) => {
+  if (e.target === authModal) closeAuthModal();
+});
+
 const imageInput = document.getElementById("imageInput");
 const imagePopover = document.getElementById("imagePopover");
 const imagePreviewThumb = document.getElementById("imagePreviewThumb");
@@ -108,7 +144,6 @@ if (savedRoom && ALLOWED_ROOMS.has(savedRoom)) {
 }
 
 let currentUser = null;
-let authMode = "login"; // "login" | "register"
 let currentMsgQuery = null;
 let currentTypingRef = null;
 let myTypingRef = null;
@@ -134,40 +169,6 @@ function getSenderName() {
   if (currentUser?.email) return currentUser.email.split("@")[0];
   return "Khách";
 }
-
-function setAuthMode(mode) {
-  authMode = mode;
-  const isRegister = mode === "register";
-  tabLogin.classList.toggle("active", !isRegister);
-  tabRegister.classList.toggle("active", isRegister);
-  authTitle.textContent = isRegister ? "Đăng ký Chat 365" : "Đăng nhập Chat 365";
-  authSubmitBtn.textContent = isRegister ? "Tạo tài khoản" : "Đăng nhập";
-  authDisplayName.hidden = !isRegister;
-  authPassword.autocomplete = isRegister ? "new-password" : "current-password";
-  authError.hidden = true;
-  authError.textContent = "";
-}
-
-function openAuthModal(mode = "login") {
-  setAuthMode(mode);
-  authModal.hidden = false;
-  authEmail.focus();
-}
-
-function closeAuthModal() {
-  authModal.hidden = true;
-  authError.hidden = true;
-  authError.textContent = "";
-}
-
-authOpenBtn.addEventListener("click", () => openAuthModal("login"));
-authCloseBtn.addEventListener("click", closeAuthModal);
-tabLogin.addEventListener("click", () => setAuthMode("login"));
-tabRegister.addEventListener("click", () => setAuthMode("register"));
-
-authModal.addEventListener("click", (e) => {
-  if (e.target === authModal) closeAuthModal();
-});
 
 authForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -640,5 +641,4 @@ messagesEl.addEventListener("click", (e) => {
   const recallBtn = e.target.closest(".recall-btn");
   if (recallBtn) {
     const key = recallBtn.getAttribute("data-key");
-    const room = messagesEl.dataset.room || getRoom();
-    recallMessage(room, key)
+    const room = messagesEl.dataset.room 
