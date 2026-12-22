@@ -9,11 +9,11 @@
       --bg-1: #fff5f8;
       --bg-2: #ffe3ec;
       --bg-3: #f7d6e6;
-      --card: rgba(255, 255, 255, 0.84);
+      --card: rgba(255, 255, 255, 0.86);
       --card-solid: #ffffff;
       --text: #2a1320;
       --muted: #7a5267;
-      --border: rgba(236, 72, 153, 0.2);
+      --border: rgba(236, 72, 153, 0.22);
       --accent: #ec4899;
       --accent-2: #db2777;
       --accent-soft: rgba(236, 72, 153, 0.12);
@@ -178,7 +178,8 @@
     .hint-inline {
       font-size: 11.5px;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: -6px;
+      margin-bottom: 12px;
     }
 
     .pw-rules {
@@ -251,6 +252,7 @@
       min-height: 18px;
       text-align: center;
       line-height: 1.4;
+      word-break: break-word;
     }
 
     .msg-feedback.error { color: var(--danger); font-weight: 600; }
@@ -421,7 +423,7 @@
       <button type="button" class="tab-btn" id="tabRegister">Đăng ký</button>
     </div>
 
-    <form id="authForm">
+    <form id="authForm" novalidate>
       <!-- Chỉ hiện khi Đăng ký -->
       <div class="register-only" id="registerFields">
         <div class="grid-2">
@@ -434,19 +436,19 @@
             <input type="text" id="customId" placeholder="minhanh_365" maxlength="24" />
           </div>
         </div>
-        <div class="hint-inline" style="margin-top:-6px;margin-bottom:12px;">
+        <div class="hint-inline">
           ID: 3–24 ký tự gồm chữ thường, số hoặc dấu gạch dưới (_).
         </div>
       </div>
 
       <div class="field">
         <label for="email">Email</label>
-        <input type="email" id="email" placeholder="ban@example.com" required />
+        <input type="email" id="email" placeholder="ban@example.com" />
       </div>
 
       <div class="field">
         <label for="password">Mật khẩu</label>
-        <input type="password" id="password" placeholder="Nhập mật khẩu mạnh" required />
+        <input type="password" id="password" placeholder="Nhập mật khẩu mạnh" />
       </div>
 
       <!-- Chỉ hiện khi Đăng ký -->
@@ -509,6 +511,7 @@
       push,
       set,
       get,
+      runTransaction,
       query,
       limitToLast,
       onValue,
@@ -529,7 +532,6 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // Elements
     const authBox = document.getElementById("authBox");
     const chatApp = document.getElementById("chatApp");
     const tabLogin = document.getElementById("tabLogin");
@@ -563,6 +565,19 @@
       authFeedback.className = `msg-feedback ${type}`.trim();
     }
 
+    window.addEventListener("error", (ev) => {
+      setFeedback(`Lỗi trang: ${ev.message || "Không xác định"}`, "error");
+      authSubmit.disabled = false;
+      forgotBtn.disabled = false;
+    });
+
+    window.addEventListener("unhandledrejection", (ev) => {
+      const r = ev.reason || {};
+      setFeedback(`Lỗi hệ thống: ${r.code || r.message || "Không xác định"}`, "error");
+      authSubmit.disabled = false;
+      forgotBtn.disabled = false;
+    });
+
     function setMode(nextMode) {
       mode = nextMode;
       setFeedback("");
@@ -574,10 +589,6 @@
       confirmPasswordField.classList.toggle("show", isRegister);
       forgotRow.style.display = isRegister ? "none" : "flex";
       authSubmit.textContent = isRegister ? "Tạo tài khoản Chat 365" : "Đăng nhập";
-
-      displayNameInput.required = isRegister;
-      customIdInput.required = isRegister;
-      confirmPasswordInput.required = isRegister;
     }
 
     tabLogin.addEventListener("click", () => setMode("login"));
@@ -621,7 +632,7 @@
     forgotBtn.addEventListener("click", async () => {
       const email = emailInput.value.trim();
       if (!email) {
-        setFeedback("Nhập email của bạn vào ô Email trước rồi bấm Quên mật khẩu.", "error");
+        setFeedback("Nhập email vào ô Email trước rồi bấm Quên mật khẩu.", "error");
         emailInput.focus();
         return;
       }
@@ -631,7 +642,7 @@
         await sendPasswordResetEmail(auth, email);
         setFeedback("Đã gửi link đặt lại mật khẩu. Kiểm tra hộp thư (cả mục Spam).", "success");
       } catch (err) {
-        setFeedback(mapAuthError(err.code), "error");
+        setFeedback(mapAuthError(err.code) || err.message || "Không gửi được email.", "error");
       } finally {
         forgotBtn.disabled = false;
       }
@@ -644,7 +655,14 @@
       const email = emailInput.value.trim();
       const password = passwordInput.value;
 
+      if (!email || !password) {
+        setFeedback("Vui lòng nhập đầy đủ email và mật khẩu.", "error");
+        return;
+      }
+
       authSubmit.disabled = true;
+      authSubmit.textContent = mode === "register" ? "Đang tạo tài khoản..." : "Đang đăng nhập...";
+
       try {
         if (mode === "login") {
           await signInWithEmailAndPassword(auth, email, password);
@@ -666,29 +684,8 @@
             return;
           }
 
-          // Kiểm tra ID cá nhân đã tồn tại chưa
-          const idSnap = await get(ref(db, `users_id/${customId}`));
-          if (idSnap.exists()) {
-            setFeedback(`ID @${customId} đã được sử dụng, hãy chọn ID khác.`, "error");
-            return;
-          }
-
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           const uid = cred.user.uid;
 
-          await set(ref(db, `users/${uid}`), {
-            displayName,
-            customId,
-            email,
-            createdAt: serverTimestamp()
-          });
-          await set(ref(db, `users_id/${customId}`), uid);
-        }
-      } catch (err) {
-        setFeedback(mapAuthError(err.code), "error");
-      } finally {
-        authSubmit.disabled = false;
-      }
-    });
-
-    logoutBtn.ad
+          const idRef = ref(db, `users_id/${customId}`);
+          const 
