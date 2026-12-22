@@ -27,6 +27,12 @@ const ROOMS = [
 ];
 const ALLOWED_ROOMS = new Set(ROOMS.map((r) => r.id));
 
+const GIF_PRESETS = [
+  { title: "Heart", url: "https://media.tenor.com/images/7f6d9b94c7a9d3f4d8b3d0a0c4e9b6b0/tenor.gif" },
+  { title: "Wave", url: "https://media.tenor.com/images/2b4d6a8e0f1c3d5e7f9a1b3c5d7e9f0a/tenor.gif" },
+  { title: "Laugh", url: "https://media.tenor.com/images/9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d/tenor.gif" }
+];
+
 const clientId = localStorage.getItem("chat_client_id") || (() => {
   const id = "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   localStorage.setItem("chat_client_id", id);
@@ -47,6 +53,13 @@ const imageInput = document.getElementById("imageInput");
 const imagePopover = document.getElementById("imagePopover");
 const imagePreviewThumb = document.getElementById("imagePreviewThumb");
 const clearImageBtn = document.getElementById("clearImageBtn");
+
+const gifBtn = document.getElementById("gifBtn");
+const gifPicker = document.getElementById("gifPicker");
+const gifUrlInput = document.getElementById("gifUrlInput");
+const gifUseUrlBtn = document.getElementById("gifUseUrlBtn");
+const gifCloseBtn = document.getElementById("gifCloseBtn");
+const gifPresetsEl = document.getElementById("gifPresets");
 
 // Lightbox xem ảnh & zoom
 const lightboxModal = document.getElementById("lightboxModal");
@@ -124,10 +137,18 @@ function escapeText(str) {
   return div.innerHTML;
 }
 
-function sanitizeImageDataUrl(val) {
+function sanitizeImageSrc(val) {
   if (typeof val !== "string") return "";
-  const clean = val.replace(/\s+/g, "");
-  return /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(clean) ? clean : "";
+  const trimmed = val.trim();
+  const clean = trimmed.replace(/\s+/g, "");
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(clean)) {
+    return clean;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:") return parsed.href;
+  } catch (_) {}
+  return "";
 }
 
 function formatFullDateTime(ts) {
@@ -209,7 +230,7 @@ function watchAllRoomsForUnread() {
         if (!msg) continue;
         const ts = Number(msg.createdAt || 0);
         if (ts > maxTs) maxTs = ts;
-        if (r.id !== getRoom() && ts > lastSeen && msg.sender !== myName && msg.senderId !== clientId) {
+        if (r.id !== getRoom() && ts > lastSeen && msg.sender !== myName && !msg.deleted) {
           count += 1;
         }
       }
@@ -301,6 +322,12 @@ function compressImageToDataUrl(file, maxSide = 900, quality = 0.72) {
   });
 }
 
+function setPendingPreview(src, data) {
+  pendingImageData = data;
+  if (imagePreviewThumb) imagePreviewThumb.src = src;
+  if (imagePopover) imagePopover.hidden = false;
+}
+
 function clearPendingImage() {
   pendingImageData = "";
   if (pendingObjectUrl) {
@@ -319,34 +346,37 @@ if (imageInput) {
 
     if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
     pendingObjectUrl = URL.createObjectURL(file);
-    if (imagePreviewThumb) imagePreviewThumb.src = pendingObjectUrl;
-    if (imagePopover) imagePopover.hidden = false;
+    setPendingPreview(pendingObjectUrl, "");
 
     try {
+      const isGif = file.type === "image/gif" || /\.gif$/i.test(file.name);
       let prepared = "";
-      try {
-        prepared = await compressImageToDataUrl(file);
-      } catch {
+      if (isGif) {
         const raw = await readFileAsDataUrl(file);
-        if (sanitizeImageDataUrl(raw) && raw.length <= 1_400_000) {
-          prepared = raw;
+        if (raw.length > 1_400_000) {
+          alert("File GIF hơi lớn, hãy chọn GIF nhẹ hơn hoặc dán link GIF.");
+          clearPendingImage();
+          return;
+        }
+        prepared = raw;
+      } else {
+        try {
+          prepared = await compressImageToDataUrl(file);
+        } catch {
+          const raw = await readFileAsDataUrl(file);
+          if (raw.length <= 1_400_000) prepared = raw;
         }
       }
 
-      if (!prepared || !sanitizeImageDataUrl(prepared)) {
-        alert("Không đọc được định dạng ảnh này.");
+      const safe = sanitizeImageSrc(prepared);
+      if (!safe) {
+        alert("Không đọc được định dạng ảnh/GIF này.");
         clearPendingImage();
         return;
       }
-      if (prepared.length > 1_400_000) {
-        alert("Ảnh hơi lớn sau khi nén, hãy chọn ảnh nhẹ hơn.");
-        clearPendingImage();
-        return;
-      }
-
-      pendingImageData = prepared;
+      pendingImageData = safe;
     } catch {
-      alert("Không đọc được ảnh này.");
+      alert("Không đọc được ảnh/GIF này.");
       clearPendingImage();
     }
   });
@@ -355,6 +385,44 @@ if (imageInput) {
 if (clearImageBtn) {
   clearImageBtn.addEventListener("click", clearPendingImage);
 }
+
+// Bộ chọn GIF
+if (gifPresetsEl) {
+  gifPresetsEl.innerHTML = GIF_PRESETS.map(
+    (g) => `<button type="button" class="gif-item" data-gif="${escapeText(g.url)}" title="${escapeText(g.title)}"><img src="${escapeText(g.url)}" alt="${escapeText(g.title)}" loading="lazy" /></button>`
+  ).join("");
+
+  gifPresetsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-gif]");
+    if (!btn) return;
+    const url = sanitizeImageSrc(btn.getAttribute("data-gif") || "");
+    if (!url) return;
+    clearPendingImage();
+    setPendingPreview(url, url);
+    gifPicker.hidden = true;
+  });
+}
+
+gifBtn?.addEventListener("click", () => {
+  gifPicker.hidden = !gifPicker.hidden;
+  if (!gifPicker.hidden) gifUrlInput?.focus();
+});
+
+gifCloseBtn?.addEventListener("click", () => {
+  gifPicker.hidden = true;
+});
+
+gifUseUrlBtn?.addEventListener("click", () => {
+  const url = sanitizeImageSrc(gifUrlInput?.value || "");
+  if (!url) {
+    alert("Vui lòng dán link GIF hợp lệ (https://...).");
+    return;
+  }
+  clearPendingImage();
+  setPendingPreview(url, url);
+  gifUrlInput.value = "";
+  gifPicker.hidden = true;
+});
 
 // Zoom & kéo ảnh trong Lightbox
 let lbScale = 1;
@@ -398,6 +466,31 @@ function closeLightbox() {
   lbX = 0;
   lbY = 0;
 }
+
+messagesEl.addEventListener("click", async (e) => {
+  const recallBtn = e.target.closest("[data-recall-id]");
+  if (recallBtn) {
+    const msgId = recallBtn.getAttribute("data-recall-id");
+    const room = getRoom();
+    if (!msgId) return;
+    if (!confirm("Thu hồi tin nhắn này?")) return;
+    try {
+      await update(ref(db, `rooms/${room}/messages/${msgId}`), {
+        text: "",
+        imageData: "",
+        deleted: true,
+        deletedAt: Date.now()
+      });
+    } catch (err) {
+      alert("Không thể thu hồi: " + (err?.message || err));
+    }
+    return;
+  }
+
+  const img = e.target.closest(".msg-photo");
+  if (!img) return;
+  openLightbox(img.getAttribute("src") || "");
+});
 
 zoomInBtn.addEventListener("click", () => setLightboxZoom(lbScale + 0.5));
 zoomOutBtn.addEventListener("click", () => setLightboxZoom(lbScale - 0.5));
@@ -472,70 +565,42 @@ lightboxStage.addEventListener("touchend", () => {
 
 document.addEventListener("keydown", (e) => {
   if (!lightboxModal.hidden && e.key === "Escape") closeLightbox();
+  if (e.key === "Escape" && gifPicker && !gifPicker.hidden) gifPicker.hidden = true;
 });
 
-async function recallMessage(roomId, msgKey) {
-  if (!msgKey) return;
-  if (!confirm("Thu hồi tin nhắn này?")) return;
-  try {
-    await update(ref(db, `rooms/${roomId}/messages/${msgKey}`), {
-      text: "",
-      imageData: "",
-      recalled: true,
-      recalledAt: Date.now()
-    });
-  } catch (err) {
-    alert("Không thu hồi được: " + (err?.message || err));
-  }
-}
-
-function buildMessageElement(key, data) {
+function renderMessageElement(msgId, data) {
   const myName = (nameInput.value.trim() || "Khách");
-  const isMine = data.senderId ? data.senderId === clientId : data.sender === myName;
+  const isMine = data.sender === myName;
   const div = document.createElement("div");
-  div.dataset.key = key;
-  div.className = "msg" + (isMine ? " mine" : "") + (data.recalled ? " recalled" : "");
+  div.dataset.msgId = msgId;
+  div.className = "msg" + (isMine ? " mine" : "") + (data.deleted ? " recalled" : "");
 
   const timeStr = formatFullDateTime(data.createdAt);
-  const canRecall = !data.recalled && isMine;
+  const recallBtnHtml = isMine && !data.deleted
+    ? `<button type="button" class="recall-btn" data-recall-id="${escapeText(msgId)}">Thu hồi</button>`
+    : "";
 
-  let bodyHtml = "";
-  if (data.recalled) {
-    bodyHtml = `<div>Tin nhắn đã được thu hồi</div>`;
-  } else {
-    const safeImg = sanitizeImageDataUrl(data.imageData);
-    const text = (data.text || "").trim();
-    const photoHtml = safeImg
-      ? `<img class="msg-photo" src="${safeImg}" alt="Ảnh đính kèm" loading="lazy" />`
-      : "";
-    bodyHtml = `${text ? `<div>${escapeText(text)}</div>` : ""}${photoHtml}`;
+  if (data.deleted) {
+    div.innerHTML = `
+      <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
+      <div>Tin nhắn đã được thu hồi</div>
+    `;
+    return div;
   }
 
-  const recallHtml = canRecall
-    ? `<button type="button" class="recall-btn" data-key="${escapeText(key)}">Thu hồi</button>`
+  const safeImg = sanitizeImageSrc(data.imageData);
+  const text = (data.text || "").trim();
+  const photoHtml = safeImg
+    ? `<img class="msg-photo" src="${safeImg}" alt="Ảnh hoặc GIF đính kèm" loading="lazy" />`
     : "";
 
   div.innerHTML = `
-    <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
-    ${bodyHtml}
-    ${recallHtml}
+    <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""} ${recallBtnHtml}</div>
+    ${text ? `<div>${escapeText(text)}</div>` : ""}
+    ${photoHtml}
   `;
   return div;
 }
-
-messagesEl.addEventListener("click", (e) => {
-  const recallBtn = e.target.closest(".recall-btn");
-  if (recallBtn) {
-    const key = recallBtn.getAttribute("data-key");
-    const room = messagesEl.dataset.room || getRoom();
-    recallMessage(room, key);
-    return;
-  }
-  const img = e.target.closest(".msg-photo");
-  if (img) {
-    openLightbox(img.getAttribute("src") || "");
-  }
-});
 
 function subscribeRoom() {
   if (currentMsgQuery) off(currentMsgQuery);
@@ -547,30 +612,28 @@ function subscribeRoom() {
   renderTypingBar();
 
   const room = getRoom();
-  messagesEl.dataset.room = room;
   localStorage.setItem("chat_room", room);
   markRoomAsRead(room, Date.now());
 
-  currentMsgQuery = query(ref(db, `rooms/${room}/messages`), limitToLast(50));
+  const msgsRef = ref(db, `rooms/${room}/messages`);
+  currentMsgQuery = query(msgsRef, limitToLast(50));
 
   onChildAdded(currentMsgQuery, (snap) => {
     const data = snap.val();
     if (!data) return;
-    const div = buildMessageElement(snap.key, data);
+    const div = renderMessageElement(snap.key, data);
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     markRoomAsRead(room, Number(data.createdAt || Date.now()));
   });
 
-  onChildChanged(currentMsgQuery, (snap) => {
+  onChildChanged(msgsRef, (snap) => {
     const data = snap.val();
     if (!data) return;
-    const existing = messagesEl.querySelector(`.msg[data-key="${CSS.escape(snap.key)}"]`);
-    const nextDiv = buildMessageElement(snap.key, data);
+    const existing = messagesEl.querySelector(`[data-msg-id="${snap.key}"]`);
+    const nextEl = renderMessageElement(snap.key, data);
     if (existing) {
-      existing.replaceWith(nextDiv);
-    } else {
-      messagesEl.appendChild(nextDiv);
+      existing.replaceWith(nextEl);
     }
   });
 
@@ -588,62 +651,4 @@ msgInput.addEventListener("input", () => {
   const hasText = msgInput.value.trim().length > 0;
   clearTimeout(typingStopTimer);
 
-  if (!hasText) {
-    setTypingState(false);
-    return;
-  }
-
-  setTypingState(true);
-  typingStopTimer = setTimeout(() => {
-    setTypingState(false);
-  }, 2500);
-});
-
-joinBtn.addEventListener("click", () => {
-  localStorage.setItem("chat_name", nameInput.value.trim() || "Khách");
-  subscribeRoom();
-  watchAllRoomsForUnread();
-});
-
-roomSelect.addEventListener("change", () => {
-  subscribeRoom();
-});
-
-chatForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const text = msgInput.value.trim();
-  const sender = (nameInput.value.trim() || "Khách");
-  const room = getRoom();
-  if (!text && !pendingImageData) return;
-
-  clearTimeout(typingStopTimer);
-  localStorage.setItem("chat_name", sender);
-  const now = Date.now();
-
-  try {
-    await push(ref(db, `rooms/${room}/messages`), {
-      sender,
-      senderId: clientId,
-      text,
-      imageData: pendingImageData || "",
-      createdAt: now
-    });
-    markRoomAsRead(room, now);
-    await setTypingState(false);
-    clearPendingImage();
-    msgInput.value = "";
-  } catch (err) {
-    alert("Lỗi gửi tin nhắn: " + (err?.message || err));
-  }
-});
-
-typingRenderTimer = setInterval(renderTypingBar, 1000);
-
-window.addEventListener("pagehide", () => {
-  clearInterval(typingRenderTimer);
-  setTypingState(false);
-  if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
-});
-
-subscribeRoom();
-watchAllRoomsForUnread();
+  if (!hasT
