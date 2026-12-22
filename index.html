@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cờ Caro Tự Động (AI)</title>
+    <title>Cờ Caro Tự Động (AI) - 60s & Âm thanh</title>
     <style>
         :root {
             --bg: #0f172a;
@@ -96,12 +96,31 @@
             cursor: pointer;
         }
 
+        .status-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
         .status {
-            text-align: center;
             font-size: 1rem;
             font-weight: 700;
             min-height: 24px;
             color: #fde68a;
+        }
+        .timer {
+            background: var(--panel);
+            border: 1px solid rgba(255,255,255,0.16);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: #38bdf8;
+        }
+        .timer.danger {
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.6);
         }
 
         .board-wrap {
@@ -137,12 +156,8 @@
         }
         .cell.x { color: var(--x-color); }
         .cell.o { color: var(--o-color); }
-        .cell.last {
-            box-shadow: inset 0 0 0 2px #f59e0b;
-        }
-        .cell.win {
-            background: var(--win-bg);
-        }
+        .cell.last { box-shadow: inset 0 0 0 2px #f59e0b; }
+        .cell.win { background: var(--win-bg); }
     </style>
 </head>
 <body>
@@ -150,7 +165,7 @@
     <header>
         <h1>Cờ Caro Tự Động</h1>
         <div class="score-bar">
-            <span class="pill">Bạn (X/O): <span id="scoreHuman">0</span></span>
+            <span class="pill">Bạn: <span id="scoreHuman">0</span></span>
             <span class="pill">Hòa: <span id="scoreDraw">0</span></span>
             <span class="pill">Máy: <span id="scoreAI">0</span></span>
         </div>
@@ -169,16 +184,20 @@
             </select>
             <label class="toggle">
                 <input type="checkbox" id="blockRule" onchange="resetGame()">
-                Chặn 2 đầu (Caro)
+                Chặn 2 đầu
             </label>
         </div>
         <div class="group">
+            <button id="soundBtn" onclick="toggleSound()">🔊 Âm thanh: Bật</button>
             <button id="undoBtn" onclick="undoMove()">Đi lại</button>
             <button class="primary" onclick="resetGame()">Ván mới</button>
         </div>
     </section>
 
-    <div class="status" id="statusText">Lượt của bạn</div>
+    <div class="status-row">
+        <div class="status" id="statusText">Lượt của bạn</div>
+        <div class="timer" id="timerBox">60s</div>
+    </div>
 
     <div class="board-wrap">
         <div class="board" id="board"></div>
@@ -187,12 +206,8 @@
 
 <script>
     const SIZE = 15;
-    const DIRS = [
-        [0, 1],
-        [1, 0],
-        [1, 1],
-        [1, -1]
-    ];
+    const TURN_SECONDS = 60;
+    const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 
     const SCORE_KEY = "caro_ai_scores_v1";
     let scores = JSON.parse(localStorage.getItem(SCORE_KEY) || '{"human":0,"draw":0,"ai":0}');
@@ -202,6 +217,94 @@
     let gameOver = false;
     let aiThinking = false;
     let winCells = new Set();
+
+    // Đồng hồ đếm lùi 60s
+    let timeLeft = TURN_SECONDS;
+    let timerId = null;
+
+    // Âm thanh Web Audio API
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.09, type = "sine", volume = 0.14) {
+        if (!soundEnabled) return;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playMoveSound(player) {
+        playTone(player === "X" ? 520 : 390, 0.08, "triangle", 0.16);
+    }
+
+    function playWinSound() {
+        playTone(587, 0.12, "sine", 0.16);
+        setTimeout(() => playTone(784, 0.18, "sine", 0.16), 120);
+    }
+
+    function playTimeoutSound() {
+        playTone(220, 0.22, "sawtooth", 0.1);
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt";
+    }
+
+    function stopTimer() {
+        if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
+        }
+    }
+
+    function updateTimerUI() {
+        const box = document.getElementById("timerBox");
+        box.textContent = `${timeLeft}s`;
+        box.classList.toggle("danger", timeLeft <= 10 && !gameOver);
+    }
+
+    function startTurnTimer(turnOwner) {
+        stopTimer();
+        timeLeft = TURN_SECONDS;
+        updateTimerUI();
+
+        timerId = setInterval(() => {
+            if (gameOver) {
+                stopTimer();
+                return;
+            }
+            timeLeft -= 1;
+            updateTimerUI();
+
+            if (timeLeft <= 0) {
+                stopTimer();
+                playTimeoutSound();
+                const { human, ai } = getSides();
+                if (turnOwner === "human") {
+                    setStatus(`Hết 60s! Mất lượt — Máy (${ai}) đang đi...`);
+                    triggerAITurn(human, ai);
+                } else {
+                    setStatus(`Máy hết 60s! Lượt của bạn (${human})`);
+                    aiThinking = false;
+                    startTurnTimer("human");
+                    renderBoard();
+                }
+            }
+        }, 1000);
+    }
 
     function getSides() {
         const human = document.getElementById("humanSide").value;
@@ -217,6 +320,7 @@
     }
 
     function resetGame() {
+        stopTimer();
         board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
         history = [];
         gameOver = false;
@@ -229,14 +333,18 @@
         if (ai === "X") {
             setStatus("Máy đang đi nước mở đầu...");
             aiThinking = true;
+            startTurnTimer("ai");
             setTimeout(() => {
+                if (gameOver) return;
                 const mid = Math.floor(SIZE / 2);
                 placeStone(mid, mid, ai);
                 aiThinking = false;
                 setStatus(`Lượt của bạn (${human})`);
+                startTurnTimer("human");
             }, 220);
         } else {
             setStatus(`Lượt của bạn (${human})`);
+            startTurnTimer("human");
         }
     }
 
@@ -266,20 +374,56 @@
         document.getElementById("undoBtn").disabled = history.length === 0 || aiThinking;
     }
 
+    function triggerAITurn(human, ai) {
+        aiThinking = true;
+        renderBoard();
+        startTurnTimer("ai");
+
+        setTimeout(() => {
+            if (gameOver) return;
+            const move = pickAIMove(ai, human);
+            if (!move) return;
+            const aiRes = placeStone(move.r, move.c, ai);
+            aiThinking = false;
+
+            if (aiRes === "win") {
+                stopTimer();
+                scores.ai += 1;
+                updateScoreUI();
+                gameOver = true;
+                playWinSound();
+                setStatus(`Máy (${ai}) thắng!`);
+            } else if (aiRes === "draw") {
+                stopTimer();
+                scores.draw += 1;
+                updateScoreUI();
+                gameOver = true;
+                setStatus("Hòa cờ!");
+            } else {
+                setStatus(`Lượt của bạn (${human})`);
+                startTurnTimer("human");
+            }
+            renderBoard();
+        }, 160);
+    }
+
     function onHumanClick(r, c) {
         if (gameOver || aiThinking || board[r][c] !== null) return;
         const { human, ai } = getSides();
 
         const result = placeStone(r, c, human);
         if (result === "win") {
+            stopTimer();
             scores.human += 1;
             updateScoreUI();
             gameOver = true;
+            playWinSound();
             setStatus(`Bạn (${human}) thắng!`);
             renderBoard();
             return;
         }
         if (result === "draw") {
+            stopTimer();
             scores.draw += 1;
             updateScoreUI();
             gameOver = true;
@@ -288,36 +432,14 @@
             return;
         }
 
-        aiThinking = true;
         setStatus(`Máy (${ai}) đang tính nước...`);
-        renderBoard();
-
-        setTimeout(() => {
-            const move = pickAIMove(ai, human);
-            if (!move) return;
-            const aiRes = placeStone(move.r, move.c, ai);
-            aiThinking = false;
-
-            if (aiRes === "win") {
-                scores.ai += 1;
-                updateScoreUI();
-                gameOver = true;
-                setStatus(`Máy (${ai}) thắng!`);
-            } else if (aiRes === "draw") {
-                scores.draw += 1;
-                updateScoreUI();
-                gameOver = true;
-                setStatus("Hòa cờ!");
-            } else {
-                setStatus(`Lượt của bạn (${human})`);
-            }
-            renderBoard();
-        }, 160);
+        triggerAITurn(human, ai);
     }
 
     function placeStone(r, c, player) {
         board[r][c] = player;
         history.push({ r, c, player });
+        playMoveSound(player);
 
         const line = checkWinLine(r, c, player);
         if (line) {
@@ -339,32 +461,29 @@
         gameOver = false;
         winCells.clear();
 
-        // Lùi về lượt gần nhất của người chơi
         while (history.length > 0) {
             const last = history.pop();
             board[last.r][last.c] = null;
             if (last.player === human) break;
         }
         setStatus(`Lượt của bạn (${human})`);
+        startTurnTimer("human");
         renderBoard();
     }
 
     function checkWinLine(r, c, player) {
         const blockRule = document.getElementById("blockRule").checked;
-
         for (const [dr, dc] of DIRS) {
             const cells = [[r, c]];
             let nr = r + dr, nc = c + dc;
             while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === player) {
-                cells.push([nr, nc]);
-                nr += dr; nc += dc;
+                cells.push([nr, nc]); nr += dr; nc += dc;
             }
             const endBlocked = (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE || board[nr][nc] !== null);
 
             let pr = r - dr, pc = c - dc;
             while (pr >= 0 && pr < SIZE && pc >= 0 && pc < SIZE && board[pr][pc] === player) {
-                cells.unshift([pr, pc]);
-                pr -= dr; pc -= dc;
+                cells.unshift([pr, pc]); pr -= dr; pc -= dc;
             }
             const startBlocked = (pr < 0 || pr >= SIZE || pc < 0 || pc >= SIZE || board[pr][pc] !== null);
 
@@ -379,11 +498,8 @@
     function evaluateCell(r, c, player) {
         const blockRule = document.getElementById("blockRule").checked;
         let total = 0;
-
         for (const [dr, dc] of DIRS) {
-            let count = 1;
-            let openEnds = 0;
-
+            let count = 1, openEnds = 0;
             let nr = r + dr, nc = c + dc;
             while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === player) {
                 count++; nr += dr; nc += dc;
@@ -396,18 +512,11 @@
             }
             if (pr >= 0 && pr < SIZE && pc >= 0 && pc < SIZE && board[pr][pc] === null) openEnds++;
 
-            if (count >= 5) {
-                if (blockRule && openEnds === 0) total += 50;
-                else total += 1000000;
-            } else if (count === 4) {
-                total += openEnds === 2 ? 120000 : (openEnds === 1 ? 25000 : 200);
-            } else if (count === 3) {
-                total += openEnds === 2 ? 12000 : (openEnds === 1 ? 1800 : 50);
-            } else if (count === 2) {
-                total += openEnds === 2 ? 600 : (openEnds === 1 ? 120 : 10);
-            } else {
-                total += openEnds * 8;
-            }
+            if (count >= 5) total += (blockRule && openEnds === 0) ? 50 : 1000000;
+            else if (count === 4) total += openEnds === 2 ? 120000 : (openEnds === 1 ? 25000 : 200);
+            else if (count === 3) total += openEnds === 2 ? 12000 : (openEnds === 1 ? 1800 : 50);
+            else if (count === 2) total += openEnds === 2 ? 600 : (openEnds === 1 ? 120 : 10);
+            else total += openEnds * 8;
         }
         return total;
     }
@@ -435,25 +544,13 @@
                 const centerDist = Math.abs(r - 7) + Math.abs(c - 7);
                 const weight = diff === "hard" ? 1.15 : (diff === "medium" ? 0.95 : 0.4);
                 let score = atk + def * weight + (14 - centerDist) * 2;
-
                 if (diff === "easy") score += Math.random() * 18000;
                 if (diff === "medium") score += Math.random() * 800;
-
                 candidates.push({ r, c, score });
             }
         }
-
-        if (!candidates.length) {
-            for (let r = 0; r < SIZE; r++) {
-                for (let c = 0; c < SIZE; c++) {
-                    if (board[r][c] === null) return { r, c };
-                }
-            }
-            return null;
-        }
-
         candidates.sort((a, b) => b.score - a.score);
-        return candidates[0];
+        return candidates[0] || null;
     }
 
     updateScoreUI();
