@@ -1,5 +1,10 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
+  getAuth, onAuthStateChanged,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, updateProfile
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
   getDatabase, ref, push, set, update, remove,
   onChildAdded, onChildChanged, onValue,
   query, limitToLast, off, onDisconnect
@@ -17,6 +22,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const db = getDatabase(app);
 
 const ROOMS = [
@@ -27,7 +33,7 @@ const ROOMS = [
 ];
 const ALLOWED_ROOMS = new Set(ROOMS.map((r) => r.id));
 
-const clientId = localStorage.getItem("chat_client_id") || (() => {
+const fallbackClientId = localStorage.getItem("chat_client_id") || (() => {
   const id = "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   localStorage.setItem("chat_client_id", id);
   return id;
@@ -38,10 +44,25 @@ const roomSelect = document.getElementById("roomSelect");
 const unreadBar = document.getElementById("unreadBar");
 const nameInput = document.getElementById("nameInput");
 const joinBtn = document.getElementById("joinBtn");
+const authOpenBtn = document.getElementById("authOpenBtn");
+const logoutBtn = document.getElementById("logoutBtn");
 const messagesEl = document.getElementById("messages");
 const typingBar = document.getElementById("typingBar");
 const chatForm = document.getElementById("chatForm");
 const msgInput = document.getElementById("msgInput");
+
+// Modal Auth
+const authModal = document.getElementById("authModal");
+const authTitle = document.getElementById("authTitle");
+const authCloseBtn = document.getElementById("authCloseBtn");
+const tabLogin = document.getElementById("tabLogin");
+const tabRegister = document.getElementById("tabRegister");
+const authForm = document.getElementById("authForm");
+const authDisplayName = document.getElementById("authDisplayName");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authError = document.getElementById("authError");
+const authSubmitBtn = document.getElementById("authSubmitBtn");
 
 const imageInput = document.getElementById("imageInput");
 const imagePopover = document.getElementById("imagePopover");
@@ -80,13 +101,14 @@ themeBtn.addEventListener("click", () => {
 });
 headerEl.appendChild(themeBtn);
 
-// Khôi phục tên & phòng đã lưu
 nameInput.value = localStorage.getItem("chat_name") || "Khách";
 const savedRoom = localStorage.getItem("chat_room");
 if (savedRoom && ALLOWED_ROOMS.has(savedRoom)) {
   roomSelect.value = savedRoom;
 }
 
+let currentUser = null;
+let authMode = "login"; // "login" | "register"
 let currentMsgQuery = null;
 let currentTypingRef = null;
 let myTypingRef = null;
@@ -97,10 +119,97 @@ let latestTypingMap = {};
 let pendingImageData = "";
 let pendingObjectUrl = "";
 
-// Theo dõi tin nhắn mới ở tất cả các phòng
 const unreadCounts = Object.fromEntries(ROOMS.map((r) => [r.id, 0]));
 const latestMsgTs = Object.fromEntries(ROOMS.map((r) => [r.id, 0]));
 const roomWatchQueries = {};
+
+function getActorId() {
+  return currentUser ? currentUser.uid : fallbackClientId;
+}
+
+function getSenderName() {
+  const typed = nameInput.value.trim();
+  if (typed) return typed;
+  if (currentUser?.displayName) return currentUser.displayName;
+  if (currentUser?.email) return currentUser.email.split("@")[0];
+  return "Khách";
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isRegister = mode === "register";
+  tabLogin.classList.toggle("active", !isRegister);
+  tabRegister.classList.toggle("active", isRegister);
+  authTitle.textContent = isRegister ? "Đăng ký Chat 365" : "Đăng nhập Chat 365";
+  authSubmitBtn.textContent = isRegister ? "Tạo tài khoản" : "Đăng nhập";
+  authDisplayName.hidden = !isRegister;
+  authPassword.autocomplete = isRegister ? "new-password" : "current-password";
+  authError.hidden = true;
+  authError.textContent = "";
+}
+
+function openAuthModal(mode = "login") {
+  setAuthMode(mode);
+  authModal.hidden = false;
+  authEmail.focus();
+}
+
+function closeAuthModal() {
+  authModal.hidden = true;
+  authError.hidden = true;
+  authError.textContent = "";
+}
+
+authOpenBtn.addEventListener("click", () => openAuthModal("login"));
+authCloseBtn.addEventListener("click", closeAuthModal);
+tabLogin.addEventListener("click", () => setAuthMode("login"));
+tabRegister.addEventListener("click", () => setAuthMode("register"));
+
+authModal.addEventListener("click", (e) => {
+  if (e.target === authModal) closeAuthModal();
+});
+
+authForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+  const displayName = authDisplayName.value.trim();
+
+  authSubmitBtn.disabled = true;
+  authError.hidden = true;
+  authError.textContent = "";
+
+  try {
+    if (authMode === "register") {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      const finalName = displayName || email.split("@")[0] || "Thành viên";
+      await updateProfile(cred.user, { displayName: finalName });
+      nameInput.value = finalName;
+      localStorage.setItem("chat_name", finalName);
+    } else {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      const finalName = cred.user.displayName || email.split("@")[0] || "Thành viên";
+      nameInput.value = finalName;
+      localStorage.setItem("chat_name", finalName);
+    }
+    authPassword.value = "";
+    closeAuthModal();
+  } catch (err) {
+    authError.textContent = err?.message || "Xác thực thất bại.";
+    authError.hidden = false;
+  } finally {
+    authSubmitBtn.disabled = false;
+  }
+});
+
+logoutBtn.addEventListener("click", async () => {
+  try {
+    if (myTypingRef) await remove(myTypingRef).catch(() => {});
+    await signOut(auth);
+  } catch (err) {
+    alert("Lỗi đăng xuất: " + (err?.message || err));
+  }
+});
 
 function getRoom() {
   return ALLOWED_ROOMS.has(roomSelect.value) ? roomSelect.value : "viet-nam";
@@ -191,7 +300,8 @@ unreadBar.addEventListener("click", (e) => {
 });
 
 function watchAllRoomsForUnread() {
-  const myName = (nameInput.value.trim() || "Khách");
+  const myName = getSenderName();
+  const actorId = getActorId();
 
   for (const r of ROOMS) {
     if (roomWatchQueries[r.id]) off(roomWatchQueries[r.id]);
@@ -209,7 +319,7 @@ function watchAllRoomsForUnread() {
         if (!msg) continue;
         const ts = Number(msg.createdAt || 0);
         if (ts > maxTs) maxTs = ts;
-        if (r.id !== getRoom() && ts > lastSeen && msg.sender !== myName && msg.senderId !== clientId) {
+        if (r.id !== getRoom() && ts > lastSeen && msg.sender !== myName && msg.senderId !== actorId) {
           count += 1;
         }
       }
@@ -217,14 +327,15 @@ function watchAllRoomsForUnread() {
       latestMsgTs[r.id] = maxTs;
       unreadCounts[r.id] = r.id === getRoom() ? 0 : count;
       renderUnreadUI();
-    });
+    }, () => {});
   }
 }
 
 function renderTypingBar() {
   const now = Date.now();
+  const actorId = getActorId();
   const activeNames = Object.entries(latestTypingMap)
-    .filter(([id, info]) => id !== clientId && info && info.typing && now - (info.updatedAt || 0) < 3500)
+    .filter(([id, info]) => id !== actorId && info && info.typing && now - (info.updatedAt || 0) < 3500)
     .map(([, info]) => info.sender || "Ai đó");
 
   if (!activeNames.length) {
@@ -246,7 +357,7 @@ async function setTypingState(isTyping) {
   try {
     if (isTyping) {
       await set(myTypingRef, {
-        sender: (nameInput.value.trim() || "Khách").slice(0, 40),
+        sender: getSenderName().slice(0, 40),
         typing: true,
         updatedAt: Date.now()
       });
@@ -356,7 +467,7 @@ if (clearImageBtn) {
   clearImageBtn.addEventListener("click", clearPendingImage);
 }
 
-// Zoom & kéo ảnh trong Lightbox
+// Lightbox
 let lbScale = 1;
 let lbX = 0;
 let lbY = 0;
@@ -472,6 +583,7 @@ lightboxStage.addEventListener("touchend", () => {
 
 document.addEventListener("keydown", (e) => {
   if (!lightboxModal.hidden && e.key === "Escape") closeLightbox();
+  if (!authModal.hidden && e.key === "Escape") closeAuthModal();
 });
 
 async function recallMessage(roomId, msgKey) {
@@ -490,8 +602,9 @@ async function recallMessage(roomId, msgKey) {
 }
 
 function buildMessageElement(key, data) {
-  const myName = (nameInput.value.trim() || "Khách");
-  const isMine = data.senderId ? data.senderId === clientId : data.sender === myName;
+  const myName = getSenderName();
+  const actorId = getActorId();
+  const isMine = data.senderId ? data.senderId === actorId : data.sender === myName;
   const div = document.createElement("div");
   div.dataset.key = key;
   div.className = "msg" + (isMine ? " mine" : "") + (data.recalled ? " recalled" : "");
@@ -528,122 +641,4 @@ messagesEl.addEventListener("click", (e) => {
   if (recallBtn) {
     const key = recallBtn.getAttribute("data-key");
     const room = messagesEl.dataset.room || getRoom();
-    recallMessage(room, key);
-    return;
-  }
-  const img = e.target.closest(".msg-photo");
-  if (img) {
-    openLightbox(img.getAttribute("src") || "");
-  }
-});
-
-function subscribeRoom() {
-  if (currentMsgQuery) off(currentMsgQuery);
-  if (currentTypingRef) off(currentTypingRef);
-  if (myTypingRef) remove(myTypingRef).catch(() => {});
-
-  messagesEl.innerHTML = "";
-  latestTypingMap = {};
-  renderTypingBar();
-
-  const room = getRoom();
-  messagesEl.dataset.room = room;
-  localStorage.setItem("chat_room", room);
-  markRoomAsRead(room, Date.now());
-
-  currentMsgQuery = query(ref(db, `rooms/${room}/messages`), limitToLast(50));
-
-  onChildAdded(currentMsgQuery, (snap) => {
-    const data = snap.val();
-    if (!data) return;
-    const div = buildMessageElement(snap.key, data);
-    messagesEl.appendChild(div);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-    markRoomAsRead(room, Number(data.createdAt || Date.now()));
-  });
-
-  onChildChanged(currentMsgQuery, (snap) => {
-    const data = snap.val();
-    if (!data) return;
-    const existing = messagesEl.querySelector(`.msg[data-key="${CSS.escape(snap.key)}"]`);
-    const nextDiv = buildMessageElement(snap.key, data);
-    if (existing) {
-      existing.replaceWith(nextDiv);
-    } else {
-      messagesEl.appendChild(nextDiv);
-    }
-  });
-
-  currentTypingRef = ref(db, `rooms/${room}/typing`);
-  myTypingRef = ref(db, `rooms/${room}/typing/${clientId}`);
-  onDisconnect(myTypingRef).remove().catch(() => {});
-
-  onValue(currentTypingRef, (snap) => {
-    latestTypingMap = snap.val() || {};
-    renderTypingBar();
-  });
-}
-
-msgInput.addEventListener("input", () => {
-  const hasText = msgInput.value.trim().length > 0;
-  clearTimeout(typingStopTimer);
-
-  if (!hasText) {
-    setTypingState(false);
-    return;
-  }
-
-  setTypingState(true);
-  typingStopTimer = setTimeout(() => {
-    setTypingState(false);
-  }, 2500);
-});
-
-joinBtn.addEventListener("click", () => {
-  localStorage.setItem("chat_name", nameInput.value.trim() || "Khách");
-  subscribeRoom();
-  watchAllRoomsForUnread();
-});
-
-roomSelect.addEventListener("change", () => {
-  subscribeRoom();
-});
-
-chatForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const text = msgInput.value.trim();
-  const sender = (nameInput.value.trim() || "Khách");
-  const room = getRoom();
-  if (!text && !pendingImageData) return;
-
-  clearTimeout(typingStopTimer);
-  localStorage.setItem("chat_name", sender);
-  const now = Date.now();
-
-  try {
-    await push(ref(db, `rooms/${room}/messages`), {
-      sender,
-      senderId: clientId,
-      text,
-      imageData: pendingImageData || "",
-      createdAt: now
-    });
-    markRoomAsRead(room, now);
-    await setTypingState(false);
-    clearPendingImage();
-    msgInput.value = "";
-  } catch (err) {
-    alert("Lỗi gửi tin nhắn: " + (err?.message || err));
-  }
-});
-
-typingRenderTimer = setInterval(renderTypingBar, 1000);
-
-window.addEventListener("pagehide", () => {
-  clearInterval(typingRenderTimer);
-  setTypingState(false);
-  if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
-});
-
-subscribeRoom();
-watchAllRoomsForUnread();
+    recallMessage(room, key)
