@@ -91,7 +91,6 @@ let currentMsgQuery = null;
 let currentTypingRef = null;
 let myTypingRef = null;
 let typingStopTimer = null;
-let typingRenderTimer = null;
 let latestTypingMap = {};
 
 let pendingImageData = "";
@@ -515,9 +514,10 @@ function buildMessageElement(key, data) {
   div.className = "msg" + (isMine ? " mine" : "") + (data.recalled ? " recalled" : "");
 
   const timeStr = formatFullDateTime(data.createdAt);
-  const canRecall = !data.recalled && isMine;
 
   let bodyHtml = "";
+  let actionsHtml = "";
+
   if (data.recalled) {
     bodyHtml = `<div>Tin nhắn đã được thu hồi</div>`;
   } else {
@@ -527,19 +527,19 @@ function buildMessageElement(key, data) {
       ? `<img class="msg-photo" src="${safeImg}" alt="Ảnh đính kèm" loading="lazy" />`
       : "";
     bodyHtml = `${text ? `<div>${escapeText(text)}</div>` : ""}${photoHtml}`;
-  }
 
-  let actionsHtml = "";
-  if (!data.recalled) {
     const hearts = (data.hearts && typeof data.hearts === "object") ? data.hearts : {};
     const heartCount = Object.keys(hearts).length;
     const hasHearted = Boolean(hearts[clientId]);
 
-    const heartBtnHtml = `<button type="button" class="heart-btn${hasHearted ? " active" : ""}" data-key="${escapeText(key)}" data-hearted="${hasHearted ? "1" : "0"}" aria-label="Thả tim">${hasHearted ? "❤️" : "🤍"} ${heartCount > 0 ? heartCount : ""}</button>`;
-    const recallBtnHtml = canRecall
-      ? `<button type="button" class="recall-btn" data-key="${escapeText(key)}">Thu hồi</button>`
-      : "";
-    actionsHtml = `<div class="msg-actions">${heartBtnHtml}${recallBtnHtml}</div>`;
+    if (isMine) {
+      // Tin của mình: chỉ xem số tim nhận được, và được thu hồi
+      const countHtml = heartCount > 0 ? `<span class="heart-count">❤️ ${heartCount}</span>` : "";
+      actionsHtml = `<div class="msg-actions">${countHtml}<button type="button" class="recall-btn" data-key="${escapeText(key)}">Thu hồi</button></div>`;
+    } else {
+      // Tin của người khác: được thả tim
+      actionsHtml = `<div class="msg-actions"><button type="button" class="heart-btn${hasHearted ? " active" : ""}" data-key="${escapeText(key)}" data-hearted="${hasHearted ? "1" : "0"}" aria-label="Thả tim">${hasHearted ? "❤️" : "🤍"} ${heartCount > 0 ? heartCount : ""}</button></div>`;
+    }
   }
 
   div.innerHTML = `
@@ -655,7 +655,4 @@ chatForm.addEventListener("submit", async (e) => {
   localStorage.setItem("chat_name", sender);
   const now = Date.now();
 
-  try {
-    await push(ref(db, `rooms/${room}/messages`), {
-      sender,
-      senderId: clien
+  try
