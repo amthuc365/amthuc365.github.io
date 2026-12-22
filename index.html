@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Arcade Hub</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Mini Arcade Hub</h1>
+    <p>Chọn game để chơi ngay — điểm cao lưu tự động trên trình duyệt</p>
+  </header>
+
+  <main class="grid" id="game-grid"></main>
+
+  <div class="modal hidden" id="game-modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <strong id="active-game-title">Game</strong>
+          <span class="badge" id="active-score">Điểm: 0</span>
+        </div>
+        <button id="close-game-btn" type="button">Đóng</button>
+      </div>
+      <div id="game-stage" class="stage"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
