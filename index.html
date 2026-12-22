@@ -3,36 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Snake Neon Violet</title>
+    <title>SkyHop • Flappy Pastel Modern</title>
     <style>
         :root {
-            --bg: #090414;
-            --glow: radial-gradient(circle at 20% 15%, rgba(168, 85, 247, 0.28), transparent 42%),
-                    radial-gradient(circle at 82% 20%, rgba(232, 121, 249, 0.2), transparent 38%),
-                    radial-gradient(circle at 50% 95%, rgba(34, 211, 238, 0.14), transparent 48%);
-            --panel: rgba(24, 13, 48, 0.78);
-            --border: rgba(192, 132, 252, 0.28);
-            --text: #f5f3ff;
-            --muted: #c4b5fd;
-            --accent: #d946ef;
-            --cyan: #22d3ee;
-            --coin: #facc15;
+            --sky-top: #7dd3fc;
+            --sky-mid: #e0f2fe;
+            --sky-bot: #fef3c7;
+            --glass: rgba(255, 255, 255, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.92);
+            --ink: #0f172a;
+            --muted: #475569;
+            --accent: #ec4899;
+            --accent-2: #6366f1;
+            --coin: #d97706;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
-            background-image: var(--glow);
-            color: var(--text);
             min-height: 100dvh;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(244, 114, 182, 0.25), transparent 40%),
+                radial-gradient(circle at 85% 12%, rgba(56, 189, 248, 0.35), transparent 42%),
+                linear-gradient(180deg, var(--sky-top), var(--sky-mid) 58%, var(--sky-bot));
+            color: var(--ink);
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 18px 12px 36px;
+            padding: 18px 12px 34px;
         }
         .app {
             width: 100%;
-            max-width: 640px;
+            max-width: 520px;
             display: flex;
             flex-direction: column;
             gap: 12px;
@@ -44,198 +45,220 @@
             flex-wrap: wrap;
             gap: 10px;
         }
-        h1 {
-            font-size: 1.5rem;
+        .brand h1 {
+            font-size: 1.55rem;
             font-weight: 900;
-            background: linear-gradient(90deg, #fff, #e879f9, #22d3ee);
+            letter-spacing: -0.03em;
+            background: linear-gradient(90deg, #0284c7, #6366f1, #ec4899);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
         }
-        .stats {
+        .hud {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
-            font-size: 0.88rem;
-            font-weight: 700;
+            font-size: 0.86rem;
+            font-weight: 800;
         }
         .pill {
-            background: var(--panel);
-            border: 1px solid var(--border);
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
             padding: 6px 12px;
             border-radius: 999px;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.14);
         }
-        .pill.coin { color: var(--coin); border-color: rgba(250, 204, 21, 0.45); }
+        .pill.coin { color: var(--coin); }
 
-        .controls {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 14px;
+        .toolbar {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
             padding: 10px 12px;
             display: flex;
+            justify-content: space-between;
+            align-items: center;
             flex-wrap: wrap;
             gap: 8px;
-            align-items: center;
-            justify-content: space-between;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
         }
-        .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-        select, button {
-            background: rgba(15, 7, 34, 0.88);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 0.86rem;
-            font-weight: 600;
+        .skins { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .skin-btn {
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--ink);
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
             cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.2s ease;
         }
-        button.primary {
-            background: linear-gradient(135deg, #7c3aed, #d946ef);
-            border: none;
+        .skin-btn.active {
             color: #fff;
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--accent-2), var(--accent));
+            box-shadow: 0 6px 16px rgba(236, 72, 153, 0.3);
         }
-        .toggle {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.85rem;
-            color: var(--muted);
+        .actions { display: flex; gap: 6px; }
+        .btn {
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            background: #fff;
+            color: var(--ink);
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
             cursor: pointer;
         }
-        .toggle input { accent-color: var(--accent); }
+        .btn.primary {
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            color: #fff;
+            border: none;
+        }
 
-        .stage-wrap {
-            background: linear-gradient(145deg, rgba(168, 85, 247, 0.6), rgba(232, 121, 249, 0.4), rgba(34, 211, 238, 0.35));
-            padding: 2px;
-            border-radius: 18px;
-            box-shadow: 0 20px 50px rgba(124, 58, 237, 0.32);
-            aspect-ratio: 1 / 1;
-            width: 100%;
-            max-width: 520px;
-            margin: 0 auto;
+        .stage {
             position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            max-height: 74dvh;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 24px 54px rgba(2, 132, 199, 0.24);
+            background: #bae6fd;
         }
         canvas {
             width: 100%;
             height: 100%;
             display: block;
-            background: #0d061f;
-            border-radius: 16px;
-            touch-action: none;
+            touch-action: manipulation;
+            cursor: pointer;
+        }
+        .live-score {
+            position: absolute;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: clamp(2.4rem, 9vw, 3.6rem);
+            font-weight: 950;
+            color: #fff;
+            text-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+            pointer-events: none;
         }
         .overlay {
             position: absolute;
-            inset: 2px;
-            border-radius: 16px;
-            background: rgba(9, 4, 20, 0.78);
-            backdrop-filter: blur(6px);
+            inset: 0;
+            background: rgba(255, 255, 255, 0.52);
+            backdrop-filter: blur(8px);
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 12px;
             text-align: center;
-            padding: 20px;
+            padding: 24px;
         }
         .overlay.show { display: flex; }
-        .overlay h2 { font-size: 1.6rem; color: #f5d0fe; }
-
-        /* D-pad cho mobile */
-        .dpad {
-            display: none;
-            grid-template-columns: repeat(3, 56px);
-            grid-template-rows: repeat(2, 52px);
-            gap: 8px;
-            justify-content: center;
-            margin-top: 4px;
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #fff;
+            border-radius: 20px;
+            padding: 24px 22px;
+            width: 100%;
+            max-width: 340px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
         }
-        .dpad button { font-size: 1.2rem; }
-        .dpad .up { grid-column: 2; grid-row: 1; }
-        .dpad .left { grid-column: 1; grid-row: 2; }
-        .dpad .down { grid-column: 2; grid-row: 2; }
-        .dpad .right { grid-column: 3; grid-row: 2; }
-
-        @media (max-width: 768px) {
-            .dpad { display: grid; }
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+            color: var(--ink);
         }
+        .card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; }
+        .card .btn.primary { width: 100%; padding: 12px; font-size: 1rem; border-radius: 12px; }
     </style>
 </head>
 <body>
 <div class="app">
     <header>
-        <h1>SNAKE NEON VIOLET</h1>
-        <div class="stats">
-            <span class="pill">Điểm: <span id="score">0</span></span>
-            <span class="pill">Kỷ lục: <span id="best">0</span></span>
-            <span class="pill coin">🪙 <span id="coins">0</span> xu</span>
+        <div class="brand">
+            <h1>SKYHOP</h1>
+        </div>
+        <div class="hud">
+            <span class="pill">Kỷ lục: <span id="bestHud">0</span></span>
+            <span class="pill coin">🪙 <span id="coinHud">0</span> xu</span>
         </div>
     </header>
 
-    <section class="controls">
-        <div class="group">
-            <select id="speedSelect" onchange="updateSpeed()">
-                <option value="145">Tốc độ: Chậm</option>
-                <option value="105" selected>Tốc độ: Vừa</option>
-                <option value="72">Tốc độ: Nhanh</option>
-            </select>
-            <label class="toggle">
-                <input type="checkbox" id="wrapToggle">
-                Xuyên tường
-            </label>
+    <div class="toolbar">
+        <div class="skins">
+            <button class="skin-btn active" data-skin="mint" onclick="setSkin('mint')">Mint Sky</button>
+            <button class="skin-btn" data-skin="peach" onclick="setSkin('peach')">Peach Pop</button>
+            <button class="skin-btn" data-skin="berry" onclick="setSkin('berry')">Berry Glow</button>
         </div>
-        <div class="group">
-            <button id="soundBtn" onclick="toggleSound()">🔊 Bật tiếng</button>
-            <button id="pauseBtn" onclick="togglePause()">Tạm dừng</button>
-            <button class="primary" onclick="startGame()">Chơi lại</button>
-        </div>
-    </section>
-
-    <div class="stage-wrap">
-        <canvas id="gameCanvas" width="520" height="520"></canvas>
-        <div class="overlay" id="overlay">
-            <h2 id="overlayTitle">Sẵn sàng!</h2>
-            <p id="overlayDesc" style="color:var(--muted);font-size:0.95rem;">Dùng phím mũi tên / WASD hoặc vuốt màn hình</p>
-            <button class="primary" onclick="startGame()">Bắt đầu</button>
+        <div class="actions">
+            <button class="btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+            <button class="btn" id="pauseBtn" onclick="togglePause()">Tạm dừng</button>
         </div>
     </div>
 
-    <div class="dpad">
-        <button class="up" onclick="setDir(0, -1)">▲</button>
-        <button class="left" onclick="setDir(-1, 0)">◀</button>
-        <button class="down" onclick="setDir(0, 1)">▼</button>
-        <button class="right" onclick="setDir(1, 0)">▶</button>
+    <div class="stage" id="stage">
+        <canvas id="game" width="480" height="640"></canvas>
+        <div class="live-score" id="liveScore">0</div>
+        <div class="overlay show" id="overlay">
+            <div class="card">
+                <h2 id="ovTitle">Bay qua tầng mây</h2>
+                <p id="ovDesc">Chạm màn hình, nhấp chuột hoặc bấm Space để vỗ cánh.</p>
+                <button class="btn primary" id="startBtn" onclick="startGame()">Bắt đầu ngay</button>
+            </div>
+        </div>
     </div>
 </div>
 
 <script>
-    const GRID = 22;
-    const canvas = document.getElementById("gameCanvas");
+    const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
-    const cellSize = canvas.width / GRID;
+    const W = canvas.width;
+    const H = canvas.height;
+    const GROUND_H = 74;
 
-    const BEST_KEY = "snake_violet_best_v1";
-    const COIN_KEY = "snake_violet_coins_v1";
+    const BEST_KEY = "skyhop_best_v1";
+    const COIN_KEY = "skyhop_coins_v1";
+    const SKIN_KEY = "skyhop_skin_v1";
+
+    const SKINS = {
+        mint:  { body: "#10b981", highlight: "#a7f3d0", wing: "#fef08a", trail: "#34d399" },
+        peach: { body: "#fb7185", highlight: "#fecdd3", wing: "#fde68a", trail: "#fda4af" },
+        berry: { body: "#8b5cf6", highlight: "#ddd6fe", wing: "#67e8f9", trail: "#c084fc" }
+    };
 
     let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
     let coins = Number(localStorage.getItem(COIN_KEY) || 0);
+    let skinName = localStorage.getItem(SKIN_KEY) || "mint";
+    if (!SKINS[skinName]) skinName = "mint";
 
-    let snake = [];
-    let dir = { x: 1, y: 0 };
-    let nextDir = { x: 1, y: 0 };
-    let food = { x: 15, y: 11 };
-    let bonusFood = null; // { x, y, expiresAt }
+    let state = "idle"; // idle | playing | paused | gameover
     let score = 0;
-    let eatenCount = 0;
-    let paused = false;
-    let running = false;
-    let tickMs = 105;
-    let loopId = null;
+    let shake = 0;
+    let frame = 0;
 
-    let soundEnabled = true;
+    const bird = { x: 124, y: H * 0.44, vy: 0, r: 17, angle: 0 };
+    let pipes = [];
+    let particles = [];
+    const clouds = [
+        { x: 60, y: 110, s: 0.9, v: 0.32 },
+        { x: 260, y: 185, s: 1.15, v: 0.24 },
+        { x: 420, y: 95, s: 0.75, v: 0.4 }
+    ];
+
+    let soundOn = true;
     let audioCtx = null;
 
     function tone(freq, dur = 0.08, type = "sine", vol = 0.12) {
-        if (!soundEnabled) return;
+        if (!soundOn) return;
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
         if (!audioCtx) audioCtx = new Ctx();
@@ -253,201 +276,327 @@
     }
 
     function toggleSound() {
-        soundEnabled = !soundEnabled;
-        document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Bật tiếng" : "🔇 Tắt tiếng";
+        soundOn = !soundOn;
+        document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
     }
 
-    function updateHUD() {
-        document.getElementById("score").textContent = score;
-        document.getElementById("best").textContent = bestScore;
-        document.getElementById("coins").textContent = coins;
+    function setSkin(name) {
+        skinName = name;
+        localStorage.setItem(SKIN_KEY, name);
+        document.querySelectorAll(".skin-btn").forEach(b => b.classList.toggle("active", b.dataset.skin === name));
+    }
+
+    function syncHUD() {
+        document.getElementById("bestHud").textContent = bestScore;
+        document.getElementById("coinHud").textContent = coins;
+        document.getElementById("liveScore").textContent = score;
         localStorage.setItem(BEST_KEY, String(bestScore));
         localStorage.setItem(COIN_KEY, String(coins));
     }
 
-    function randomFreeCell() {
-        const occupied = new Set(snake.map(s => `${s.x},${s.y}`));
-        if (bonusFood) occupied.add(`${bonusFood.x},${bonusFood.y}`);
-        occupied.add(`${food.x},${food.y}`);
-        const free = [];
-        for (let y = 0; y < GRID; y++) {
-            for (let x = 0; x < GRID; x++) {
-                if (!occupied.has(`${x},${y}`)) free.push({ x, y });
-            }
+    function spawnPipe() {
+        const gap = Math.max(126, 162 - Math.floor(score / 4) * 3);
+        const minTop = 68;
+        const maxTop = H - GROUND_H - gap - 68;
+        const topH = minTop + Math.random() * (maxTop - minTop);
+        pipes.push({ x: W + 24, w: 68, topH, gap, passed: false });
+    }
+
+    function flap() {
+        if (state === "idle") {
+            startGame();
+            return;
         }
-        return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+        if (state !== "playing") return;
+        bird.vy = -7.6;
+        tone(580, 0.07, "triangle", 0.13);
+        const skin = SKINS[skinName];
+        for (let i = 0; i < 6; i++) {
+            particles.push({
+                x: bird.x - 10,
+                y: bird.y + (Math.random() - 0.5) * 10,
+                vx: -1.6 - Math.random() * 1.8,
+                vy: (Math.random() - 0.5) * 2.2,
+                r: 3 + Math.random() * 3.5,
+                life: 1,
+                color: i % 2 ? skin.highlight : skin.trail
+            });
+        }
     }
 
     function startGame() {
-        clearInterval(loopId);
-        snake = [
-            { x: 10, y: 11 },
-            { x: 9, y: 11 },
-            { x: 8, y: 11 }
-        ];
-        dir = { x: 1, y: 0 };
-        nextDir = { x: 1, y: 0 };
+        bird.y = H * 0.44;
+        bird.vy = -7.2;
+        bird.angle = -0.25;
+        pipes = [];
+        particles = [];
         score = 0;
-        eatenCount = 0;
-        bonusFood = null;
-        paused = false;
-        running = true;
-        food = randomFreeCell() || { x: 15, y: 11 };
-        document.getElementById("pauseBtn").textContent = "Tạm dừng";
+        shake = 0;
+        frame = 0;
+        state = "playing";
         document.getElementById("overlay").classList.remove("show");
-        updateSpeed();
-        updateHUD();
-        draw();
-    }
-
-    function updateSpeed() {
-        tickMs = Number(document.getElementById("speedSelect").value);
-        if (!running) return;
-        clearInterval(loopId);
-        loopId = setInterval(step, tickMs);
+        document.getElementById("pauseBtn").textContent = "Tạm dừng";
+        spawnPipe();
+        syncHUD();
+        tone(660, 0.09, "sine", 0.12);
     }
 
     function togglePause() {
-        if (!running) return;
-        paused = !paused;
-        document.getElementById("pauseBtn").textContent = paused ? "Tiếp tục" : "Tạm dừng";
+        if (state === "playing") {
+            state = "paused";
+            document.getElementById("pauseBtn").textContent = "Tiếp tục";
+            document.getElementById("ovTitle").textContent = "Tạm dừng";
+            document.getElementById("ovDesc").textContent = "Nhấn Tiếp tục hoặc phím P để bay tiếp.";
+            document.getElementById("startBtn").textContent = "Tiếp tục";
+            document.getElementById("startBtn").onclick = resumeGame;
+            document.getElementById("overlay").classList.add("show");
+        } else if (state === "paused") {
+            resumeGame();
+        }
     }
 
-    function setDir(x, y) {
-        if (x === -dir.x && y === -dir.y) return;
-        nextDir = { x, y };
+    function resumeGame() {
+        if (state !== "paused") return;
+        state = "playing";
+        document.getElementById("pauseBtn").textContent = "Tạm dừng";
+        document.getElementById("overlay").classList.remove("show");
+        document.getElementById("startBtn").textContent = "Chơi lại";
+        document.getElementById("startBtn").onclick = startGame;
     }
 
-    function gameOver() {
-        running = false;
-        clearInterval(loopId);
-        tone(190, 0.28, "sawtooth", 0.14);
-        const earned = Math.floor(score / 20);
+    function endGame() {
+        if (state === "gameover") return;
+        state = "gameover";
+        shake = 10;
+        tone(210, 0.22, "sawtooth", 0.12);
+        const earned = Math.max(1, Math.floor(score / 3));
         coins += earned;
         if (score > bestScore) bestScore = score;
-        updateHUD();
-
-        document.getElementById("overlayTitle").textContent = "Game Over";
-        document.getElementById("overlayDesc").textContent = `Điểm: ${score} • Thưởng thêm +${earned} xu`;
+        syncHUD();
+        document.getElementById("ovTitle").textContent = "Chạm mây rồi!";
+        document.getElementById("ovDesc").textContent = `Điểm: ${score} • Kỷ lục: ${bestScore} • +${earned} xu`;
+        document.getElementById("startBtn").textContent = "Chơi lại";
+        document.getElementById("startBtn").onclick = startGame;
         document.getElementById("overlay").classList.add("show");
     }
 
-    function step() {
-        if (paused || !running) return;
+    function update() {
+        for (const c of clouds) {
+            c.x -= c.v * (state === "playing" ? 1.6 : 0.7);
+            if (c.x < -110) c.x = W + 90;
+        }
 
-        dir = nextDir;
-        let nx = snake[0].x + dir.x;
-        let ny = snake[0].y + dir.y;
-        const wrap = document.getElementById("wrapToggle").checked;
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.045;
+            if (p.life <= 0) particles.splice(i, 1);
+        }
 
-        if (wrap) {
-            nx = (nx + GRID) % GRID;
-            ny = (ny + GRID) % GRID;
-        } else if (nx < 0 || nx >= GRID || ny < 0 || ny >= GRID) {
-            gameOver();
+        if (shake > 0) shake *= 0.85;
+        if (state !== "playing") return;
+
+        frame++;
+        const speed = 2.9 + Math.min(2.1, score * 0.05);
+        bird.vy += 0.42;
+        bird.y += bird.vy;
+        bird.angle = Math.max(-0.55, Math.min(1.15, bird.vy * 0.075));
+
+        if (bird.y - bird.r < 0) {
+            bird.y = bird.r;
+            bird.vy = 0;
+        }
+        if (bird.y + bird.r >= H - GROUND_H) {
+            bird.y = H - GROUND_H - bird.r;
+            endGame();
             return;
         }
 
-        const willEatNormal = nx === food.x && ny === food.y;
-        const willEatBonus = bonusFood && nx === bonusFood.x && ny === bonusFood.y;
-        const bodyToCheck = willEatNormal || willEatBonus ? snake : snake.slice(0, -1);
+        if (frame % 98 === 0) spawnPipe();
 
-        if (bodyToCheck.some(s => s.x === nx && s.y === ny)) {
-            gameOver();
-            return;
-        }
+        for (let i = pipes.length - 1; i >= 0; i--) {
+            const p = pipes[i];
+            p.x -= speed;
 
-        snake.unshift({ x: nx, y: ny });
-
-        if (willEatNormal) {
-            score += 10;
-            eatenCount += 1;
-            tone(640, 0.08, "triangle", 0.14);
-            food = randomFreeCell() || food;
-            if (eatenCount % 5 === 0 && !bonusFood) {
-                const pos = randomFreeCell();
-                if (pos) bonusFood = { x: pos.x, y: pos.y, expiresAt: Date.now() + 9000 };
+            if (!p.passed && p.x + p.w < bird.x) {
+                p.passed = true;
+                score++;
+                if (score > bestScore) bestScore = score;
+                syncHUD();
+                tone(880, 0.07, "sine", 0.11);
             }
-        } else if (willEatBonus) {
-            score += 30;
-            coins += 5;
-            bonusFood = null;
-            tone(880, 0.14, "sine", 0.16);
-        } else {
-            snake.pop();
-        }
 
-        if (bonusFood && Date.now() > bonusFood.expiresAt) {
-            bonusFood = null;
-        }
+            const hitX = bird.x + bird.r * 0.78 > p.x && bird.x - bird.r * 0.78 < p.x + p.w;
+            const hitTop = bird.y - bird.r * 0.78 < p.topH;
+            const hitBot = bird.y + bird.r * 0.78 > p.topH + p.gap;
+            if (hitX && (hitTop || hitBot)) {
+                endGame();
+                return;
+            }
 
-        if (score > bestScore) bestScore = score;
-        updateHUD();
-        draw();
+            if (p.x + p.w < -40) pipes.splice(i, 1);
+        }
+    }
+
+    function drawCloud(c) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.s, c.s);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.arc(24, -8, 30, 0, Math.PI * 2);
+        ctx.arc(52, 2, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function drawPipe(p) {
+        const grad = ctx.createLinearGradient(p.x, 0, p.x + p.w, 0);
+        grad.addColorStop(0, "#34d399");
+        grad.addColorStop(0.45, "#a7f3d0");
+        grad.addColorStop(1, "#059669");
+
+        const botY = p.topH + p.gap;
+        const botH = H - GROUND_H - botY;
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(p.x, -12, p.w, p.topH + 12, [0, 0, 16, 16]);
+        ctx.roundRect(p.x, botY, p.w, botH + 12, [16, 16, 0, 0]);
+        ctx.fill();
+
+        // Vành ống nổi bật
+        ctx.fillStyle = "#10b981";
+        ctx.beginPath();
+        ctx.roundRect(p.x - 5, p.topH - 22, p.w + 10, 22, 8);
+        ctx.roundRect(p.x - 5, botY, p.w + 10, 22, 8);
+        ctx.fill();
+    }
+
+    function drawBird() {
+        const skin = SKINS[skinName];
+        ctx.save();
+        ctx.translate(bird.x, bird.y);
+        ctx.rotate(bird.angle);
+
+        ctx.fillStyle = skin.body;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bird.r + 2, bird.r - 1, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = skin.highlight;
+        ctx.beginPath();
+        ctx.ellipse(-4, -5, 8, 5, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cánh vỗ nhẹ
+        const wingY = Math.sin(frame * 0.45) * 4;
+        ctx.fillStyle = skin.wing;
+        ctx.beginPath();
+        ctx.ellipse(-5, wingY + 2, 9, 5.5, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mắt & mỏ
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(8, -4, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(9.5, -4, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.moveTo(14, 1);
+        ctx.lineTo(24, 5);
+        ctx.lineTo(14, 9);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
     }
 
     function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Lưới tím mờ
-        ctx.strokeStyle = "rgba(167, 139, 250, 0.12)";
-        ctx.lineWidth = 1;
-        for (let i = 1; i < GRID; i++) {
-            const p = i * cellSize;
-            ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, canvas.height); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(canvas.width, p); ctx.stroke();
+        ctx.save();
+        if (shake > 0.4) {
+            ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
         }
 
-        // Mồi thường
-        ctx.fillStyle = "#22d3ee";
+        const sky = ctx.createLinearGradient(0, 0, 0, H - GROUND_H);
+        sky.addColorStop(0, "#38bdf8");
+        sky.addColorStop(0.62, "#e0f2fe");
+        sky.addColorStop(1, "#fef3c7");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Mặt trời pastel
+        ctx.fillStyle = "rgba(254, 240, 138, 0.85)";
         ctx.beginPath();
-        ctx.arc((food.x + 0.5) * cellSize, (food.y + 0.5) * cellSize, cellSize * 0.36, 0, Math.PI * 2);
+        ctx.arc(W - 76, 86, 42, 0, Math.PI * 2);
         ctx.fill();
 
-        // Mồi thưởng
-        if (bonusFood) {
-            ctx.fillStyle = "#facc15";
+        clouds.forEach(drawCloud);
+        pipes.forEach(drawPipe);
+
+        // Hạt vệt bay
+        for (const p of particles) {
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
             ctx.beginPath();
-            ctx.arc((bonusFood.x + 0.5) * cellSize, (bonusFood.y + 0.5) * cellSize, cellSize * 0.45, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Dải cỏ & nền bo gọn
+        const groundY = H - GROUND_H;
+        ctx.fillStyle = "#fef9c3";
+        ctx.fillRect(0, groundY, W, GROUND_H);
+        ctx.fillStyle = "#22c55e";
+        ctx.fillRect(0, groundY, W, 18);
+
+        const stripeOffset = (frame * (state === "playing" ? 3.2 : 1)) % 36;
+        ctx.fillStyle = "#4ade80";
+        for (let x = -stripeOffset; x < W + 36; x += 36) {
+            ctx.beginPath();
+            ctx.moveTo(x, groundY + 18);
+            ctx.lineTo(x + 18, groundY);
+            ctx.lineTo(x + 30, groundY);
+            ctx.lineTo(x + 12, groundY + 18);
+            ctx.closePath();
             ctx.fill();
         }
 
-        // Thân rắn
-        snake.forEach((seg, idx) => {
-            ctx.fillStyle = idx === 0 ? "#f5d0fe" : (idx % 2 === 0 ? "#c084fc" : "#9333ea");
-            ctx.beginPath();
-            ctx.roundRect(seg.x * cellSize + 1.5, seg.y * cellSize + 1.5, cellSize - 3, cellSize - 3, 6);
-            ctx.fill();
-        });
+        drawBird();
+        ctx.restore();
     }
 
-    document.addEventListener("keydown", (e) => {
-        if (e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); setDir(0, -1); }
-        else if (e.code === "ArrowDown" || e.code === "KeyS") { e.preventDefault(); setDir(0, 1); }
-        else if (e.code === "ArrowLeft" || e.code === "KeyA") { e.preventDefault(); setDir(-1, 0); }
-        else if (e.code === "ArrowRight" || e.code === "KeyD") { e.preventDefault(); setDir(1, 0); }
-        else if (e.code === "Space") { e.preventDefault(); running ? togglePause() : startGame(); }
+    function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        flap();
     });
 
-    // Vuốt chạm trên mobile
-    let touchStart = null;
-    canvas.addEventListener("touchstart", (e) => {
-        const t = e.touches[0];
-        touchStart = { x: t.clientX, y: t.clientY };
-    }, { passive: true });
-    canvas.addEventListener("touchend", (e) => {
-        if (!touchStart) return;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - touchStart.x;
-        const dy = t.clientY - touchStart.y;
-        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 20) setDir(dx > 0 ? 1 : -1, 0);
-        else if (Math.abs(dy) > 20) setDir(0, dy > 0 ? 1 : -1);
-        touchStart = null;
-    }, { passive: true });
+    document.addEventListener("keydown", (e) => {
+        if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+            e.preventDefault();
+            flap();
+        } else if (e.code === "KeyP") {
+            togglePause();
+        }
+    });
 
-    updateHUD();
-    draw();
-    document.getElementById("overlay").classList.add("show");
+    setSkin(skinName);
+    syncHUD();
+    loop();
 </script>
 </body>
 </html>
