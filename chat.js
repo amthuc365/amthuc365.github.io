@@ -10,21 +10,6 @@ import {
   query, limitToLast, off, onDisconnect
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-// Thay bằng cấu hình thật từ Firebase Console
-const firebaseConfig = {
-  apiKey: "AIzaSyDUmj54YGZR4Ki49M7aZpAp6Vi5-0Oekqw",
-  authDomain: "chat-365-vutriduc.firebaseapp.com",
-  databaseURL: "https://chat-365-vutriduc-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "chat-365-vutriduc",
-  storageBucket: "chat-365-vutriduc.firebasestorage.app",
-  messagingSenderId: "655482399408",
-  appId: "1:655482399408:web:b7039da16cee2d45372975"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
-
 const ROOMS = [
   { id: "viet-nam", label: "Việt Nam" },
   { id: "ha-noi", label: "Hà Nội" },
@@ -32,12 +17,6 @@ const ROOMS = [
   { id: "sai-gon", label: "Sài Gòn" }
 ];
 const ALLOWED_ROOMS = new Set(ROOMS.map((r) => r.id));
-
-const fallbackClientId = localStorage.getItem("chat_client_id") || (() => {
-  const id = "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-  localStorage.setItem("chat_client_id", id);
-  return id;
-})();
 
 const headerEl = document.querySelector("header");
 const roomSelect = document.getElementById("roomSelect");
@@ -51,7 +30,6 @@ const typingBar = document.getElementById("typingBar");
 const chatForm = document.getElementById("chatForm");
 const msgInput = document.getElementById("msgInput");
 
-// Modal Auth
 const authModal = document.getElementById("authModal");
 const authTitle = document.getElementById("authTitle");
 const authCloseBtn = document.getElementById("authCloseBtn");
@@ -64,48 +42,11 @@ const authPassword = document.getElementById("authPassword");
 const authError = document.getElementById("authError");
 const authSubmitBtn = document.getElementById("authSubmitBtn");
 
-let authMode = "login"; // "login" | "register"
-
-function setAuthMode(mode) {
-  authMode = mode;
-  const isRegister = mode === "register";
-  tabLogin.classList.toggle("active", !isRegister);
-  tabRegister.classList.toggle("active", isRegister);
-  authTitle.textContent = isRegister ? "Đăng ký Chat 365" : "Đăng nhập Chat 365";
-  authSubmitBtn.textContent = isRegister ? "Tạo tài khoản" : "Đăng nhập";
-  authDisplayName.hidden = !isRegister;
-  authPassword.autocomplete = isRegister ? "new-password" : "current-password";
-  authError.hidden = true;
-  authError.textContent = "";
-}
-
-function openAuthModal(mode = "login") {
-  setAuthMode(mode);
-  authModal.hidden = false;
-  authEmail.focus();
-}
-
-function closeAuthModal() {
-  authModal.hidden = true;
-  authError.hidden = true;
-  authError.textContent = "";
-}
-
-// Gắn sự kiện mở/đóng modal ngay lập tức
-authOpenBtn.addEventListener("click", () => openAuthModal("login"));
-authCloseBtn.addEventListener("click", closeAuthModal);
-tabLogin.addEventListener("click", () => setAuthMode("login"));
-tabRegister.addEventListener("click", () => setAuthMode("register"));
-authModal.addEventListener("click", (e) => {
-  if (e.target === authModal) closeAuthModal();
-});
-
 const imageInput = document.getElementById("imageInput");
 const imagePopover = document.getElementById("imagePopover");
 const imagePreviewThumb = document.getElementById("imagePreviewThumb");
 const clearImageBtn = document.getElementById("clearImageBtn");
 
-// Lightbox xem ảnh & zoom
 const lightboxModal = document.getElementById("lightboxModal");
 const lightboxStage = document.getElementById("lightboxStage");
 const lightboxImg = document.getElementById("lightboxImg");
@@ -114,7 +55,64 @@ const zoomOutBtn = document.getElementById("zoomOutBtn");
 const zoomResetBtn = document.getElementById("zoomResetBtn");
 const lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
 
-// Nút đổi nhanh Sáng hồng / Tối (mặc định Sáng hồng)
+let authMode = "login";
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isRegister = mode === "register";
+  tabLogin?.classList.toggle("active", !isRegister);
+  tabRegister?.classList.toggle("active", isRegister);
+  if (authTitle) authTitle.textContent = isRegister ? "Đăng ký Chat 365" : "Đăng nhập Chat 365";
+  if (authSubmitBtn) authSubmitBtn.textContent = isRegister ? "Tạo tài khoản" : "Đăng nhập";
+  if (authDisplayName) authDisplayName.hidden = !isRegister;
+  if (authPassword) authPassword.autocomplete = isRegister ? "new-password" : "current-password";
+  if (authError) {
+    authError.hidden = true;
+    authError.textContent = "";
+  }
+}
+
+function openAuthModal(mode = "login") {
+  setAuthMode(mode);
+  if (authModal) {
+    authModal.hidden = false;
+    authModal.style.display = "flex";
+  }
+  setTimeout(() => authEmail?.focus(), 30);
+}
+
+function closeAuthModal() {
+  if (authModal) {
+    authModal.hidden = true;
+    authModal.style.display = "";
+  }
+  if (authError) {
+    authError.hidden = true;
+    authError.textContent = "";
+  }
+}
+
+// Delegation: bấm nút ở đâu cũng mở được modal
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#authOpenBtn")) {
+    e.preventDefault();
+    openAuthModal("login");
+    return;
+  }
+  if (e.target.closest("#authCloseBtn") || e.target === authModal) {
+    closeAuthModal();
+    return;
+  }
+  if (e.target.closest("#tabLogin")) {
+    setAuthMode("login");
+    return;
+  }
+  if (e.target.closest("#tabRegister")) {
+    setAuthMode("register");
+  }
+});
+
+// Nút đổi theme
 const themeBtn = document.createElement("button");
 themeBtn.type = "button";
 themeBtn.className = "theme-btn";
@@ -128,22 +126,44 @@ function applyTheme(theme) {
   localStorage.setItem("chat_theme", isDark ? "dark" : "light");
 }
 
-const savedTheme = localStorage.getItem("chat_theme") || "light";
-applyTheme(savedTheme);
-
+applyTheme(localStorage.getItem("chat_theme") || "light");
 themeBtn.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  applyTheme(next);
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 });
-headerEl.appendChild(themeBtn);
+headerEl?.appendChild(themeBtn);
+
+const fallbackClientId = localStorage.getItem("chat_client_id") || (() => {
+  const id = "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  localStorage.setItem("chat_client_id", id);
+  return id;
+})();
 
 nameInput.value = localStorage.getItem("chat_name") || "Khách";
 const savedRoom = localStorage.getItem("chat_room");
-if (savedRoom && ALLOWED_ROOMS.has(savedRoom)) {
-  roomSelect.value = savedRoom;
+if (savedRoom && ALLOWED_ROOMS.has(savedRoom)) roomSelect.value = savedRoom;
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDUmj54YGZR4Ki49M7aZpAp6Vi5-0Oekqw",
+  authDomain: "chat-365-vutriduc.firebaseapp.com",
+  databaseURL: "https://chat-365-vutriduc-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "chat-365-vutriduc",
+  storageBucket: "chat-365-vutriduc.firebasestorage.app",
+  messagingSenderId: "655482399408",
+  appId: "1:655482399408:web:b7039da16cee2d45372975"
+};
+
+let auth = null;
+let db = null;
+let currentUser = null;
+
+try {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getDatabase(app);
+} catch (err) {
+  console.error("Firebase init failed:", err);
 }
 
-let currentUser = null;
 let currentMsgQuery = null;
 let currentTypingRef = null;
 let myTypingRef = null;
@@ -170,8 +190,14 @@ function getSenderName() {
   return "Khách";
 }
 
-authForm.addEventListener("submit", async (e) => {
+authForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!auth) {
+    authError.textContent = "Firebase Auth chưa khởi tạo được.";
+    authError.hidden = false;
+    return;
+  }
+
   const email = authEmail.value.trim();
   const password = authPassword.value;
   const displayName = authDisplayName.value.trim();
@@ -203,7 +229,8 @@ authForm.addEventListener("submit", async (e) => {
   }
 });
 
-logoutBtn.addEventListener("click", async () => {
+logoutBtn?.addEventListener("click", async () => {
+  if (!auth) return;
   try {
     if (myTypingRef) await remove(myTypingRef).catch(() => {});
     await signOut(auth);
@@ -244,18 +271,9 @@ function formatFullDateTime(ts) {
   if (!ts) return "";
   const d = new Date(ts);
   const weekday = d.toLocaleDateString("vi-VN", { weekday: "long" });
-  const date = d.toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric"
-  });
-  const time = d.toLocaleTimeString("vi-VN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  });
-  const capWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-  return `${capWeekday}, ${date} · ${time}`;
+  const date = d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const time = d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return `${weekday.charAt(0).toUpperCase() + weekday.slice(1)}, ${date} · ${time}`;
 }
 
 function renderUnreadUI() {
@@ -266,27 +284,19 @@ function renderUnreadUI() {
   for (const r of ROOMS) {
     const count = r.id === activeRoom ? 0 : (unreadCounts[r.id] || 0);
     totalUnread += count;
-
     const option = roomSelect.querySelector(`option[value="${r.id}"]`);
-    if (option) {
-      option.textContent = count > 0 ? `${r.label} (${count})` : r.label;
-    }
-
+    if (option) option.textContent = count > 0 ? `${r.label} (${count})` : r.label;
     if (count > 0) {
-      chips.push(
-        `<button type="button" class="unread-chip" data-room="${r.id}">${escapeText(r.label)} <strong>+${count}</strong></button>`
-      );
+      chips.push(`<button type="button" class="unread-chip" data-room="${r.id}">${escapeText(r.label)} <strong>+${count}</strong></button>`);
     }
   }
 
   document.title = totalUnread > 0 ? `(${totalUnread}) Chat 365 — Firebase` : "Chat 365 — Firebase";
-
   if (!chips.length) {
     unreadBar.hidden = true;
     unreadBar.innerHTML = "";
     return;
   }
-
   unreadBar.hidden = false;
   unreadBar.innerHTML = `<span>Tin mới (${totalUnread}):</span>${chips.join("")}`;
 }
@@ -301,12 +311,12 @@ unreadBar.addEventListener("click", (e) => {
 });
 
 function watchAllRoomsForUnread() {
+  if (!db) return;
   const myName = getSenderName();
   const actorId = getActorId();
 
   for (const r of ROOMS) {
     if (roomWatchQueries[r.id]) off(roomWatchQueries[r.id]);
-
     const q = query(ref(db, `rooms/${r.id}/messages`), limitToLast(20));
     roomWatchQueries[r.id] = q;
 
@@ -324,7 +334,6 @@ function watchAllRoomsForUnread() {
           count += 1;
         }
       }
-
       latestMsgTs[r.id] = maxTs;
       unreadCounts[r.id] = r.id === getRoom() ? 0 : count;
       renderUnreadUI();
@@ -344,11 +353,7 @@ function renderTypingBar() {
     typingBar.textContent = "";
     return;
   }
-
-  const label = activeNames.length <= 2
-    ? activeNames.join(" và ")
-    : `${activeNames[0]} và ${activeNames.length - 1} người khác`;
-
+  const label = activeNames.length <= 2 ? activeNames.join(" và ") : `${activeNames[0]} và ${activeNames.length - 1} người khác`;
   typingBar.hidden = false;
   typingBar.innerHTML = `<span>${escapeText(label)} đang gõ tin nhắn</span><span class="typing-dots"></span>`;
 }
@@ -357,11 +362,7 @@ async function setTypingState(isTyping) {
   if (!myTypingRef) return;
   try {
     if (isTyping) {
-      await set(myTypingRef, {
-        sender: getSenderName().slice(0, 40),
-        typing: true,
-        updatedAt: Date.now()
-      });
+      await set(myTypingRef, { sender: getSenderName().slice(0, 40), typing: true, updatedAt: Date.now() });
     } else {
       await remove(myTypingRef);
     }
@@ -385,19 +386,13 @@ function compressImageToDataUrl(file, maxSide = 900, quality = 0.72) {
       try {
         let { width, height } = img;
         if (width > maxSide || height > maxSide) {
-          if (width >= height) {
-            height = Math.round((height * maxSide) / width);
-            width = maxSide;
-          } else {
-            width = Math.round((width * maxSide) / height);
-            height = maxSide;
-          }
+          if (width >= height) { height = Math.round((height * maxSide) / width); width = maxSide; }
+          else { width = Math.round((width * maxSide) / height); height = maxSide; }
         }
         const canvas = document.createElement("canvas");
         canvas.width = width;
         canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, width, height);
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
         URL.revokeObjectURL(url);
         resolve(canvas.toDataURL("image/jpeg", quality));
       } catch (err) {
@@ -405,198 +400,121 @@ function compressImageToDataUrl(file, maxSide = 900, quality = 0.72) {
         reject(err);
       }
     };
-    img.onerror = (err) => {
-      URL.revokeObjectURL(url);
-      reject(err);
-    };
+    img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
     img.src = url;
   });
 }
 
 function clearPendingImage() {
   pendingImageData = "";
-  if (pendingObjectUrl) {
-    URL.revokeObjectURL(pendingObjectUrl);
-    pendingObjectUrl = "";
-  }
+  if (pendingObjectUrl) { URL.revokeObjectURL(pendingObjectUrl); pendingObjectUrl = ""; }
   if (imageInput) imageInput.value = "";
   if (imagePreviewThumb) imagePreviewThumb.removeAttribute("src");
   if (imagePopover) imagePopover.hidden = true;
 }
 
-if (imageInput) {
-  imageInput.addEventListener("change", async () => {
-    const file = imageInput.files?.[0];
-    if (!file) return;
+imageInput?.addEventListener("change", async () => {
+  const file = imageInput.files?.[0];
+  if (!file) return;
+  if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
+  pendingObjectUrl = URL.createObjectURL(file);
+  imagePreviewThumb.src = pendingObjectUrl;
+  imagePopover.hidden = false;
 
-    if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
-    pendingObjectUrl = URL.createObjectURL(file);
-    if (imagePreviewThumb) imagePreviewThumb.src = pendingObjectUrl;
-    if (imagePopover) imagePopover.hidden = false;
-
-    try {
-      let prepared = "";
-      try {
-        prepared = await compressImageToDataUrl(file);
-      } catch {
-        const raw = await readFileAsDataUrl(file);
-        if (sanitizeImageDataUrl(raw) && raw.length <= 1_400_000) {
-          prepared = raw;
-        }
-      }
-
-      if (!prepared || !sanitizeImageDataUrl(prepared)) {
-        alert("Không đọc được định dạng ảnh này.");
-        clearPendingImage();
-        return;
-      }
-      if (prepared.length > 1_400_000) {
-        alert("Ảnh hơi lớn sau khi nén, hãy chọn ảnh nhẹ hơn.");
-        clearPendingImage();
-        return;
-      }
-
-      pendingImageData = prepared;
-    } catch {
-      alert("Không đọc được ảnh này.");
-      clearPendingImage();
+  try {
+    let prepared = "";
+    try { prepared = await compressImageToDataUrl(file); }
+    catch {
+      const raw = await readFileAsDataUrl(file);
+      if (sanitizeImageDataUrl(raw) && raw.length <= 1_400_000) prepared = raw;
     }
-  });
-}
+    if (!prepared || !sanitizeImageDataUrl(prepared) || prepared.length > 1_400_000) {
+      alert("Ảnh không hợp lệ hoặc hơi lớn sau khi nén.");
+      clearPendingImage();
+      return;
+    }
+    pendingImageData = prepared;
+  } catch {
+    alert("Không đọc được ảnh này.");
+    clearPendingImage();
+  }
+});
 
-if (clearImageBtn) {
-  clearImageBtn.addEventListener("click", clearPendingImage);
-}
+clearImageBtn?.addEventListener("click", clearPendingImage);
 
 // Lightbox
-let lbScale = 1;
-let lbX = 0;
-let lbY = 0;
-let isDragging = false;
-let dragStartX = 0;
-let dragStartY = 0;
-let pinchStartDist = 0;
-let pinchStartScale = 1;
-let lastTapTime = 0;
+let lbScale = 1, lbX = 0, lbY = 0, isDragging = false, dragStartX = 0, dragStartY = 0, pinchStartDist = 0, pinchStartScale = 1, lastTapTime = 0;
 
 function applyLightboxTransform() {
   lightboxImg.style.transform = `translate(${lbX}px, ${lbY}px) scale(${lbScale})`;
   zoomResetBtn.textContent = `${Math.round(lbScale * 100)}%`;
 }
-
 function setLightboxZoom(nextScale) {
   lbScale = Math.min(4, Math.max(1, Number(nextScale.toFixed(2))));
-  if (lbScale === 1) {
-    lbX = 0;
-    lbY = 0;
-  }
+  if (lbScale === 1) { lbX = 0; lbY = 0; }
   applyLightboxTransform();
 }
-
 function openLightbox(src) {
   if (!src) return;
-  lbScale = 1;
-  lbX = 0;
-  lbY = 0;
+  lbScale = 1; lbX = 0; lbY = 0;
   lightboxImg.src = src;
   applyLightboxTransform();
   lightboxModal.hidden = false;
 }
-
 function closeLightbox() {
   lightboxModal.hidden = true;
   lightboxImg.removeAttribute("src");
-  lbScale = 1;
-  lbX = 0;
-  lbY = 0;
+  lbScale = 1; lbX = 0; lbY = 0;
 }
 
 zoomInBtn.addEventListener("click", () => setLightboxZoom(lbScale + 0.5));
 zoomOutBtn.addEventListener("click", () => setLightboxZoom(lbScale - 0.5));
 zoomResetBtn.addEventListener("click", () => setLightboxZoom(1));
 lightboxCloseBtn.addEventListener("click", closeLightbox);
-
-lightboxStage.addEventListener("click", (e) => {
-  if (e.target === lightboxStage) closeLightbox();
-});
-
-lightboxImg.addEventListener("dblclick", () => {
-  setLightboxZoom(lbScale > 1 ? 1 : 2.2);
-});
-
-lightboxStage.addEventListener("wheel", (e) => {
-  e.preventDefault();
-  setLightboxZoom(lbScale + (e.deltaY < 0 ? 0.35 : -0.35));
-}, { passive: false });
-
+lightboxStage.addEventListener("click", (e) => { if (e.target === lightboxStage) closeLightbox(); });
+lightboxImg.addEventListener("dblclick", () => setLightboxZoom(lbScale > 1 ? 1 : 2.2));
+lightboxStage.addEventListener("wheel", (e) => { e.preventDefault(); setLightboxZoom(lbScale + (e.deltaY < 0 ? 0.35 : -0.35)); }, { passive: false });
 lightboxStage.addEventListener("pointerdown", (e) => {
   if (e.target !== lightboxImg) return;
   const now = Date.now();
-  if (now - lastTapTime < 280) {
-    setLightboxZoom(lbScale > 1 ? 1 : 2.2);
-    lastTapTime = 0;
-    return;
-  }
+  if (now - lastTapTime < 280) { setLightboxZoom(lbScale > 1 ? 1 : 2.2); lastTapTime = 0; return; }
   lastTapTime = now;
-
   if (lbScale <= 1) return;
-  isDragging = true;
-  dragStartX = e.clientX - lbX;
-  dragStartY = e.clientY - lbY;
+  isDragging = true; dragStartX = e.clientX - lbX; dragStartY = e.clientY - lbY;
   lightboxImg.setPointerCapture(e.pointerId);
 });
-
 lightboxStage.addEventListener("pointermove", (e) => {
   if (!isDragging || lbScale <= 1) return;
-  lbX = e.clientX - dragStartX;
-  lbY = e.clientY - dragStartY;
+  lbX = e.clientX - dragStartX; lbY = e.clientY - dragStartY;
   applyLightboxTransform();
 });
-
-lightboxStage.addEventListener("pointerup", () => {
-  isDragging = false;
-});
-
-function getTouchDistance(touches) {
-  const dx = touches[0].clientX - touches[1].clientX;
-  const dy = touches[0].clientY - touches[1].clientY;
-  return Math.hypot(dx, dy);
-}
-
+lightboxStage.addEventListener("pointerup", () => { isDragging = false; });
 lightboxStage.addEventListener("touchstart", (e) => {
   if (e.touches.length === 2) {
     isDragging = false;
-    pinchStartDist = getTouchDistance(e.touches);
+    pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
     pinchStartScale = lbScale;
   }
 }, { passive: true });
-
 lightboxStage.addEventListener("touchmove", (e) => {
   if (e.touches.length === 2 && pinchStartDist > 0) {
-    const dist = getTouchDistance(e.touches);
+    const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
     setLightboxZoom(pinchStartScale * (dist / pinchStartDist));
   }
 }, { passive: true });
-
-lightboxStage.addEventListener("touchend", () => {
-  pinchStartDist = 0;
-});
+lightboxStage.addEventListener("touchend", () => { pinchStartDist = 0; });
 
 document.addEventListener("keydown", (e) => {
-  if (!lightboxModal.hidden && e.key === "Escape") closeLightbox();
-  if (!authModal.hidden && e.key === "Escape") closeAuthModal();
+  if (e.key === "Escape") {
+    if (!lightboxModal.hidden) closeLightbox();
+    if (!authModal.hidden) closeAuthModal();
+  }
 });
 
 async function recallMessage(roomId, msgKey) {
-  if (!msgKey) return;
-  if (!confirm("Thu hồi tin nhắn này?")) return;
+  if (!db || !msgKey || !confirm("Thu hồi tin nhắn này?")) return;
   try {
-    await update(ref(db, `rooms/${roomId}/messages/${msgKey}`), {
-      text: "",
-      imageData: "",
-      recalled: true,
-      recalledAt: Date.now()
-    });
+    await update(ref(db, `rooms/${roomId}/messages/${msgKey}`), { text: "", imageData: "", recalled: true, recalledAt: Date.now() });
   } catch (err) {
     alert("Không thu hồi được: " + (err?.message || err));
   }
@@ -612,33 +530,21 @@ function buildMessageElement(key, data) {
 
   const timeStr = formatFullDateTime(data.createdAt);
   const canRecall = !data.recalled && isMine;
+  const bodyHtml = data.recalled
+    ? `<div>Tin nhắn đã được thu hồi</div>`
+    : `${(data.text || "").trim() ? `<div>${escapeText((data.text || "").trim())}</div>` : ""}${sanitizeImageDataUrl(data.imageData) ? `<img class="msg-photo" src="${sanitizeImageDataUrl(data.imageData)}" alt="Ảnh đính kèm" loading="lazy" />` : ""}`;
+  const recallHtml = canRecall ? `<button type="button" class="recall-btn" data-key="${escapeText(key)}">Thu hồi</button>` : "";
 
-  let bodyHtml = "";
-  if (data.recalled) {
-    bodyHtml = `<div>Tin nhắn đã được thu hồi</div>`;
-  } else {
-    const safeImg = sanitizeImageDataUrl(data.imageData);
-    const text = (data.text || "").trim();
-    const photoHtml = safeImg
-      ? `<img class="msg-photo" src="${safeImg}" alt="Ảnh đính kèm" loading="lazy" />`
-      : "";
-    bodyHtml = `${text ? `<div>${escapeText(text)}</div>` : ""}${photoHtml}`;
-  }
-
-  const recallHtml = canRecall
-    ? `<button type="button" class="recall-btn" data-key="${escapeText(key)}">Thu hồi</button>`
-    : "";
-
-  div.innerHTML = `
-    <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
-    ${bodyHtml}
-    ${recallHtml}
-  `;
+  div.innerHTML = `<div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>${bodyHtml}${recallHtml}`;
   return div;
 }
 
 messagesEl.addEventListener("click", (e) => {
   const recallBtn = e.target.closest(".recall-btn");
-  if (recallBtn) {
-    const key = recallBtn.getAttribute("data-key");
-    const room = messagesEl.dataset.room 
+  if (recallBtn) { recallMessage(messagesEl.dataset.room || getRoom(), recallBtn.getAttribute("data-key")); return; }
+  const img = e.target.closest(".msg-photo");
+  if (img) openLightbox(img.getAttribute("src") || "");
+});
+
+function subscribeRoom() {
+  if (!db) return;
