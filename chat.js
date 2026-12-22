@@ -97,6 +97,9 @@ let latestTypingMap = {};
 let pendingImageData = "";
 let pendingObjectUrl = "";
 
+// Cache reactions theo key của phòng hiện tại để toggle nhanh & an toàn
+const messageReactionsCache = new Map();
+
 // Theo dõi tin nhắn mới ở tất cả các phòng
 const unreadCounts = Object.fromEntries(ROOMS.map((r) => [r.id, 0]));
 const latestMsgTs = Object.fromEntries(ROOMS.map((r) => [r.id, 0]));
@@ -489,6 +492,23 @@ async function recallMessage(roomId, msgKey) {
   }
 }
 
+async function toggleHeartReaction(roomId, msgKey) {
+  if (!msgKey) return;
+  const currentMap = messageReactionsCache.get(msgKey) || {};
+  const hasHeart = Boolean(currentMap[clientId]);
+  const reactionRef = ref(db, `rooms/${roomId}/messages/${msgKey}/reactions/${clientId}`);
+
+  try {
+    if (hasHeart) {
+      await remove(reactionRef);
+    } else {
+      await set(reactionRef, true);
+    }
+  } catch (err) {
+    alert("Không thả tim được: " + (err?.message || err));
+  }
+}
+
 function buildMessageElement(key, data) {
   const myName = (nameInput.value.trim() || "Khách");
   const isMine = data.senderId ? data.senderId === clientId : data.sender === myName;
@@ -498,6 +518,12 @@ function buildMessageElement(key, data) {
 
   const timeStr = formatFullDateTime(data.createdAt);
   const canRecall = !data.recalled && isMine;
+
+  const reactions = (data.reactions && typeof data.reactions === "object") ? data.reactions : {};
+  messageReactionsCache.set(key, reactions);
+  const heartUsers = Object.entries(reactions).filter(([, v]) => Boolean(v));
+  const heartCount = heartUsers.length;
+  const heartedByMe = Boolean(reactions[clientId]);
 
   let bodyHtml = "";
   if (data.recalled) {
@@ -511,19 +537,38 @@ function buildMessageElement(key, data) {
     bodyHtml = `${text ? `<div>${escapeText(text)}</div>` : ""}${photoHtml}`;
   }
 
-  const recallHtml = canRecall
-    ? `<button type="button" class="recall-btn" data-key="${escapeText(key)}">Thu hồi</button>`
+  const actions = [];
+  if (!data.recalled) {
+    actions.push(
+      `<button type="button" class="heart-btn${heartedByMe ? " active" : ""}" data-key="${escapeText(key)}" aria-pressed="${heartedByMe ? "true" : "false"}" title="Thả tim">${heartedByMe ? "❤️" : "🤍"}${heartCount > 0 ? ` <span>${heartCount}</span>` : ""}</button>`
+    );
+  }
+  if (canRecall) {
+    actions.push(
+      `<button type="button" class="recall-btn" data-key="${escapeText(key)}">Thu hồi</button>`
+    );
+  }
+
+  const actionsHtml = actions.length
+    ? `<div class="msg-actions">${actions.join("")}</div>`
     : "";
 
   div.innerHTML = `
     <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
     ${bodyHtml}
-    ${recallHtml}
+    ${actionsHtml}
   `;
   return div;
 }
 
 messagesEl.addEventListener("click", (e) => {
+  const heartBtn = e.target.closest(".heart-btn");
+  if (heartBtn) {
+    const key = heartBtn.getAttribute("data-key");
+    const room = messagesEl.dataset.room || getRoom();
+    toggleHeartReaction(room, key);
+    return;
+  }
   const recallBtn = e.target.closest(".recall-btn");
   if (recallBtn) {
     const key = recallBtn.getAttribute("data-key");
@@ -543,6 +588,7 @@ function subscribeRoom() {
   if (myTypingRef) remove(myTypingRef).catch(() => {});
 
   messagesEl.innerHTML = "";
+  messageReactionsCache.clear();
   latestTypingMap = {};
   renderTypingBar();
 
@@ -614,36 +660,3 @@ chatForm.addEventListener("submit", async (e) => {
   const text = msgInput.value.trim();
   const sender = (nameInput.value.trim() || "Khách");
   const room = getRoom();
-  if (!text && !pendingImageData) return;
-
-  clearTimeout(typingStopTimer);
-  localStorage.setItem("chat_name", sender);
-  const now = Date.now();
-
-  try {
-    await push(ref(db, `rooms/${room}/messages`), {
-      sender,
-      senderId: clientId,
-      text,
-      imageData: pendingImageData || "",
-      createdAt: now
-    });
-    markRoomAsRead(room, now);
-    await setTypingState(false);
-    clearPendingImage();
-    msgInput.value = "";
-  } catch (err) {
-    alert("Lỗi gửi tin nhắn: " + (err?.message || err));
-  }
-});
-
-typingRenderTimer = setInterval(renderTypingBar, 1000);
-
-window.addEventListener("pagehide", () => {
-  clearInterval(typingRenderTimer);
-  setTypingState(false);
-  if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
-});
-
-subscribeRoom();
-watchAllRoomsForUnread();
