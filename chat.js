@@ -91,6 +91,7 @@ let currentMsgQuery = null;
 let currentTypingRef = null;
 let myTypingRef = null;
 let typingStopTimer = null;
+let typingRenderTimer = null;
 let latestTypingMap = {};
 
 let pendingImageData = "";
@@ -473,23 +474,6 @@ document.addEventListener("keydown", (e) => {
   if (!lightboxModal.hidden && e.key === "Escape") closeLightbox();
 });
 
-async function toggleHeart(roomId, msgKey, hasHearted) {
-  if (!msgKey) return;
-  const heartRef = ref(db, `rooms/${roomId}/messages/${msgKey}/hearts/${clientId}`);
-  try {
-    if (hasHearted) {
-      await remove(heartRef);
-    } else {
-      await set(heartRef, {
-        sender: (nameInput.value.trim() || "Khách").slice(0, 40),
-        updatedAt: Date.now()
-      });
-    }
-  } catch (err) {
-    alert("Không thả tim được: " + (err?.message || err));
-  }
-}
-
 async function recallMessage(roomId, msgKey) {
   if (!msgKey) return;
   if (!confirm("Thu hồi tin nhắn này?")) return;
@@ -497,7 +481,6 @@ async function recallMessage(roomId, msgKey) {
     await update(ref(db, `rooms/${roomId}/messages/${msgKey}`), {
       text: "",
       imageData: "",
-      hearts: null,
       recalled: true,
       recalledAt: Date.now()
     });
@@ -514,10 +497,9 @@ function buildMessageElement(key, data) {
   div.className = "msg" + (isMine ? " mine" : "") + (data.recalled ? " recalled" : "");
 
   const timeStr = formatFullDateTime(data.createdAt);
+  const canRecall = !data.recalled && isMine;
 
   let bodyHtml = "";
-  let actionsHtml = "";
-
   if (data.recalled) {
     bodyHtml = `<div>Tin nhắn đã được thu hồi</div>`;
   } else {
@@ -527,38 +509,21 @@ function buildMessageElement(key, data) {
       ? `<img class="msg-photo" src="${safeImg}" alt="Ảnh đính kèm" loading="lazy" />`
       : "";
     bodyHtml = `${text ? `<div>${escapeText(text)}</div>` : ""}${photoHtml}`;
-
-    const hearts = (data.hearts && typeof data.hearts === "object") ? data.hearts : {};
-    const heartCount = Object.keys(hearts).length;
-    const hasHearted = Boolean(hearts[clientId]);
-
-    if (isMine) {
-      // Tin của mình: chỉ xem số tim nhận được, và được thu hồi
-      const countHtml = heartCount > 0 ? `<span class="heart-count">❤️ ${heartCount}</span>` : "";
-      actionsHtml = `<div class="msg-actions">${countHtml}<button type="button" class="recall-btn" data-key="${escapeText(key)}">Thu hồi</button></div>`;
-    } else {
-      // Tin của người khác: được thả tim
-      actionsHtml = `<div class="msg-actions"><button type="button" class="heart-btn${hasHearted ? " active" : ""}" data-key="${escapeText(key)}" data-hearted="${hasHearted ? "1" : "0"}" aria-label="Thả tim">${hasHearted ? "❤️" : "🤍"} ${heartCount > 0 ? heartCount : ""}</button></div>`;
-    }
   }
+
+  const recallHtml = canRecall
+    ? `<button type="button" class="recall-btn" data-key="${escapeText(key)}">Thu hồi</button>`
+    : "";
 
   div.innerHTML = `
     <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
     ${bodyHtml}
-    ${actionsHtml}
+    ${recallHtml}
   `;
   return div;
 }
 
 messagesEl.addEventListener("click", (e) => {
-  const heartBtn = e.target.closest(".heart-btn");
-  if (heartBtn) {
-    const key = heartBtn.getAttribute("data-key");
-    const hasHearted = heartBtn.getAttribute("data-hearted") === "1";
-    const room = messagesEl.dataset.room || getRoom();
-    toggleHeart(room, key, hasHearted);
-    return;
-  }
   const recallBtn = e.target.closest(".recall-btn");
   if (recallBtn) {
     const key = recallBtn.getAttribute("data-key");
@@ -655,4 +620,30 @@ chatForm.addEventListener("submit", async (e) => {
   localStorage.setItem("chat_name", sender);
   const now = Date.now();
 
-  try
+  try {
+    await push(ref(db, `rooms/${room}/messages`), {
+      sender,
+      senderId: clientId,
+      text,
+      imageData: pendingImageData || "",
+      createdAt: now
+    });
+    markRoomAsRead(room, now);
+    await setTypingState(false);
+    clearPendingImage();
+    msgInput.value = "";
+  } catch (err) {
+    alert("Lỗi gửi tin nhắn: " + (err?.message || err));
+  }
+});
+
+typingRenderTimer = setInterval(renderTypingBar, 1000);
+
+window.addEventListener("pagehide", () => {
+  clearInterval(typingRenderTimer);
+  setTypingState(false);
+  if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
+});
+
+subscribeRoom();
+watchAllRoomsForUnread();
