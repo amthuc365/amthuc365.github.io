@@ -52,7 +52,6 @@
       mask-image: radial-gradient(circle at center, #000 45%, transparent 92%);
     }
 
-    /* Auth Card tối giản */
     .auth-box {
       position: relative;
       z-index: 1;
@@ -152,23 +151,28 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 10px 24px rgba(255, 77, 141, 0.32);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       transform: translateY(-1px);
       box-shadow: 0 14px 28px rgba(255, 77, 141, 0.38);
     }
 
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     .error-msg {
       color: var(--danger);
-      font-size: 13px;
+      font-size: 12.5px;
       margin-top: 12px;
       min-height: 18px;
       text-align: center;
+      word-break: break-word;
     }
 
-    /* Chat App */
     .chat-app {
       position: relative;
       z-index: 1;
@@ -529,6 +533,7 @@
     const tabLogin = document.getElementById("tabLogin");
     const tabRegister = document.getElementById("tabRegister");
     const authForm = document.getElementById("authForm");
+    const emailInput = document.getElementById("email");
     const passwordInput = document.getElementById("password");
     const authSubmit = document.getElementById("authSubmit");
     const authError = document.getElementById("authError");
@@ -541,6 +546,7 @@
     const heartBtn = document.getElementById("heartBtn");
 
     let mode = "login";
+    let isSubmittingAuth = false;
     let unsubscribeMessages = null;
 
     function setMode(nextMode) {
@@ -564,9 +570,16 @@
 
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSubmittingAuth) return;
+
       authError.textContent = "";
-      const email = document.getElementById("email").value.trim();
+      const email = emailInput.value.trim();
       const password = passwordInput.value;
+
+      isSubmittingAuth = true;
+      authSubmit.disabled = true;
+      const prevLabel = authSubmit.textContent;
+      authSubmit.textContent = "Đang xử lý...";
 
       try {
         if (mode === "login") {
@@ -575,7 +588,12 @@
           await createUserWithEmailAndPassword(auth, email, password);
         }
       } catch (err) {
-        authError.textContent = mapAuthError(err.code);
+        console.error("Auth error:", err);
+        authError.textContent = `${mapAuthError(err.code)} (${err.code || "unknown"})`;
+      } finally {
+        isSubmittingAuth = false;
+        authSubmit.disabled = false;
+        authSubmit.textContent = prevLabel;
       }
     });
 
@@ -595,8 +613,12 @@
           return "Sai thông tin đăng nhập.";
         case "auth/weak-password":
           return "Mật khẩu tối thiểu 6 ký tự.";
+        case "auth/operation-not-allowed":
+          return "Chưa bật Email/Password trên Firebase.";
+        case "auth/network-request-failed":
+          return "Lỗi mạng hoặc bị chặn kết nối.";
         default:
-          return "Thử lại sau.";
+          return "Không thể xử lý.";
       }
     }
 
@@ -682,27 +704,4 @@
 
               footer.appendChild(btn);
               bubble.appendChild(footer);
-            } else if (heartCount > 0) {
-              const footer = document.createElement("div");
-              footer.className = "msg-footer";
-
-              const badge = document.createElement("span");
-              badge.className = "like-badge";
-              badge.textContent = `♥ ${heartCount}`;
-
-              footer.appendChild(badge);
-              bubble.appendChild(footer);
-            }
-
-            row.appendChild(bubble);
-            messagesEl.appendChild(row);
-          });
-
-          msgCountEl.textContent = `${count} tin`;
-          if (nearBottom || count === 1) {
-            messagesEl.scrollTop = messagesEl.scrollHeight;
-          }
-        },
-        (err) => {
-          console.error("Realtime DB read error:", err);
-          messagesEl.innerHTML = `<div c
+            } e
