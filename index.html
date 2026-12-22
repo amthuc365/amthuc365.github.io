@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chat 365 — Firebase</title>
-  <link rel="stylesheet" href="./style.css?v=9" />
+  <link rel="stylesheet" href="./style.css?v=11" />
 </head>
 <body>
   <header>
@@ -17,6 +17,8 @@
     </select>
     <input id="nameInput" class="small-input" placeholder="Tên bạn" />
     <button id="joinBtn" type="button">Vào phòng</button>
+    <button id="authOpenBtn" type="button" class="auth-btn">Đăng nhập</button>
+    <button id="logoutBtn" type="button" class="auth-btn" hidden>Thoát</button>
   </header>
 
   <div id="unreadBar" class="unread-bar" hidden></div>
@@ -37,6 +39,29 @@
     <button type="submit">Gửi</button>
   </form>
 
+  <!-- Modal Đăng ký / Đăng nhập -->
+  <div id="authModal" class="auth-modal" hidden role="dialog" aria-modal="true" aria-label="Đăng ký hoặc đăng nhập">
+    <div class="auth-card">
+      <div class="auth-head">
+        <h2 id="authTitle">Đăng nhập Chat 365</h2>
+        <button id="authCloseBtn" type="button" class="auth-close" aria-label="Đóng">×</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabLogin" type="button" class="tab-btn active">Đăng nhập</button>
+        <button id="tabRegister" type="button" class="tab-btn">Đăng ký</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <input id="authDisplayName" type="text" placeholder="Tên hiển thị (khi đăng ký)" autocomplete="name" hidden />
+        <input id="authEmail" type="email" placeholder="Email" required autocomplete="email" />
+        <input id="authPassword" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" required minlength="6" autocomplete="current-password" />
+        <div id="authError" class="auth-error" hidden></div>
+        <button id="authSubmitBtn" type="submit">Đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
   <div id="lightboxModal" class="lightbox" hidden aria-modal="true" role="dialog" aria-label="Xem ảnh phóng to">
     <div class="lightbox-top">
       <div class="lightbox-controls">
@@ -51,6 +76,6 @@
     </div>
   </div>
 
-  <script type="module" src="./chat.js?v=9"></script>
+  <script type="module" src="./chat.js?v=11"></script>
 </body>
 </html>
