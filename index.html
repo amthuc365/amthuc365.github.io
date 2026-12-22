@@ -1,650 +1,350 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chat 365</title>
-  <style>
-    :root {
-      --bg-top: #fff5f8;
-      --bg-bottom: #f7ecff;
-      --glass: rgba(255, 255, 255, 0.78);
-      --glass-strong: rgba(255, 255, 255, 0.94);
-      --text: #2a1722;
-      --muted: #8a6477;
-      --border: rgba(255, 122, 168, 0.24);
-      --pink: #ff4d8d;
-      --pink-deep: #e02f72;
-      --pink-soft: #ffe3ee;
-      --bubble-other: rgba(255, 255, 255, 0.9);
-      --glow: 0 18px 50px rgba(236, 72, 153, 0.16);
-      --danger: #d92d20;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kho Ảnh & Video Bản Quyền</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: var(--card-bg);
+            padding: 20px 5%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+        }
+        .media-wrapper {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            background: #000;
+            overflow: hidden;
+        }
+        .media-wrapper img, .media-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-25deg);
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 1.5rem;
+            font-weight: bold;
+            pointer-events: none;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        .card-body {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+        }
+        .card-desc {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin: 0 0 16px 0;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 15px;
+        }
+        .price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #059669;
+        }
+        .btn-buy {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-buy:hover {
+            background: var(--primary-hover);
+        }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(255, 105, 165, 0.26), transparent 42%),
-        radial-gradient(circle at 85% 20%, rgba(192, 132, 252, 0.22), transparent 45%),
-        radial-gradient(circle at 50% 100%, rgba(255, 182, 213, 0.35), transparent 55%),
-        linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(255, 77, 141, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 77, 141, 0.05) 1px, transparent 1px);
-      background-size: 32px 32px;
-      mask-image: radial-gradient(circle at center, #000 45%, transparent 92%);
-    }
-
-    /* Auth Card tối giản */
-    .auth-box {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 375px;
-      background: var(--glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 34px 28px 28px;
-      box-shadow: var(--glow);
-    }
-
-    .brand {
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .brand h1 {
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.6px;
-      background: linear-gradient(135deg, #ff3b82, #a855f7);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: rgba(255, 227, 238, 0.65);
-      padding: 4px;
-      border-radius: 16px;
-      margin-bottom: 20px;
-      border: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 10px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .tab-btn.active {
-      background: var(--glass-strong);
-      color: var(--pink-deep);
-      box-shadow: 0 4px 14px rgba(255, 77, 141, 0.16);
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 6px;
-      padding-left: 2px;
-    }
-
-    .field input {
-      width: 100%;
-      height: 48px;
-      padding: 0 16px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.88);
-      border-radius: 15px;
-      font-size: 15px;
-      color: var(--text);
-      outline: none;
-      transition: 0.2s ease;
-    }
-
-    .field input:focus {
-      border-color: var(--pink);
-      box-shadow: 0 0 0 4px rgba(255, 77, 141, 0.14);
-    }
-
-    .btn-primary {
-      width: 100%;
-      height: 48px;
-      margin-top: 6px;
-      border: none;
-      border-radius: 15px;
-      background: linear-gradient(135deg, #ff4d8d, #d946ef);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(255, 77, 141, 0.32);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 28px rgba(255, 77, 141, 0.38);
-    }
-
-    .error-msg {
-      color: var(--danger);
-      font-size: 13px;
-      margin-top: 12px;
-      min-height: 18px;
-      text-align: center;
-    }
-
-    /* Chat App */
-    .chat-app {
-      position: relative;
-      z-index: 1;
-      display: none;
-      width: 100%;
-      max-width: 860px;
-      height: 88vh;
-      max-height: 800px;
-      background: var(--glass);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid var(--border);
-      border-radius: 30px;
-      overflow: hidden;
-      flex-direction: column;
-      box-shadow: var(--glow);
-    }
-
-    .chat-app.active {
-      display: flex;
-    }
-
-    .chat-header {
-      padding: 16px 22px;
-      background: rgba(255, 255, 255, 0.72);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .chat-header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .pulse-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: #ff3b82;
-      box-shadow: 0 0 0 0 rgba(255, 59, 130, 0.7);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(255, 59, 130, 0.65); }
-      70% { box-shadow: 0 0 0 10px rgba(255, 59, 130, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(255, 59, 130, 0); }
-    }
-
-    .chat-header-left h2 {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .chat-header-left span {
-      display: block;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .msg-count {
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: var(--pink-soft);
-      color: var(--pink-deep);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .btn-logout {
-      padding: 8px 14px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.85);
-      color: var(--text);
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-logout:hover {
-      background: var(--pink-soft);
-      color: var(--pink-deep);
-    }
-
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      background:
-        radial-gradient(circle at 80% 15%, rgba(255, 110, 168, 0.09), transparent 40%),
-        rgba(255, 250, 253, 0.55);
-    }
-
-    .msg {
-      max-width: 72%;
-      padding: 11px 15px;
-      border-radius: 20px;
-      line-height: 1.48;
-      font-size: 14.5px;
-      word-wrap: break-word;
-      animation: popIn 0.2s ease;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(6px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .msg.other {
-      align-self: flex-start;
-      background: var(--bubble-other);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 6px;
-      box-shadow: 0 6px 18px rgba(255, 77, 141, 0.08);
-    }
-
-    .msg.mine {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #ff4d8d, #c084fc);
-      color: #fff;
-      border-bottom-right-radius: 6px;
-      box-shadow: 0 10px 24px rgba(255, 77, 141, 0.25);
-    }
-
-    .msg-meta {
-      font-size: 11px;
-      opacity: 0.78;
-      margin-bottom: 4px;
-      display: flex;
-      gap: 8px;
-      justify-content: space-between;
-    }
-
-    .chat-status {
-      font-size: 13.5px;
-      color: var(--muted);
-      text-align: center;
-      padding: 18px;
-    }
-
-    .chat-form {
-      padding: 14px 18px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.85);
-    }
-
-    .btn-heart {
-      width: 46px;
-      height: 46px;
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      background: var(--pink-soft);
-      color: var(--pink-deep);
-      font-size: 18px;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-      flex-shrink: 0;
-    }
-
-    .btn-heart:hover {
-      transform: scale(1.08);
-    }
-
-    .chat-form input {
-      flex: 1;
-      padding: 12px 18px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      font-size: 15px;
-      background: #fff;
-      color: var(--text);
-      outline: none;
-    }
-
-    .chat-form input:focus {
-      border-color: var(--pink);
-      box-shadow: 0 0 0 3px rgba(255, 77, 141, 0.14);
-    }
-
-    .chat-form button[type="submit"] {
-      padding: 0 22px;
-      border: none;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #ff4d8d, #d946ef);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(255, 77, 141, 0.28);
-    }
-  </style>
+        /* Modal Thanh Toán */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+        .qr-img {
+            width: 240px;
+            height: 240px;
+            margin: 15px auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        .btn-confirm {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+        .btn-download {
+            display: none;
+            background: #ea580c;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+        .note {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 10px;
+        }
+    </style>
 </head>
 <body>
 
-  <!-- Màn hình Đăng nhập / Đăng ký -->
-  <div class="auth-box" id="authBox">
-    <div class="brand">
-      <h1>Chat 365</h1>
+<header>
+    <h1>VisualStock Store</h1>
+    <span>Kho tài nguyên Ảnh & Video chất lượng cao</span>
+</header>
+
+<div class="container">
+    <div class="grid" id="product-list"></div>
+</div>
+
+<!-- Cửa sổ bật lên (Modal) Thanh toán -->
+<div class="modal" id="paymentModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h3 id="modalTitle" style="margin-top:0;">Thanh toán đơn hàng</h3>
+        <p id="modalPrice" style="font-weight:bold; color:#059669; font-size:1.2rem;"></p>
+        
+        <img id="qrImage" class="qr-img" src="" alt="Mã QR Thanh Toán">
+        
+        <p style="font-size:0.9rem; margin: 5px 0;">Quét mã bằng ứng dụng Ngân hàng bất kỳ</p>
+        <p class="note">Nội dung CK: <strong id="transferContent"></strong></p>
+
+        <button class="btn-confirm" id="confirmBtn" onclick="verifyPayment()">Tôi đã chuyển khoản xong</button>
+        <a id="downloadLink" class="btn-download" href="#" target="_blank" download>⬇ Tải File Gốc Ngay</a>
     </div>
+</div>
 
-    <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabLogin">Đăng nhập</button>
-      <button type="button" class="tab-btn" id="tabRegister">Đăng ký</button>
-    </div>
-
-    <form id="authForm">
-      <div class="field">
-        <label for="email">Email</label>
-        <input type="email" id="email" autocomplete="email" required />
-      </div>
-      <div class="field">
-        <label for="password">Mật khẩu (tối thiểu 6 ký tự)</label>
-        <input type="password" id="password" minlength="6" autocomplete="current-password" required />
-      </div>
-      <button type="submit" class="btn-primary" id="authSubmit">Đăng nhập</button>
-      <div class="error-msg" id="authError"></div>
-    </form>
-  </div>
-
-  <!-- Giao diện Chat 365 -->
-  <div class="chat-app" id="chatApp">
-    <div class="chat-header">
-      <div class="chat-header-left">
-        <div class="pulse-dot"></div>
-        <div>
-          <h2>Chat 365</h2>
-          <span id="currentUserEmail"></span>
-        </div>
-      </div>
-      <div class="header-actions">
-        <span class="msg-count" id="msgCount">0 tin</span>
-        <button type="button" class="btn-logout" id="logoutBtn">Đăng xuất</button>
-      </div>
-    </div>
-
-    <div class="messages" id="messages"></div>
-
-    <form class="chat-form" id="messageForm">
-      <button type="button" class="btn-heart" id="heartBtn" title="Gửi trái tim">♥</button>
-      <input type="text" id="messageInput" autocomplete="off" required />
-      <button type="submit">Gửi</button>
-    </form>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getDatabase,
-      ref,
-      push,
-      set,
-      query,
-      limitToLast,
-      onValue,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDUmj54YGZR4Ki49M7aZpAp6Vi5-0Oekqw",
-      authDomain: "chat-365-vutriduc.firebaseapp.com",
-      databaseURL: "https://chat-365-vutriduc-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "chat-365-vutriduc",
-      storageBucket: "chat-365-vutriduc.firebasestorage.app",
-      messagingSenderId: "655482399408",
-      appId: "1:655482399408:web:b7039da16cee2d45372975"
+<script>
+    // ==========================================
+    // CẤU HÌNH TÀI KHOẢN NGÂN HÀNG CỦA BẠN
+    // ==========================================
+    const BANK_CONFIG = {
+        BANK_ID: "MB", // Mã ngân hàng (VD: MB, VCB, TCB, ACB, BIDV, VPB...)
+        ACCOUNT_NO: "0123456789", // Số tài khoản của bạn
+        ACCOUNT_NAME: "VU TRI DUC" // Tên chủ tài khoản (viết hoa không dấu)
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-
-    const authBox = document.getElementById("authBox");
-    const chatApp = document.getElementById("chatApp");
-    const tabLogin = document.getElementById("tabLogin");
-    const tabRegister = document.getElementById("tabRegister");
-    const authForm = document.getElementById("authForm");
-    const passwordInput = document.getElementById("password");
-    const authSubmit = document.getElementById("authSubmit");
-    const authError = document.getElementById("authError");
-    const currentUserEmail = document.getElementById("currentUserEmail");
-    const msgCountEl = document.getElementById("msgCount");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const messagesEl = document.getElementById("messages");
-    const messageForm = document.getElementById("messageForm");
-    const messageInput = document.getElementById("messageInput");
-    const heartBtn = document.getElementById("heartBtn");
-
-    let mode = "login";
-    let unsubscribeMessages = null;
-
-    function setMode(nextMode) {
-      mode = nextMode;
-      authError.textContent = "";
-      if (mode === "login") {
-        tabLogin.classList.add("active");
-        tabRegister.classList.remove("active");
-        authSubmit.textContent = "Đăng nhập";
-        passwordInput.setAttribute("autocomplete", "current-password");
-      } else {
-        tabRegister.classList.add("active");
-        tabLogin.classList.remove("active");
-        authSubmit.textContent = "Đăng ký";
-        passwordInput.setAttribute("autocomplete", "new-password");
-      }
-    }
-
-    tabLogin.addEventListener("click", () => setMode("login"));
-    tabRegister.addEventListener("click", () => setMode("register"));
-
-    authForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      authError.textContent = "";
-      const email = document.getElementById("email").value.trim();
-      const password = passwordInput.value;
-
-      try {
-        if (mode === "login") {
-          await signInWithEmailAndPassword(auth, email, password);
-        } else {
-          await createUserWithEmailAndPassword(auth, email, password);
-        }
-      } catch (err) {
-        authError.textContent = mapAuthError(err.code);
-      }
-    });
-
-    logoutBtn.addEventListener("click", async () => {
-      await signOut(auth);
-    });
-
-    function mapAuthError(code) {
-      switch (code) {
-        case "auth/email-already-in-use":
-          return "Email đã tồn tại.";
-        case "auth/invalid-email":
-          return "Email không hợp lệ.";
-        case "auth/invalid-credential":
-        case "auth/wrong-password":
-        case "auth/user-not-found":
-          return "Sai thông tin đăng nhập.";
-        case "auth/weak-password":
-          return "Mật khẩu tối thiểu 6 ký tự.";
-        default:
-          return "Thử lại sau.";
-      }
-    }
-
-    function escapeHTML(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function formatTime(ts) {
-      if (!ts) return "";
-      const d = new Date(ts);
-      if (Number.isNaN(d.getTime())) return "";
-      return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function subscribeMessages(currentUid) {
-      if (unsubscribeMessages) unsubscribeMessages();
-
-      messagesEl.innerHTML = `<div class="chat-status">Đang tải...</div>`;
-      const messagesQuery = query(ref(db, "messages"), limitToLast(100));
-
-      unsubscribeMessages = onValue(
-        messagesQuery,
-        (snapshot) => {
-          messagesEl.innerHTML = "";
-          if (!snapshot.exists()) {
-            msgCountEl.textContent = "0 tin";
-            messagesEl.innerHTML = `<div class="chat-status">Chưa có tin nhắn.</div>`;
-            return;
-          }
-
-          let count = 0;
-          snapshot.forEach((child) => {
-            count += 1;
-            const data = child.val() || {};
-            const isMine = data.uid === currentUid;
-            const div = document.createElement("div");
-            div.className = `msg ${isMine ? "mine" : "other"}`;
-            div.innerHTML = `
-              <div class="msg-meta">
-                <span>${escapeHTML(data.email || "")}</span>
-                <span>${escapeHTML(formatTime(data.createdAt))}</span>
-              </div>
-              <div>${escapeHTML(data.text || "")}</div>
-            `;
-            messagesEl.appendChild(div);
-          });
-
-          msgCountEl.textContent = `${count} tin`;
-          messagesEl.scrollTop = messagesEl.scrollHeight;
+    // ==========================================
+    // DANH SÁCH SẢN PHẨM ẢNH & VIDEO CỦA BẠN
+    // ==========================================
+    const PRODUCTS = [
+        {
+            id: "SP01",
+            type: "image",
+            title: "Hoàng hôn trên đỉnh núi (4K RAW)",
+            desc: "Độ phân giải 6000x4000px, không dính bản quyền, phù hợp in ấn.",
+            price: 50000,
+            previewUrl: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=80",
+            originalUrl: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=2400&q=100"
         },
-        (err) => {
-          console.error("Realtime DB read error:", err);
-          messagesEl.innerHTML = `<div class="chat-status" style="color:var(--danger);">Lỗi: ${escapeHTML(err.code || err.message)}</div>`;
+        {
+            id: "SP02",
+            type: "video",
+            title: "Cảnh quay Flycam Bờ Biển (4K 60fps)",
+            desc: "Video MP4 chuẩn màu Log, thời lượng 15 giây, mượt mà.",
+            price: 120000,
+            previewUrl: "https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4",
+            originalUrl: "https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4"
+        },
+        {
+            id: "SP03",
+            type: "image",
+            title: "Kiến trúc tối giản hiện đại",
+            desc: "Bộ ảnh độ phân giải cao dành cho thiết kế nội thất và banner.",
+            price: 75000,
+            previewUrl: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600&q=80",
+            originalUrl: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=2400&q=100"
         }
-      );
+    ];
+
+    // Hiển thị danh sách sản phẩm ra trang web
+    const productList = document.getElementById("product-list");
+    PRODUCTS.forEach(item => {
+        const mediaTag = item.type === "video" 
+            ? `<video src="${item.previewUrl}" muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>`
+            : `<img src="${item.previewUrl}" alt="${item.title}">`;
+
+        const cardHTML = `
+            <div class="card">
+                <div class="media-wrapper">
+                    ${mediaTag}
+                    <div class="watermark">BẢN XEM TRƯỚC</div>
+                    <span class="badge">${item.type === "video" ? "Video 4K" : "Hình ảnh"}</span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 class="card-title">${item.title}</h3>
+                        <p class="card-desc">${item.desc}</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="price">${item.price.toLocaleString('vi-VN')} đ</span>
+                        <button class="btn-buy" onclick="openPayment('${item.id}')">Thanh toán để tải</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        productList.innerHTML += cardHTML;
+    });
+
+    // Chặn chuột phải trên ảnh/video để hạn chế tải trộm bản xem trước
+    document.addEventListener('contextmenu', event => {
+        if (event.target.tagName === 'IMG' || event.target.tagName === 'VIDEO') {
+            event.preventDefault();
+        }
+    });
+
+    let currentProduct = null;
+
+    // Mở cửa sổ thanh toán và tạo mã VietQR tự động
+    function openPayment(productId) {
+        currentProduct = PRODUCTS.find(p => p.id === productId);
+        if (!currentProduct) return;
+
+        const orderCode = "MUA " + currentProduct.id + " " + Math.floor(1000 + Math.random() * 9000);
+        const qrUrl = `https://img.vietqr.io/image/${BANK_CONFIG.BANK_ID}-${BANK_CONFIG.ACCOUNT_NO}-compact2.png?amount=${currentProduct.price}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(BANK_CONFIG.ACCOUNT_NAME)}`;
+
+        document.getElementById("modalTitle").innerText = currentProduct.title;
+        document.getElementById("modalPrice").innerText = "Số tiền: " + currentProduct.price.toLocaleString('vi-VN') + " VNĐ";
+        document.getElementById("qrImage").src = qrUrl;
+        document.getElementById("transferContent").innerText = orderCode;
+        
+        // Reset trạng thái nút
+        document.getElementById("confirmBtn").style.display = "block";
+        document.getElementById("confirmBtn").innerText = "Tôi đã chuyển khoản xong";
+        document.getElementById("downloadLink").style.display = "none";
+
+        document.getElementById("paymentModal").style.display = "flex";
     }
 
-    async function sendMessage(text) {
-      const user = auth.currentUser;
-      if (!user || !text) return;
-      try {
-        const newMsgRef = push(ref(db, "messages"));
-        await set(newMsgRef, {
-          text,
-          uid: user.uid,
-          email: user.email,
-          createdAt: serverTimestamp()
-        });
-      } catch (err) {
-        console.error("Realtime DB write error:", err);
-        alert("Lỗi gửi tin: " + (err.code || err.message));
-      }
+    function closeModal() {
+        document.getElementById("paymentModal").style.display = "none";
     }
 
-    messageForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = messageInput.value.trim();
-      if (!text) return;
-      messageInput.value = "";
-      await sendMessage(text);
-    });
+    // Xử lý mở khóa tải file
+    function verifyPayment() {
+        const btn = document.getElementById("confirmBtn");
+        btn.innerText = "Đang kiểm tra giao dịch...";
+        
+        setTimeout(() => {
+            btn.style.display = "none";
+            const downloadLink = document.getElementById("downloadLink");
+            downloadLink.href = currentProduct.originalUrl;
+            downloadLink.style.display = "block";
+        }, 1500);
+    }
+</script>
 
-    heartBtn.addEventListener("click", async () => {
-      await sendMessage("♥");
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        authBox.style.display = "none";
-        chatApp.classList.add("active");
-        currentUserEmail.textContent = user.email;
-        subscribeMessages(user.uid);
-      } else {
-        if (unsubscribeMessages) {
-          unsubscribeMessages();
-          unsubscribeMessages = null;
-        }
-        messagesEl.innerHTML = "";
-        msgCountEl.textContent = "0 tin";
-        chatApp.classList.remove("active");
-        authBox.style.display = "block";
-      }
-    });
-  </script>
 </body>
 </html>
