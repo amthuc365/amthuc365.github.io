@@ -264,37 +264,45 @@ button:active {
   100% { width: 1.2em; }
 }
 
-.image-preview-bar {
-  flex-shrink: 0;
-  padding: 6px 12px;
+.image-popover {
+  position: fixed;
+  left: 12px;
+  bottom: 66px;
+  z-index: 20;
+  width: 112px;
+  height: 112px;
+  padding: 4px;
+  border-radius: 16px;
   background: var(--card);
-  border-top: 1px solid var(--border);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+.image-popover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+
+.popover-close {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  line-height: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-}
-
-.image-preview-bar img {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  object-fit: cover;
-}
-
-.image-preview-bar span {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.clear-img-btn {
-  padding: 5px 10px;
-  font-size: 0.78rem;
+  justify-content: center;
 }
 
 form {
+  position: relative;
   flex-shrink: 0;
   background: var(--header-bg);
   backdrop-filter: blur(12px);
