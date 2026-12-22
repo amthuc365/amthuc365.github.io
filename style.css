@@ -223,6 +223,11 @@ button:active {
   transform-origin: bottom right;
 }
 
+.msg.recalled {
+  opacity: 0.78;
+  font-style: italic;
+}
+
 .meta {
   font-size: 0.74rem;
   color: var(--muted);
@@ -241,6 +246,22 @@ button:active {
   margin-top: 6px;
   object-fit: cover;
   cursor: zoom-in;
+}
+
+.recall-btn {
+  margin-top: 6px;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.msg:not(.mine) .recall-btn {
+  background: var(--accent-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 .typing-bar {
