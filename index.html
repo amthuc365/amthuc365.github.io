@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ShortClip - Video Ngắn</title>
+    <title>ShortClip Shop - Video Ngắn & Sản Phẩm Số</title>
     <style>
         * {
             box-sizing: border-box;
@@ -19,7 +19,6 @@
             justify-content: center;
         }
 
-        /* Khung chứa chuẩn tỷ lệ điện thoại trên PC, full màn hình trên Mobile */
         .app-container {
             width: 100%;
             max-width: 450px;
@@ -29,7 +28,7 @@
             overflow: hidden;
         }
 
-        /* Thanh tiêu đề nổi phía trên */
+        /* Thanh tiêu đề phía trên */
         .top-bar {
             position: absolute;
             top: 0;
@@ -40,12 +39,11 @@
             justify-content: space-between;
             align-items: center;
             z-index: 20;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent);
+            background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent);
         }
         .logo {
             font-weight: 800;
-            font-size: 1.2rem;
-            letter-spacing: -0.5px;
+            font-size: 1.15rem;
         }
         .mute-btn {
             background: rgba(255, 255, 255, 0.2);
@@ -58,19 +56,18 @@
             cursor: pointer;
         }
 
-        /* Luồng cuộn video lướt dọc (Scroll Snap) */
+        /* Luồng cuộn video */
         .video-feed {
             width: 100%;
             height: 100%;
             overflow-y: scroll;
             scroll-snap-type: y mandatory;
-            scrollbar-width: none; /* Ẩn thanh cuộn trên Firefox */
+            scrollbar-width: none;
         }
         .video-feed::-webkit-scrollbar {
-            display: none; /* Ẩn thanh cuộn trên Chrome/Safari */
+            display: none;
         }
 
-        /* Từng thẻ Video */
         .video-item {
             width: 100%;
             height: 100dvh;
@@ -89,7 +86,6 @@
             cursor: pointer;
         }
 
-        /* Biểu tượng Play/Pause khi chạm màn hình */
         .play-indicator {
             position: absolute;
             font-size: 4rem;
@@ -104,29 +100,78 @@
             transform: scale(1);
         }
 
-        /* Thông tin mô tả video góc dưới bên trái */
-        .video-info {
+        /* Khu vực thông tin + Thẻ giỏ hàng góc dưới bên trái */
+        .bottom-overlay {
             position: absolute;
             bottom: 0;
             left: 0;
             width: 100%;
-            padding: 60px 80px 25px 16px;
-            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 60%, transparent 100%);
+            padding: 60px 76px 22px 16px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.45) 65%, transparent 100%);
             pointer-events: none;
         }
+
+        /* Thẻ sản phẩm nổi giống TikTok Shop */
+        .product-anchor {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(20, 20, 20, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            max-width: 100%;
+            transition: transform 0.15s, background 0.2s;
+        }
+        .product-anchor:active {
+            transform: scale(0.96);
+        }
+        .bag-icon {
+            background: #f43f5e;
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .product-anchor-info {
+            overflow: hidden;
+        }
+        .product-anchor-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .product-anchor-price {
+            font-size: 0.78rem;
+            color: #fbbf24;
+            font-weight: 600;
+        }
+
         .author {
             font-weight: 700;
-            font-size: 1.05rem;
-            margin-bottom: 6px;
+            font-size: 1.02rem;
+            margin-bottom: 5px;
         }
         .caption {
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             line-height: 1.4;
             color: #f1f5f9;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
         .tags {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 600;
             color: #38bdf8;
         }
@@ -135,10 +180,10 @@
         .actions {
             position: absolute;
             right: 12px;
-            bottom: 30px;
+            bottom: 28px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 18px;
             z-index: 15;
             align-items: center;
         }
@@ -153,16 +198,16 @@
             gap: 4px;
         }
         .icon-circle {
-            width: 46px;
-            height: 46px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.16);
             backdrop-filter: blur(4px);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.4rem;
-            transition: transform 0.15s, background 0.2s;
+            font-size: 1.35rem;
+            transition: transform 0.15s;
         }
         .action-btn:active .icon-circle {
             transform: scale(0.85);
@@ -171,13 +216,16 @@
             background: rgba(244, 63, 94, 0.25);
             color: #f43f5e;
         }
+        .shop-btn .icon-circle {
+            background: #f43f5e;
+            color: #fff;
+        }
         .action-count {
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             font-weight: 600;
             text-shadow: 0 1px 2px rgba(0,0,0,0.8);
         }
 
-        /* Thanh tiến trình video dưới đáy */
         .progress-bar {
             position: absolute;
             bottom: 0;
@@ -186,7 +234,136 @@
             background: #f43f5e;
             width: 0%;
             z-index: 25;
-            transition: width 0.1s linear;
+        }
+
+        /* Bottom Sheet (Cửa sổ trượt từ dưới lên cho Sản phẩm & Thanh toán) */
+        .sheet-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 50;
+            align-items: flex-end;
+        }
+        .sheet-content {
+            background: #ffffff;
+            color: #0f172a;
+            width: 100%;
+            border-radius: 20px 20px 0 0;
+            padding: 24px 20px 30px;
+            max-height: 85dvh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.25s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .close-sheet {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 1.6rem;
+            color: #64748b;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        /* Thẻ chi tiết sản phẩm trong Bottom Sheet */
+        .prod-detail-header {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 16px;
+            padding-right: 24px;
+        }
+        .prod-thumb {
+            width: 85px;
+            height: 85px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #e2e8f0;
+            flex-shrink: 0;
+        }
+        .prod-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .prod-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #e11d48;
+        }
+        .prod-desc {
+            font-size: 0.9rem;
+            color: #475569;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .btn-buy-now {
+            width: 100%;
+            background: #e11d48;
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Khu vực QR thanh toán */
+        .qr-box {
+            text-align: center;
+        }
+        .qr-box img {
+            width: 210px;
+            height: 210px;
+            margin: 12px auto;
+            display: block;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        .btn-confirm {
+            width: 100%;
+            background: #059669;
+            color: #fff;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-download {
+            display: none;
+            width: 100%;
+            background: #2563eb;
+            color: #fff;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        /* Danh sách tất cả sản phẩm của kênh */
+        .store-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            gap: 12px;
+        }
+        .store-item:last-child {
+            border-bottom: none;
         }
     </style>
 </head>
@@ -199,67 +376,144 @@
     </div>
 
     <div class="video-feed" id="videoFeed"></div>
+
+    <!-- Bottom Sheet: Chi tiết sản phẩm & Thanh toán -->
+    <div class="sheet-overlay" id="productSheet" onclick="closeSheetOnBg(event, 'productSheet')">
+        <div class="sheet-content">
+            <span class="close-sheet" onclick="closeSheet('productSheet')">&times;</span>
+            
+            <!-- Bước 1: Xem chi tiết sản phẩm -->
+            <div id="stepDetail">
+                <div class="prod-detail-header">
+                    <img id="sheetThumb" class="prod-thumb" src="" alt="">
+                    <div>
+                        <div class="prod-title" id="sheetTitle"></div>
+                        <div class="prod-price" id="sheetPrice"></div>
+                    </div>
+                </div>
+                <div class="prod-desc" id="sheetDesc"></div>
+                <button class="btn-buy-now" onclick="showQRPayment()">Thanh toán & Nhận ngay</button>
+            </div>
+
+            <!-- Bước 2: Quét mã QR thanh toán -->
+            <div id="stepQR" class="qr-box" style="display:none;">
+                <h3 style="margin-bottom:4px;">Quét mã chuyển khoản</h3>
+                <p id="qrAmountText" style="color:#e11d48; font-weight:800; font-size:1.15rem;"></p>
+                <img id="qrImage" src="" alt="QR Thanh Toán">
+                <p style="font-size:0.85rem; color:#475569;">Nội dung CK: <strong id="qrMemo" style="color:#0f172a;"></strong></p>
+                <button class="btn-confirm" id="confirmPayBtn" onclick="unlockProduct()">Tôi đã chuyển khoản xong</button>
+                <a id="downloadProductBtn" class="btn-download" href="#" target="_blank">⬇ Truy cập / Tải Sản Phẩm Ngay</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Sheet: Gian hàng tổng hợp của kênh -->
+    <div class="sheet-overlay" id="storeSheet" onclick="closeSheetOnBg(event, 'storeSheet')">
+        <div class="sheet-content">
+            <span class="close-sheet" onclick="closeSheet('storeSheet')">&times;</span>
+            <h3 style="margin-bottom:15px;">Gian hàng của kênh</h3>
+            <div id="storeList"></div>
+        </div>
+    </div>
 </div>
 
 <script>
     // ==========================================
-    // DANH SÁCH VIDEO CỦA BẠN (Định dạng .mp4 dọc)
+    // 1. CẤU HÌNH NGÂN HÀNG NHẬN TIỀN (VIETQR)
+    // ==========================================
+    const BANK_CONFIG = {
+        BANK_ID: "MB", // Mã ngân hàng: MB, VCB, TCB, ACB, BIDV, VPB...
+        ACCOUNT_NO: "0123456789", // Số tài khoản của bạn
+        ACCOUNT_NAME: "VU TRI DUC" // Tên chủ tài khoản (không dấu)
+    };
+
+    // ==========================================
+    // 2. DANH SÁCH VIDEO & SẢN PHẨM GẮN KÈM
     // ==========================================
     const VIDEOS = [
         {
             id: "v1",
             author: "@vutriduc.official",
-            caption: "Phân tích tín hiệu nến tháng BTC và xu hướng dòng tiền thị trường cuối năm.",
-            tags: "#crypto #btc #taichinh #phantichkythuat",
+            caption: "Phân tích tín hiệu nến tháng BTC và cách xây dựng dòng tiền thụ động bền vững.",
+            tags: "#crypto #taichinh #thunhapthudong",
             likes: 1240,
             comments: 86,
-            videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-vertical-shot-of-a-person-typing-on-a-laptop-42651-large.mp4"
+            videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-vertical-shot-of-a-person-typing-on-a-laptop-42651-large.mp4",
+            product: {
+                id: "EB01",
+                title: "Ebook: 30 Cách Tạo Thu Nhập Thụ Động 30 Triệu/Tháng",
+                price: 149000,
+                thumb: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=300&q=80",
+                desc: "Sách điện tử 185 trang (PDF & EPUB) hướng dẫn chi tiết 30 mô hình tạo dòng tiền thực tế kèm bảng tính Excel mẫu.",
+                deliveryUrl: "https://drive.google.com/drive/folders/LINK-EBOOK-CUA-BAN"
+            }
         },
         {
             id: "v2",
             author: "@vutriduc.official",
-            caption: "Góc làm việc tối giản buổi sáng cùng tách Matcha & cà phê.",
-            tags: "#setup #minimalist #macbook #dailyvlog",
+            caption: "Bộ preset màu và file video gốc 4K dành cho anh em làm sáng tạo nội dung.",
+            tags: "#filmmaking #4kfootage #creator",
             likes: 892,
             comments: 34,
-            videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-playing-on-a-computer-43527-large.mp4"
+            videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-playing-on-a-computer-43527-large.mp4",
+            product: {
+                id: "PACK02",
+                title: "Combo 20 Video Stock 4K & Preset Màu Điện Ảnh",
+                price: 99000,
+                thumb: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=300&q=80",
+                desc: "Trọn bộ 20 file video MP4 chất lượng cao không dính bản quyền, dùng thoải mái cho TikTok, Reels và YouTube Shorts.",
+                deliveryUrl: "https://drive.google.com/drive/folders/LINK-STOCK-CUA-BAN"
+            }
         },
         {
             id: "v3",
             author: "@vutriduc.official",
-            caption: "Cảnh quay thiên nhiên thư giãn sau giờ làm việc.",
+            caption: "Cảnh quay thiên nhiên thư giãn cuối ngày (Video không gắn sản phẩm).",
             tags: "#relax #nature #4kvideo",
             likes: 3410,
             comments: 142,
-            videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-tree-with-yellow-flowers-1173-large.mp4"
+            videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-tree-with-yellow-flowers-1173-large.mp4",
+            product: null // Video này không gắn giỏ hàng
         }
     ];
 
     const feed = document.getElementById("videoFeed");
-    let isMuted = true; // Trình duyệt yêu cầu tắt tiếng mặc định để cho phép Autoplay
+    let isMuted = true;
+    let activeProduct = null;
 
-    // Tạo giao diện cho từng video
+    // Hiển thị danh sách video
     VIDEOS.forEach((item, index) => {
+        const productBadgeHTML = item.product ? `
+            <div class="product-anchor" onclick="openProductDetail(${index})">
+                <div class="bag-icon">🛍️</div>
+                <div class="product-anchor-info">
+                    <div class="product-anchor-title">${item.product.title}</div>
+                    <div class="product-anchor-price">${item.product.price.toLocaleString('vi-VN')}đ • Xem chi tiết</div>
+                </div>
+            </div>
+        ` : '';
+
         const div = document.createElement("div");
         div.className = "video-item";
         div.innerHTML = `
             <video src="${item.videoUrl}" loop playsinline muted preload="metadata" onclick="togglePlay(this)"></video>
             <div class="play-indicator">▶</div>
             
-            <div class="video-info">
+            <div class="bottom-overlay">
+                ${productBadgeHTML}
                 <div class="author">${item.author}</div>
                 <div class="caption">${item.caption}</div>
                 <div class="tags">${item.tags}</div>
             </div>
 
             <div class="actions">
+                <button class="action-btn shop-btn" onclick="openStore()">
+                    <div class="icon-circle">🛒</div>
+                    <span class="action-count">Cửa hàng</span>
+                </button>
                 <button class="action-btn" onclick="toggleLike(this, ${item.likes})">
                     <div class="icon-circle">♥</div>
                     <span class="action-count">${formatNumber(item.likes)}</span>
-                </button>
-                <button class="action-btn" onclick="alert('Tính năng bình luận đang kết nối!')">
-                    <div class="icon-circle">💬</div>
-                    <span class="action-count">${formatNumber(item.comments)}</span>
                 </button>
                 <button class="action-btn" onclick="shareVideo('${item.caption}')">
                     <div class="icon-circle">↪</div>
@@ -271,18 +525,16 @@
         `;
         feed.appendChild(div);
 
-        // Cập nhật thanh tiến trình chạy dưới đáy video
         const videoEl = div.querySelector("video");
         const progressBar = div.querySelector(".progress-bar");
         videoEl.addEventListener("timeupdate", () => {
             if (videoEl.duration) {
-                const percent = (videoEl.currentTime / videoEl.duration) * 100;
-                progressBar.style.width = percent + "%";
+                progressBar.style.width = ((videoEl.currentTime / videoEl.duration) * 100) + "%";
             }
         });
     });
 
-    // Tự động phát video đang nằm trong màn hình, tạm dừng video khuất màn hình
+    // Tự động phát/dừng video khi cuộn
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             const video = entry.target.querySelector("video");
@@ -293,14 +545,17 @@
                 indicator.classList.remove("show");
             } else {
                 video.pause();
-                video.currentTime = 0; // Tua lại từ đầu khi lướt qua
+                video.currentTime = 0;
             }
         });
     }, { threshold: 0.65 });
 
     document.querySelectorAll(".video-item").forEach(item => observer.observe(item));
 
-    // Chạm để Tạm dừng / Phát tiếp
+    function pauseAllVideos() {
+        document.querySelectorAll("video").forEach(v => v.pause());
+    }
+
     function togglePlay(videoEl) {
         const indicator = videoEl.parentElement.querySelector(".play-indicator");
         if (videoEl.paused) {
@@ -312,48 +567,34 @@
         }
     }
 
-    // Bật / Tắt tiếng toàn bộ luồng video
     function toggleMute() {
         isMuted = !isMuted;
         document.querySelectorAll("video").forEach(v => v.muted = isMuted);
         document.getElementById("globalMuteBtn").innerText = isMuted ? "🔇 Bật tiếng" : "🔊 Đang bật tiếng";
     }
 
-    // Thả tim
     function toggleLike(btn, baseCount) {
         btn.classList.toggle("liked");
         const countEl = btn.querySelector(".action-count");
-        if (btn.classList.contains("liked")) {
-            countEl.innerText = formatNumber(baseCount + 1);
-        } else {
-            countEl.innerText = formatNumber(baseCount);
-        }
+        countEl.innerText = btn.classList.contains("liked") ? formatNumber(baseCount + 1) : formatNumber(baseCount);
     }
 
-    // Chia sẻ link
     function shareVideo(title) {
         if (navigator.share) {
             navigator.share({ title: title, url: window.location.href });
         } else {
             navigator.clipboard.writeText(window.location.href);
-            alert("Đã sao chép liên kết video!");
+            alert("Đã sao chép liên kết!");
         }
     }
 
-    // Rút gọn số lớn (VD: 1240 -> 1.2K)
     function formatNumber(num) {
         return num >= 1000 ? (num / 1000).toFixed(1) + "K" : num;
     }
 
-    // Hỗ trợ dùng phím mũi tên Lên / Xuống trên máy tính
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowDown") {
-            feed.scrollBy({ top: window.innerHeight, behavior: "smooth" });
-        } else if (e.key === "ArrowUp") {
-            feed.scrollBy({ top: -window.innerHeight, behavior: "smooth" });
-        }
-    });
-</script>
-
-</body>
-</html>
+    // ==========================================
+    // LOGIC GIỎ HÀNG & THANH TOÁN QR
+    // ==========================================
+    function openProductDetail(videoIndex) {
+        const prod = VIDEOS[videoIndex].product;
+ 
