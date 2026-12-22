@@ -9,12 +9,19 @@
 <body>
   <header>
     <h1>Chat 365</h1>
-    <input id="roomInput" class="small-input" value="chung" placeholder="Phòng" />
+    <select id="roomSelect" class="room-select" aria-label="Chọn phòng chat">
+      <option value="viet-nam">Việt Nam</option>
+      <option value="ha-noi">Hà Nội</option>
+      <option value="da-nang">Đà Nẵng</option>
+      <option value="sai-gon">Sài Gòn</option>
+    </select>
     <input id="nameInput" class="small-input" placeholder="Tên bạn" />
     <button id="joinBtn" type="button">Vào phòng</button>
   </header>
 
   <main id="messages"></main>
+
+  <div id="typingBar" class="typing-bar" aria-live="polite" hidden></div>
 
   <form id="chatForm">
     <input id="msgInput" placeholder="Nhập tin nhắn..." autocomplete="off" required />
