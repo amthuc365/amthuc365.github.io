@@ -227,6 +227,13 @@
       margin-bottom: 3px;
     }
 
+    .chat-status {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px;
+    }
+
     .chat-form {
       padding: 14px 18px;
       border-top: 1px solid var(--border);
@@ -320,17 +327,17 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore,
-      collection,
-      addDoc,
+      getDatabase,
+      ref,
+      push,
+      set,
       query,
-      orderBy,
-      limit,
-      onSnapshot,
+      limitToLast,
+      onValue,
       serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // TODO: Thay bằng cấu hình Firebase Project của bạn từ Firebase Console
+    // TODO: Điền đúng databaseURL của instance Realtime Database (ví dụ Singapore / asia-southeast1)
     const firebaseConfig = {
   apiKey: "AIzaSyDUmj54YGZR4Ki49M7aZpAp6Vi5-0Oekqw",
   authDomain: "chat-365-vutriduc.firebaseapp.com",
@@ -343,7 +350,7 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    const db = getDatabase(app);
 
     // Elements
     const authBox = document.getElementById("authBox");
@@ -359,7 +366,7 @@
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
 
-    let mode = "login"; // "login" | "register"
+    let mode = "login";
     let unsubscribeMessages = null;
 
     function setMode(nextMode) {
@@ -429,27 +436,38 @@
       if (unsubscribeMessages) {
         unsubscribeMessages();
       }
-      const q = query(
-        collection(db, "messages"),
-        orderBy("createdAt", "asc"),
-        limit(100)
-      );
 
-      unsubscribeMessages = onSnapshot(q, (snapshot) => {
-        messagesEl.innerHTML = "";
-        snapshot.forEach((doc) => {
-          const data = doc.data();
-          const isMine = data.uid === currentUid;
-          const div = document.createElement("div");
-          div.className = `msg ${isMine ? "mine" : "other"}`;
-          div.innerHTML = `
-            <div class="msg-meta">${escapeHTML(data.email || "Ẩn danh")}</div>
-            <div>${escapeHTML(data.text || "")}</div>
-          `;
-          messagesEl.appendChild(div);
-        });
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-      });
+      messagesEl.innerHTML = `<div class="chat-status">Đang tải tin nhắn...</div>`;
+      const messagesQuery = query(ref(db, "messages"), limitToLast(100));
+
+      unsubscribeMessages = onValue(
+        messagesQuery,
+        (snapshot) => {
+          messagesEl.innerHTML = "";
+          if (!snapshot.exists()) {
+            messagesEl.innerHTML = `<div class="chat-status">Chưa có tin nhắn nào. Hãy gửi tin đầu tiên!</div>`;
+            return;
+          }
+
+          snapshot.forEach((child) => {
+            const data = child.val() || {};
+            const isMine = data.uid === currentUid;
+            const div = document.createElement("div");
+            div.className = `msg ${isMine ? "mine" : "other"}`;
+            div.innerHTML = `
+              <div class="msg-meta">${escapeHTML(data.email || "Ẩn danh")}</div>
+              <div>${escapeHTML(data.text || "")}</div>
+            `;
+            messagesEl.appendChild(div);
+          });
+
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        },
+        (err) => {
+          console.error("Realtime DB read error:", err);
+          messagesEl.innerHTML = `<div class="chat-status" style="color:var(--danger);">Lỗi đọc tin nhắn: ${escapeHTML(err.code || err.message)}</div>`;
+        }
+      );
     }
 
     messageForm.addEventListener("submit", async (e) => {
@@ -459,12 +477,18 @@
       if (!user || !text) return;
 
       messageInput.value = "";
-      await addDoc(collection(db, "messages"), {
-        text,
-        uid: user.uid,
-        email: user.email,
-        createdAt: serverTimestamp()
-      });
+      try {
+        const newMsgRef = push(ref(db, "messages"));
+        await set(newMsgRef, {
+          text,
+          uid: user.uid,
+          email: user.email,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("Realtime DB write error:", err);
+        alert("Gửi tin nhắn thất bại: " + (err.code || err.message));
+      }
     });
 
     onAuthStateChanged(auth, (user) => {
