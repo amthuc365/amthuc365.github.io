@@ -133,7 +133,7 @@ button:active {
   transform: scale(0.96);
 }
 
-.theme-btn, .attach-btn {
+.theme-btn, .attach-btn, .auth-btn {
   background: var(--accent-soft);
   color: var(--text);
   border: 1px solid var(--border);
@@ -142,6 +142,7 @@ button:active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-size: 0.84rem;
 }
 
 .unread-bar {
@@ -348,97 +349,12 @@ form button {
   padding: 10px 16px;
 }
 
-/* Lightbox xem ảnh & zoom */
-.lightbox {
+/* Modal Đăng ký / Đăng nhập */
+.auth-modal:not([hidden]) {
   position: fixed;
   inset: 0;
-  z-index: 50;
-  background: rgba(14, 7, 12, 0.94);
-  display: flex;
-  flex-direction: column;
-  touch-action: none;
-}
-
-.lightbox-top {
-  flex-shrink: 0;
-  padding: 12px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.lightbox-controls {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.lb-btn {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: none;
-  padding: 7px 12px;
-  font-size: 0.88rem;
-}
-
-.lb-close {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  font-size: 1.2rem;
-  line-height: 1;
-}
-
-.lightbox-stage {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 12px;
-}
-
-.lightbox-stage img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  border-radius: 12px;
-  transform-origin: center center;
-  transition: transform 0.12s ease-out;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-@media (max-width: 520px) {
-  .small-input { width: 84px; }
-  .room-select { max-width: 108px; }
-  .msg { max-width: 88%; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .msg, button, input, select, body, .typing-dots::after, .lightbox-stage img {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-.auth-btn {
-  background: var(--accent-soft);
-  color: var(--text);
-  border: 1px solid var(--border);
-  box-shadow: none;
-  padding: 7px 11px;
-  font-size: 0.84rem;
-}
-
-.auth-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: rgba(20, 8, 15, 0.65);
+  z-index: 999;
+  background: rgba(20, 8, 15, 0.72);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -516,4 +432,81 @@ form button {
   color: #d92d67;
   font-size: 0.82rem;
   font-weight: 600;
+}
+
+/* Lightbox xem ảnh & zoom */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(14, 7, 12, 0.94);
+  display: flex;
+  flex-direction: column;
+  touch-action: none;
+}
+
+.lightbox-top {
+  flex-shrink: 0;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.lightbox-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.lb-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: none;
+  padding: 7px 12px;
+  font-size: 0.88rem;
+}
+
+.lb-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.lightbox-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.lightbox-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  transform-origin: center center;
+  transition: transform 0.12s ease-out;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (max-width: 520px) {
+  .small-input { width: 84px; }
+  .room-select { max-width: 108px; }
+  .msg { max-width: 88%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg, button, input, select, body, .typing-dots::after, .lightbox-stage img {
+    animation: none !important;
+    transition: none !important;
+  }
 }
