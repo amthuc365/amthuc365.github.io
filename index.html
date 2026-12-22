@@ -3,136 +3,232 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kho Ảnh & Video Bản Quyền</title>
+    <title>Ebook - Cẩm Nang Thực Chiến</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
+            --primary: #0f172a;
+            --accent: #ea580c;
+            --accent-hover: #c2410c;
             --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #1e293b;
+            --text: #334155;
+            --card: #ffffff;
+        }
+        * {
+            box-sizing: border-box;
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
-            padding: 0;
+            line-height: 1.6;
         }
         header {
-            background: var(--card-bg);
-            padding: 20px 5%;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            background: var(--card);
+            padding: 16px 5%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
-        header h1 {
-            margin: 0;
-            font-size: 1.5rem;
+        .brand {
+            font-weight: 800;
+            font-size: 1.25rem;
             color: var(--primary);
+            letter-spacing: -0.5px;
         }
-        .container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 25px;
-        }
-        .card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-            transition: transform 0.2s;
-            display: flex;
-            flex-direction: column;
-        }
-        .card:hover {
-            transform: translateY(-4px);
-        }
-        .media-wrapper {
-            position: relative;
-            width: 100%;
-            height: 220px;
-            background: #000;
-            overflow: hidden;
-        }
-        .media-wrapper img, .media-wrapper video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .watermark {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) rotate(-25deg);
-            color: rgba(255, 255, 255, 0.45);
-            font-size: 1.5rem;
-            font-weight: bold;
-            pointer-events: none;
-            user-select: none;
-            white-space: nowrap;
-        }
-        .badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(0,0,0,0.7);
-            color: #fff;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-        }
-        .card-body {
-            padding: 20px;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .card-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin: 0 0 8px 0;
-        }
-        .card-desc {
-            font-size: 0.9rem;
-            color: #64748b;
-            margin: 0 0 16px 0;
-        }
-        .card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 15px;
-        }
-        .price {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: #059669;
-        }
-        .btn-buy {
+        .header-btn {
             background: var(--primary);
-            color: white;
+            color: #fff;
             border: none;
-            padding: 10px 18px;
-            border-radius: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s;
-        }
-        .btn-buy:hover {
-            background: var(--primary-hover);
+            font-size: 0.9rem;
         }
 
-        /* Modal Thanh Toán */
+        /* Hero Section - Giới thiệu Ebook chính */
+        .hero {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 50px;
+            align-items: center;
+        }
+        .book-cover-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+        .book-cover {
+            width: 100%;
+            max-width: 340px;
+            border-radius: 12px;
+            box-shadow: -15px 15px 30px rgba(15, 23, 42, 0.25);
+            transition: transform 0.3s ease;
+        }
+        .book-cover:hover {
+            transform: translateY(-5px) rotateY(-5deg);
+        }
+        .tag {
+            display: inline-block;
+            background: #ffedd5;
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .hero h1 {
+            font-size: 2.4rem;
+            color: var(--primary);
+            line-height: 1.2;
+            margin: 0 0 16px 0;
+        }
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: #475569;
+            margin-bottom: 24px;
+        }
+        .meta-info {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 28px;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 0;
+        }
+        .price-box {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .current-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .old-price {
+            font-size: 1.1rem;
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+        .cta-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 32px;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid #cbd5e1;
+            padding: 13px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-secondary:hover {
+            border-color: var(--primary);
+        }
+
+        /* Nội dung & Mục lục */
+        .section {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 40px;
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+        .section h2 {
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 1.6rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+        .chapter-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .chapter-list li {
+            padding: 14px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chapter-list li:last-child {
+            border-bottom: none;
+        }
+        .chapter-title {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .chapter-page {
+            font-size: 0.85rem;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+
+        /* Danh sách Ebook khác (nếu bạn bán nhiều cuốn) */
+        .more-books {
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+        .book-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .book-card img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        /* Modal chung (Đọc thử & Thanh toán) */
         .modal {
             display: none;
             position: fixed;
@@ -141,30 +237,34 @@
             top: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0,0,0,0.6);
+            background-color: rgba(15, 23, 42, 0.7);
             align-items: center;
             justify-content: center;
+            padding: 20px;
         }
         .modal-content {
             background: white;
             padding: 30px;
             border-radius: 16px;
-            max-width: 420px;
-            width: 90%;
-            text-align: center;
+            max-width: 480px;
+            width: 100%;
             position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
         }
         .close-btn {
             position: absolute;
             top: 15px;
             right: 20px;
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             cursor: pointer;
             color: #64748b;
+            line-height: 1;
         }
         .qr-img {
-            width: 240px;
-            height: 240px;
+            width: 230px;
+            height: 230px;
+            display: block;
             margin: 15px auto;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
@@ -173,154 +273,228 @@
             background: #059669;
             color: white;
             border: none;
-            padding: 12px 20px;
+            padding: 13px;
             border-radius: 8px;
-            font-weight: 600;
+            font-weight: 700;
             width: 100%;
             cursor: pointer;
-            margin-top: 10px;
             font-size: 1rem;
+            margin-top: 10px;
         }
         .btn-download {
             display: none;
-            background: #ea580c;
+            background: var(--accent);
             color: white;
+            text-align: center;
             text-decoration: none;
-            padding: 12px 20px;
+            padding: 14px;
             border-radius: 8px;
-            font-weight: 600;
+            font-weight: 700;
             margin-top: 15px;
         }
-        .note {
-            font-size: 0.8rem;
-            color: #64748b;
-            margin-top: 10px;
+        .sample-text {
+            background: #f8fafc;
+            padding: 18px;
+            border-left: 4px solid var(--accent);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            color: #334155;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 30px;
+            }
+            .meta-info, .price-box, .cta-group {
+                justify-content: center;
+            }
+            .hero h1 {
+                font-size: 1.9rem;
+            }
         }
     </style>
 </head>
 <body>
 
 <header>
-    <h1>VisualStock Store</h1>
-    <span>Kho tài nguyên Ảnh & Video chất lượng cao</span>
+    <div class="brand" id="authorBrand">TỦ SÁCH ĐIỆN TỬ</div>
+    <button class="header-btn" onclick="openPayment('EB01')">Mua Ebook Ngay</button>
 </header>
 
-<div class="container">
-    <div class="grid" id="product-list"></div>
+<!-- Khu vực giới thiệu Ebook nổi bật -->
+<section class="hero" id="featured-book"></section>
+
+<!-- Mục lục chi tiết -->
+<section class="section">
+    <h2>Nội dung & Mục lục chi tiết</h2>
+    <ul class="chapter-list" id="chapter-list"></ul>
+</section>
+
+<!-- Danh sách các Ebook khác (Tự động ẩn nếu chỉ có 1 cuốn) -->
+<section class="more-books" id="more-books-section" style="display:none;">
+    <h2 style="color: var(--primary);">Các ấn phẩm Ebook khác</h2>
+    <div class="book-grid" id="other-books-grid"></div>
+</section>
+
+<!-- Modal Đọc Thử -->
+<div class="modal" id="sampleModal">
+    <div class="modal-content" style="max-width: 600px;">
+        <span class="close-btn" onclick="closeModal('sampleModal')">&times;</span>
+        <h3 style="margin-top:0; color: var(--primary);">Trích đoạn đọc thử</h3>
+        <div class="sample-text" id="sampleContent"></div>
+        <button class="btn-primary" style="width:100%;" onclick="closeModal('sampleModal'); openPayment(currentSampleId);">
+            Mua bản đầy đủ để đọc tiếp
+        </button>
+    </div>
 </div>
 
-<!-- Cửa sổ bật lên (Modal) Thanh toán -->
+<!-- Modal Thanh Toán -->
 <div class="modal" id="paymentModal">
-    <div class="modal-content">
-        <span class="close-btn" onclick="closeModal()">&times;</span>
-        <h3 id="modalTitle" style="margin-top:0;">Thanh toán đơn hàng</h3>
-        <p id="modalPrice" style="font-weight:bold; color:#059669; font-size:1.2rem;"></p>
+    <div class="modal-content" style="text-align: center;">
+        <span class="close-btn" onclick="closeModal('paymentModal')">&times;</span>
+        <h3 id="modalTitle" style="margin-top:0; color: var(--primary);">Thanh toán Ebook</h3>
+        <p id="modalPrice" style="font-weight:800; color: var(--accent); font-size:1.25rem; margin: 5px 0;"></p>
         
-        <img id="qrImage" class="qr-img" src="" alt="Mã QR Thanh Toán">
+        <img id="qrImage" class="qr-img" src="" alt="QR Thanh Toán">
         
-        <p style="font-size:0.9rem; margin: 5px 0;">Quét mã bằng ứng dụng Ngân hàng bất kỳ</p>
-        <p class="note">Nội dung CK: <strong id="transferContent"></strong></p>
+        <p style="font-size:0.9rem; margin: 5px 0;">Mở App Ngân hàng bất kỳ để quét mã QR</p>
+        <p style="font-size:0.85rem; color:#64748b; margin-top:4px;">
+            Nội dung CK: <strong id="transferContent" style="color:var(--primary);"></strong>
+        </p>
 
         <button class="btn-confirm" id="confirmBtn" onclick="verifyPayment()">Tôi đã chuyển khoản xong</button>
-        <a id="downloadLink" class="btn-download" href="#" target="_blank" download>⬇ Tải File Gốc Ngay</a>
+        <a id="downloadLink" class="btn-download" href="#" target="_blank">⬇ Tải Ebook (PDF / EPUB) Ngay</a>
     </div>
 </div>
 
 <script>
     // ==========================================
-    // CẤU HÌNH TÀI KHOẢN NGÂN HÀNG CỦA BẠN
+    // 1. THÔNG TIN NGÂN HÀNG NHẬN THANH TOÁN
     // ==========================================
     const BANK_CONFIG = {
-        BANK_ID: "MB", // Mã ngân hàng (VD: MB, VCB, TCB, ACB, BIDV, VPB...)
+        BANK_ID: "MB", // Mã ngân hàng: MB, VCB, TCB, ACB, BIDV, VPB...
         ACCOUNT_NO: "0123456789", // Số tài khoản của bạn
-        ACCOUNT_NAME: "VU TRI DUC" // Tên chủ tài khoản (viết hoa không dấu)
+        ACCOUNT_NAME: "VU TRI DUC" // Tên chủ tài khoản (không dấu)
     };
 
     // ==========================================
-    // DANH SÁCH SẢN PHẨM ẢNH & VIDEO CỦA BẠN
+    // 2. DỮ LIỆU EBOOK CỦA BẠN
     // ==========================================
-    const PRODUCTS = [
+    const EBOOKS = [
         {
-            id: "SP01",
-            type: "image",
-            title: "Hoàng hôn trên đỉnh núi (4K RAW)",
-            desc: "Độ phân giải 6000x4000px, không dính bản quyền, phù hợp in ấn.",
-            price: 50000,
-            previewUrl: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=80",
-            originalUrl: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=2400&q=100"
-        },
-        {
-            id: "SP02",
-            type: "video",
-            title: "Cảnh quay Flycam Bờ Biển (4K 60fps)",
-            desc: "Video MP4 chuẩn màu Log, thời lượng 15 giây, mượt mà.",
-            price: 120000,
-            previewUrl: "https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4",
-            originalUrl: "https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4"
-        },
-        {
-            id: "SP03",
-            type: "image",
-            title: "Kiến trúc tối giản hiện đại",
-            desc: "Bộ ảnh độ phân giải cao dành cho thiết kế nội thất và banner.",
-            price: 75000,
-            previewUrl: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600&q=80",
-            originalUrl: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=2400&q=100"
+            id: "EB01",
+            tag: "SÁCH ĐIỆN TỬ MỚI NHẤT",
+            title: "30 Cách Tạo Thu Nhập Thụ Động 30 Triệu Đồng Mỗi Tháng",
+            author: "Vũ Trí Đức",
+            subtitle: "Lộ trình thực tế từng bước xây dựng các nguồn thu nhập bền vững từ con số 0 dành cho người bận rộn.",
+            pages: "185 trang",
+            format: "PDF & EPUB (Đọc trên mọi thiết bị)",
+            price: 149000,
+            oldPrice: 299000,
+            coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&q=85",
+            downloadUrl: "https://drive.google.com/drive/folders/LINK-FILE-CUA-BAN", // Thay link Google Drive chứa file Ebook
+            sampleText: `
+                <strong>Chương 1: Tư duy nền tảng về dòng tiền thụ động</strong><br><br>
+                Phần lớn mọi người lầm tưởng thu nhập thụ động là việc không cần làm gì mà tiền vẫn tự chảy về túi. Thực tế, mọi cỗ máy tạo tiền đều đòi hỏi công sức thiết lập ban đầu hoặc nguồn vốn được phân bổ thông minh...<br><br>
+                <em>(Đăng ký sở hữu bản đầy đủ để xem chi tiết 30 mô hình kèm bảng tính dòng tiền thực tế).</em>
+            `,
+            chapters: [
+                { name: "Phần 1: Tư duy thiết lập cỗ máy tạo dòng tiền", page: "Trang 05" },
+                { name: "Phần 2: 10 mô hình kinh doanh sản phẩm số & nội dung", page: "Trang 32" },
+                { name: "Phần 3: 10 mô hình đầu tư & tối ưu tài sản tích lũy", page: "Trang 88" },
+                { name: "Phần 4: 10 mô hình tự động hóa & nhượng quyền quy mô nhỏ", page: "Trang 135" },
+                { name: "Phụ lục: Bảng kế hoạch hành động 90 ngày đầu tiên", page: "Trang 170" }
+            ]
         }
+        // Bạn có thể copy thêm object { id: "EB02", ... } vào đây nếu bán nhiều cuốn Ebook
     ];
 
-    // Hiển thị danh sách sản phẩm ra trang web
-    const productList = document.getElementById("product-list");
-    PRODUCTS.forEach(item => {
-        const mediaTag = item.type === "video" 
-            ? `<video src="${item.previewUrl}" muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>`
-            : `<img src="${item.previewUrl}" alt="${item.title}">`;
-
-        const cardHTML = `
-            <div class="card">
-                <div class="media-wrapper">
-                    ${mediaTag}
-                    <div class="watermark">BẢN XEM TRƯỚC</div>
-                    <span class="badge">${item.type === "video" ? "Video 4K" : "Hình ảnh"}</span>
-                </div>
-                <div class="card-body">
-                    <div>
-                        <h3 class="card-title">${item.title}</h3>
-                        <p class="card-desc">${item.desc}</p>
-                    </div>
-                    <div class="card-footer">
-                        <span class="price">${item.price.toLocaleString('vi-VN')} đ</span>
-                        <button class="btn-buy" onclick="openPayment('${item.id}')">Thanh toán để tải</button>
-                    </div>
-                </div>
+    // Khởi tạo giao diện Ebook chính (cuốn đầu tiên trong danh sách)
+    const mainBook = EBOOKS[0];
+    document.getElementById("authorBrand").innerText = "TỦ SÁCH " + mainBook.author.toUpperCase();
+    
+    document.getElementById("featured-book").innerHTML = `
+        <div class="book-cover-wrapper">
+            <img src="${mainBook.coverUrl}" alt="${mainBook.title}" class="book-cover">
+        </div>
+        <div>
+            <span class="tag">${mainBook.tag}</span>
+            <h1>${mainBook.title}</h1>
+            <p class="hero-subtitle">${mainBook.subtitle}</p>
+            <div class="meta-info">
+                <span>✍️ Tác giả: <strong>${mainBook.author}</strong></span>
+                <span>📄 ${mainBook.pages}</span>
+                <span>📱 ${mainBook.format}</span>
             </div>
+            <div class="price-box">
+                <span class="current-price">${mainBook.price.toLocaleString('vi-VN')}đ</span>
+                <span class="old-price">${mainBook.oldPrice.toLocaleString('vi-VN')}đ</span>
+            </div>
+            <div class="cta-group">
+                <button class="btn-primary" onclick="openPayment('${mainBook.id}')">Thanh toán & Tải Ebook</button>
+                <button class="btn-secondary" onclick="openSample('${mainBook.id}')">📖 Đọc thử miễn phí</button>
+            </div>
+        </div>
+    `;
+
+    // Hiển thị mục lục
+    const chapterListEl = document.getElementById("chapter-list");
+    mainBook.chapters.forEach(ch => {
+        chapterListEl.innerHTML += `
+            <li>
+                <span class="chapter-title">${ch.name}</span>
+                <span class="chapter-page">${ch.page}</span>
+            </li>
         `;
-        productList.innerHTML += cardHTML;
     });
 
-    // Chặn chuột phải trên ảnh/video để hạn chế tải trộm bản xem trước
-    document.addEventListener('contextmenu', event => {
-        if (event.target.tagName === 'IMG' || event.target.tagName === 'VIDEO') {
-            event.preventDefault();
-        }
-    });
+    // Hiển thị các cuốn Ebook khác nếu có từ 2 cuốn trở lên
+    if (EBOOKS.length > 1) {
+        document.getElementById("more-books-section").style.display = "block";
+        const otherGrid = document.getElementById("other-books-grid");
+        EBOOKS.slice(1).forEach(book => {
+            otherGrid.innerHTML += `
+                <div class="book-card">
+                    <div>
+                        <img src="${book.coverUrl}" alt="${book.title}">
+                        <h3 style="margin:0 0 8px 0; color:var(--primary);">${book.title}</h3>
+                        <p style="font-size:0.9rem; color:#64748b;">${book.subtitle}</p>
+                    </div>
+                    <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="color:var(--accent); font-size:1.15rem;">${book.price.toLocaleString('vi-VN')}đ</strong>
+                        <button class="btn-primary" style="padding:8px 16px; font-size:0.9rem;" onclick="openPayment('${book.id}')">Mua ngay</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
 
-    let currentProduct = null;
+    let currentBook = null;
+    let currentSampleId = null;
 
-    // Mở cửa sổ thanh toán và tạo mã VietQR tự động
-    function openPayment(productId) {
-        currentProduct = PRODUCTS.find(p => p.id === productId);
-        if (!currentProduct) return;
+    function openSample(bookId) {
+        const book = EBOOKS.find(b => b.id === bookId);
+        if (!book) return;
+        currentSampleId = bookId;
+        document.getElementById("sampleContent").innerHTML = book.sampleText;
+        document.getElementById("sampleModal").style.display = "flex";
+    }
 
-        const orderCode = "MUA " + currentProduct.id + " " + Math.floor(1000 + Math.random() * 9000);
-        const qrUrl = `https://img.vietqr.io/image/${BANK_CONFIG.BANK_ID}-${BANK_CONFIG.ACCOUNT_NO}-compact2.png?amount=${currentProduct.price}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(BANK_CONFIG.ACCOUNT_NAME)}`;
+    function openPayment(bookId) {
+        currentBook = EBOOKS.find(b => b.id === bookId);
+        if (!currentBook) return;
 
-        document.getElementById("modalTitle").innerText = currentProduct.title;
-        document.getElementById("modalPrice").innerText = "Số tiền: " + currentProduct.price.toLocaleString('vi-VN') + " VNĐ";
+        const orderCode = "EBOOK " + currentBook.id + " " + Math.floor(1000 + Math.random() * 9000);
+        const qrUrl = `https://img.vietqr.io/image/${BANK_CONFIG.BANK_ID}-${BANK_CONFIG.ACCOUNT_NO}-compact2.png?amount=${currentBook.price}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(BANK_CONFIG.ACCOUNT_NAME)}`;
+
+        document.getElementById("modalTitle").innerText = currentBook.title;
+        document.getElementById("modalPrice").innerText = currentBook.price.toLocaleString('vi-VN') + " VNĐ";
         document.getElementById("qrImage").src = qrUrl;
         document.getElementById("transferContent").innerText = orderCode;
-        
-        // Reset trạng thái nút
+
         document.getElementById("confirmBtn").style.display = "block";
         document.getElementById("confirmBtn").innerText = "Tôi đã chuyển khoản xong";
         document.getElementById("downloadLink").style.display = "none";
@@ -328,21 +502,19 @@
         document.getElementById("paymentModal").style.display = "flex";
     }
 
-    function closeModal() {
-        document.getElementById("paymentModal").style.display = "none";
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = "none";
     }
 
-    // Xử lý mở khóa tải file
     function verifyPayment() {
         const btn = document.getElementById("confirmBtn");
-        btn.innerText = "Đang kiểm tra giao dịch...";
-        
+        btn.innerText = "Đang xác nhận giao dịch...";
         setTimeout(() => {
             btn.style.display = "none";
-            const downloadLink = document.getElementById("downloadLink");
-            downloadLink.href = currentProduct.originalUrl;
-            downloadLink.style.display = "block";
-        }, 1500);
+            const dl = document.getElementById("downloadLink");
+            dl.href = currentBook.downloadUrl;
+            dl.style.display = "block";
+        }, 1200);
     }
 </script>
 
