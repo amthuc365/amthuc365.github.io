@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
-  getDatabase, ref, push, set, update, remove, onChildAdded, onChildChanged, onValue,
+  getDatabase, ref, push, set, remove, onChildAdded, onValue,
   query, limitToLast, off, onDisconnect
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
@@ -25,14 +25,6 @@ const ROOMS = [
   { id: "sai-gon", label: "Sài Gòn" }
 ];
 const ALLOWED_ROOMS = new Set(ROOMS.map((r) => r.id));
-const EMOJIS = ["❤️", "👍", "😂", "😍", "😢"];
-const EMOJI_KEYS = {
-  "❤️": "heart",
-  "👍": "thumbs_up",
-  "😂": "laugh",
-  "😍": "love",
-  "😢": "sad"
-};
 
 const clientId = localStorage.getItem("chat_client_id") || (() => {
   const id = "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -55,6 +47,7 @@ const imagePopover = document.getElementById("imagePopover");
 const imagePreviewThumb = document.getElementById("imagePreviewThumb");
 const clearImageBtn = document.getElementById("clearImageBtn");
 
+// Lightbox xem ảnh & zoom
 const lightboxModal = document.getElementById("lightboxModal");
 const lightboxStage = document.getElementById("lightboxStage");
 const lightboxImg = document.getElementById("lightboxImg");
@@ -77,20 +70,23 @@ function applyTheme(theme) {
   localStorage.setItem("chat_theme", isDark ? "dark" : "light");
 }
 
-applyTheme(localStorage.getItem("chat_theme") || "light");
+const savedTheme = localStorage.getItem("chat_theme") || "light";
+applyTheme(savedTheme);
+
 themeBtn.addEventListener("click", () => {
-  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
 });
 headerEl.appendChild(themeBtn);
 
+// Khôi phục tên & phòng đã lưu
 nameInput.value = localStorage.getItem("chat_name") || "Khách";
 const savedRoom = localStorage.getItem("chat_room");
 if (savedRoom && ALLOWED_ROOMS.has(savedRoom)) {
   roomSelect.value = savedRoom;
 }
 
-let currentRoomId = null;
-let currentMsgRef = null;
+let currentMsgQuery = null;
 let currentTypingRef = null;
 let myTypingRef = null;
 let typingStopTimer = null;
@@ -99,11 +95,11 @@ let latestTypingMap = {};
 
 let pendingImageData = "";
 let pendingObjectUrl = "";
-const messageNodes = new Map();
 
+// Theo dõi tin nhắn mới ở tất cả các phòng
 const unreadCounts = Object.fromEntries(ROOMS.map((r) => [r.id, 0]));
 const latestMsgTs = Object.fromEntries(ROOMS.map((r) => [r.id, 0]));
-const roomWatchRefs = {};
+const roomWatchQueries = {};
 
 function getRoom() {
   return ALLOWED_ROOMS.has(roomSelect.value) ? roomSelect.value : "viet-nam";
@@ -137,9 +133,18 @@ function formatFullDateTime(ts) {
   if (!ts) return "";
   const d = new Date(ts);
   const weekday = d.toLocaleDateString("vi-VN", { weekday: "long" });
-  const date = d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
-  const time = d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false });
-  return `${weekday.charAt(0).toUpperCase() + weekday.slice(1)}, ${date} · ${time}`;
+  const date = d.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  });
+  const time = d.toLocaleTimeString("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+  const capWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+  return `${capWeekday}, ${date} · ${time}`;
 }
 
 function renderUnreadUI() {
@@ -152,7 +157,9 @@ function renderUnreadUI() {
     totalUnread += count;
 
     const option = roomSelect.querySelector(`option[value="${r.id}"]`);
-    if (option) option.textContent = count > 0 ? `${r.label} (${count})` : r.label;
+    if (option) {
+      option.textContent = count > 0 ? `${r.label} (${count})` : r.label;
+    }
 
     if (count > 0) {
       chips.push(
@@ -168,6 +175,7 @@ function renderUnreadUI() {
     unreadBar.innerHTML = "";
     return;
   }
+
   unreadBar.hidden = false;
   unreadBar.innerHTML = `<span>Tin mới (${totalUnread}):</span>${chips.join("")}`;
 }
@@ -183,23 +191,26 @@ unreadBar.addEventListener("click", (e) => {
 
 function watchAllRoomsForUnread() {
   const myName = (nameInput.value.trim() || "Khách");
-  for (const r of ROOMS) {
-    if (roomWatchRefs[r.id]) off(roomWatchRefs[r.id]);
-    const rRef = query(ref(db, `rooms/${r.id}/messages`), limitToLast(20));
-    roomWatchRefs[r.id] = rRef;
 
-    onValue(rRef, (snap) => {
+  for (const r of ROOMS) {
+    if (roomWatchQueries[r.id]) off(roomWatchQueries[r.id]);
+
+    const q = query(ref(db, `rooms/${r.id}/messages`), limitToLast(20));
+    roomWatchQueries[r.id] = q;
+
+    onValue(q, (snap) => {
       const val = snap.val() || {};
       const lastSeen = getLastSeen(r.id);
       let maxTs = latestMsgTs[r.id] || 0;
       let count = 0;
 
       for (const msg of Object.values(val)) {
-        if (!msg || msg.deleted) continue;
+        if (!msg) continue;
         const ts = Number(msg.createdAt || 0);
         if (ts > maxTs) maxTs = ts;
-        const isMine = msg.senderId ? msg.senderId === clientId : msg.sender === myName;
-        if (r.id !== getRoom() && ts > lastSeen && !isMine) count += 1;
+        if (r.id !== getRoom() && ts > lastSeen && msg.sender !== myName) {
+          count += 1;
+        }
       }
 
       latestMsgTs[r.id] = maxTs;
@@ -220,9 +231,11 @@ function renderTypingBar() {
     typingBar.textContent = "";
     return;
   }
+
   const label = activeNames.length <= 2
     ? activeNames.join(" và ")
     : `${activeNames[0]} và ${activeNames.length - 1} người khác`;
+
   typingBar.hidden = false;
   typingBar.innerHTML = `<span>${escapeText(label)} đang gõ tin nhắn</span><span class="typing-dots"></span>`;
 }
@@ -270,7 +283,8 @@ function compressImageToDataUrl(file, maxSide = 900, quality = 0.72) {
         const canvas = document.createElement("canvas");
         canvas.width = width;
         canvas.height = height;
-        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
         URL.revokeObjectURL(url);
         resolve(canvas.toDataURL("image/jpeg", quality));
       } catch (err) {
@@ -313,13 +327,22 @@ if (imageInput) {
         prepared = await compressImageToDataUrl(file);
       } catch {
         const raw = await readFileAsDataUrl(file);
-        if (sanitizeImageDataUrl(raw) && raw.length <= 1_400_000) prepared = raw;
+        if (sanitizeImageDataUrl(raw) && raw.length <= 1_400_000) {
+          prepared = raw;
+        }
       }
-      if (!prepared || !sanitizeImageDataUrl(prepared) || prepared.length > 1_400_000) {
-        alert("Ảnh không hợp lệ hoặc hơi lớn sau khi nén.");
+
+      if (!prepared || !sanitizeImageDataUrl(prepared)) {
+        alert("Không đọc được định dạng ảnh này.");
         clearPendingImage();
         return;
       }
+      if (prepared.length > 1_400_000) {
+        alert("Ảnh hơi lớn sau khi nén, hãy chọn ảnh nhẹ hơn.");
+        clearPendingImage();
+        return;
+      }
+
       pendingImageData = prepared;
     } catch {
       alert("Không đọc được ảnh này.");
@@ -328,11 +351,20 @@ if (imageInput) {
   });
 }
 
-if (clearImageBtn) clearImageBtn.addEventListener("click", clearPendingImage);
+if (clearImageBtn) {
+  clearImageBtn.addEventListener("click", clearPendingImage);
+}
 
-// Lightbox zoom
-let lbScale = 1, lbX = 0, lbY = 0, isDragging = false, dragStartX = 0, dragStartY = 0;
-let pinchStartDist = 0, pinchStartScale = 1, lastTapTime = 0;
+// Zoom & kéo ảnh trong Lightbox
+let lbScale = 1;
+let lbX = 0;
+let lbY = 0;
+let isDragging = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let pinchStartDist = 0;
+let pinchStartScale = 1;
+let lastTapTime = 0;
 
 function applyLightboxTransform() {
   lightboxImg.style.transform = `translate(${lbX}px, ${lbY}px) scale(${lbScale})`;
@@ -341,13 +373,18 @@ function applyLightboxTransform() {
 
 function setLightboxZoom(nextScale) {
   lbScale = Math.min(4, Math.max(1, Number(nextScale.toFixed(2))));
-  if (lbScale === 1) { lbX = 0; lbY = 0; }
+  if (lbScale === 1) {
+    lbX = 0;
+    lbY = 0;
+  }
   applyLightboxTransform();
 }
 
 function openLightbox(src) {
   if (!src) return;
-  lbScale = 1; lbX = 0; lbY = 0;
+  lbScale = 1;
+  lbX = 0;
+  lbY = 0;
   lightboxImg.src = src;
   applyLightboxTransform();
   lightboxModal.hidden = false;
@@ -356,57 +393,30 @@ function openLightbox(src) {
 function closeLightbox() {
   lightboxModal.hidden = true;
   lightboxImg.removeAttribute("src");
-  lbScale = 1; lbX = 0; lbY = 0;
+  lbScale = 1;
+  lbX = 0;
+  lbY = 0;
 }
 
-messagesEl.addEventListener("click", async (e) => {
+messagesEl.addEventListener("click", (e) => {
   const img = e.target.closest(".msg-photo");
-  if (img) {
-    openLightbox(img.getAttribute("src") || "");
-    return;
-  }
-
-  const card = e.target.closest(".msg[data-msg-id]");
-  if (!card || !currentRoomId) return;
-  const msgId = card.dataset.msgId;
-
-  const recallBtn = e.target.closest(".recall-btn");
-  if (recallBtn) {
-    if (!confirm("Thu hồi tin nhắn này?")) return;
-    try {
-      await update(ref(db, `rooms/${currentRoomId}/messages/${msgId}`), {
-        deleted: true,
-        deletedAt: Date.now(),
-        text: "",
-        imageData: ""
-      });
-    } catch (err) {
-      alert("Không thể thu hồi: " + (err?.message || err));
-    }
-    return;
-  }
-
-  const reactTarget = e.target.closest("[data-emoji-key]");
-  if (reactTarget) {
-    const key = reactTarget.dataset.emojiKey;
-    if (!key) return;
-    const reactionRef = ref(db, `rooms/${currentRoomId}/messages/${msgId}/reactions/${key}/${clientId}`);
-    const isActive = reactTarget.dataset.active === "1";
-    try {
-      if (isActive) await remove(reactionRef);
-      else await set(reactionRef, true);
-    } catch (err) {
-      alert("Lỗi thả cảm xúc: " + (err?.message || err));
-    }
-  }
+  if (!img) return;
+  openLightbox(img.getAttribute("src") || "");
 });
 
 zoomInBtn.addEventListener("click", () => setLightboxZoom(lbScale + 0.5));
 zoomOutBtn.addEventListener("click", () => setLightboxZoom(lbScale - 0.5));
 zoomResetBtn.addEventListener("click", () => setLightboxZoom(1));
 lightboxCloseBtn.addEventListener("click", closeLightbox);
-lightboxStage.addEventListener("click", (e) => { if (e.target === lightboxStage) closeLightbox(); });
-lightboxImg.addEventListener("dblclick", () => setLightboxZoom(lbScale > 1 ? 1 : 2.2));
+
+lightboxStage.addEventListener("click", (e) => {
+  if (e.target === lightboxStage) closeLightbox();
+});
+
+lightboxImg.addEventListener("dblclick", () => {
+  setLightboxZoom(lbScale > 1 ? 1 : 2.2);
+});
+
 lightboxStage.addEventListener("wheel", (e) => {
   e.preventDefault();
   setLightboxZoom(lbScale + (e.deltaY < 0 ? 0.35 : -0.35));
@@ -415,8 +425,13 @@ lightboxStage.addEventListener("wheel", (e) => {
 lightboxStage.addEventListener("pointerdown", (e) => {
   if (e.target !== lightboxImg) return;
   const now = Date.now();
-  if (now - lastTapTime < 280) { setLightboxZoom(lbScale > 1 ? 1 : 2.2); lastTapTime = 0; return; }
+  if (now - lastTapTime < 280) {
+    setLightboxZoom(lbScale > 1 ? 1 : 2.2);
+    lastTapTime = 0;
+    return;
+  }
   lastTapTime = now;
+
   if (lbScale <= 1) return;
   isDragging = true;
   dragStartX = e.clientX - lbX;
@@ -431,10 +446,14 @@ lightboxStage.addEventListener("pointermove", (e) => {
   applyLightboxTransform();
 });
 
-lightboxStage.addEventListener("pointerup", () => { isDragging = false; });
+lightboxStage.addEventListener("pointerup", () => {
+  isDragging = false;
+});
 
 function getTouchDistance(touches) {
-  return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.hypot(dx, dy);
 }
 
 lightboxStage.addEventListener("touchstart", (e) => {
@@ -447,109 +466,54 @@ lightboxStage.addEventListener("touchstart", (e) => {
 
 lightboxStage.addEventListener("touchmove", (e) => {
   if (e.touches.length === 2 && pinchStartDist > 0) {
-    setLightboxZoom(pinchStartScale * (getTouchDistance(e.touches) / pinchStartDist));
+    const dist = getTouchDistance(e.touches);
+    setLightboxZoom(pinchStartScale * (dist / pinchStartDist));
   }
 }, { passive: true });
 
-lightboxStage.addEventListener("touchend", () => { pinchStartDist = 0; });
-document.addEventListener("keydown", (e) => { if (!lightboxModal.hidden && e.key === "Escape") closeLightbox(); });
+lightboxStage.addEventListener("touchend", () => {
+  pinchStartDist = 0;
+});
 
-function renderMessageHtml(data) {
-  const myName = (nameInput.value.trim() || "Khách");
-  const isMine = data.senderId ? data.senderId === clientId : data.sender === myName;
-  const timeStr = formatFullDateTime(data.createdAt);
-
-  if (data.deleted) {
-    return `
-      <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
-      <div>Tin nhắn đã được thu hồi</div>
-    `;
-  }
-
-  const safeImg = sanitizeImageDataUrl(data.imageData);
-  const text = (data.text || "").trim();
-  const photoHtml = safeImg ? `<img class="msg-photo" src="${safeImg}" alt="Ảnh đính kèm" loading="lazy" />` : "";
-
-  const reactions = data.reactions || {};
-  const pills = [];
-  const activeKeys = new Set();
-
-  for (const emoji of EMOJIS) {
-    const key = EMOJI_KEYS[emoji];
-    const users = reactions[key] || {};
-    const count = Object.keys(users).length;
-    const reacted = Boolean(users[clientId]);
-    if (reacted) activeKeys.add(key);
-    if (count > 0) {
-      pills.push(
-        `<button type="button" class="reaction-pill${reacted ? " mine-reacted" : ""}" data-emoji-key="${key}" data-active="${reacted ? "1" : "0"}">${emoji} ${count}</button>`
-      );
-    }
-  }
-
-  const pickerButtons = EMOJIS.map((emoji) => {
-    const key = EMOJI_KEYS[emoji];
-    const reacted = activeKeys.has(key);
-    return `<button type="button" class="react-btn${reacted ? " active" : ""}" data-emoji-key="${key}" data-active="${reacted ? "1" : "0"}" title="Thả ${emoji}">${emoji}</button>`;
-  }).join("");
-
-  const recallHtml = isMine ? `<button type="button" class="recall-btn">Thu hồi</button>` : "";
-
-  return `
-    <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
-    ${text ? `<div>${escapeText(text)}</div>` : ""}
-    ${photoHtml}
-    ${pills.length ? `<div class="reactions-row">${pills.join("")}</div>` : ""}
-    <div class="msg-actions">${pickerButtons}${recallHtml}</div>
-  `;
-}
-
-function upsertMessageElement(msgId, data, isNew) {
-  const myName = (nameInput.value.trim() || "Khách");
-  const isMine = data.senderId ? data.senderId === clientId : data.sender === myName;
-  let div = messageNodes.get(msgId);
-
-  if (!div) {
-    div = document.createElement("div");
-    div.dataset.msgId = msgId;
-    messageNodes.set(msgId, div);
-    messagesEl.appendChild(div);
-  }
-
-  div.className = "msg" + (isMine ? " mine" : "") + (data.deleted ? " deleted" : "");
-  div.innerHTML = renderMessageHtml(data);
-
-  if (isNew) messagesEl.scrollTop = messagesEl.scrollHeight;
-}
+document.addEventListener("keydown", (e) => {
+  if (!lightboxModal.hidden && e.key === "Escape") closeLightbox();
+});
 
 function subscribeRoom() {
-  if (currentMsgRef) off(currentMsgRef);
+  if (currentMsgQuery) off(currentMsgQuery);
   if (currentTypingRef) off(currentTypingRef);
   if (myTypingRef) remove(myTypingRef).catch(() => {});
 
   messagesEl.innerHTML = "";
-  messageNodes.clear();
   latestTypingMap = {};
   renderTypingBar();
 
   const room = getRoom();
-  currentRoomId = room;
   localStorage.setItem("chat_room", room);
   markRoomAsRead(room, Date.now());
 
-  currentMsgRef = query(ref(db, `rooms/${room}/messages`), limitToLast(50));
-
-  onChildAdded(currentMsgRef, (snap) => {
+  currentMsgQuery = query(ref(db, `rooms/${room}/messages`), limitToLast(50));
+  onChildAdded(currentMsgQuery, (snap) => {
     const data = snap.val();
     if (!data) return;
-    upsertMessageElement(snap.key, data, true);
+    const myName = (nameInput.value.trim() || "Khách");
+    const div = document.createElement("div");
+    div.className = "msg" + (data.sender === myName ? " mine" : "");
+    const timeStr = formatFullDateTime(data.createdAt);
+    const safeImg = sanitizeImageDataUrl(data.imageData);
+    const text = (data.text || "").trim();
+    const photoHtml = safeImg
+      ? `<img class="msg-photo" src="${safeImg}" alt="Ảnh đính kèm" loading="lazy" />`
+      : "";
+
+    div.innerHTML = `
+      <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
+      ${text ? `<div>${escapeText(text)}</div>` : ""}
+      ${photoHtml}
+    `;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
     markRoomAsRead(room, Number(data.createdAt || Date.now()));
-  });
-
-  onChildChanged(currentMsgRef, (snap) => {
-    const data = snap.val();
-    if (!data) return;
-    upsertMessageElement(snap.key, data, false);
   });
 
   currentTypingRef = ref(db, `rooms/${room}/typing`);
@@ -565,9 +529,16 @@ function subscribeRoom() {
 msgInput.addEventListener("input", () => {
   const hasText = msgInput.value.trim().length > 0;
   clearTimeout(typingStopTimer);
-  if (!hasText) { setTypingState(false); return; }
+
+  if (!hasText) {
+    setTypingState(false);
+    return;
+  }
+
   setTypingState(true);
-  typingStopTimer = setTimeout(() => setTypingState(false), 2500);
+  typingStopTimer = setTimeout(() => {
+    setTypingState(false);
+  }, 2500);
 });
 
 joinBtn.addEventListener("click", () => {
@@ -576,7 +547,9 @@ joinBtn.addEventListener("click", () => {
   watchAllRoomsForUnread();
 });
 
-roomSelect.addEventListener("change", () => subscribeRoom());
+roomSelect.addEventListener("change", () => {
+  subscribeRoom();
+});
 
 chatForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -592,12 +565,26 @@ chatForm.addEventListener("submit", async (e) => {
   try {
     await push(ref(db, `rooms/${room}/messages`), {
       sender,
-      senderId: clientId,
       text,
       imageData: pendingImageData || "",
-      createdAt: now,
-      deleted: false
+      createdAt: now
     });
     markRoomAsRead(room, now);
     await setTypingState(false);
-    clearPendingImage(
+    clearPendingImage();
+    msgInput.value = "";
+  } catch (err) {
+    alert("Lỗi gửi tin nhắn: " + (err?.message || err));
+  }
+});
+
+typingRenderTimer = setInterval(renderTypingBar, 1000);
+
+window.addEventListener("pagehide", () => {
+  clearInterval(typingRenderTimer);
+  setTypingState(false);
+  if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
+});
+
+subscribeRoom();
+watchAllRoomsForUnread();
