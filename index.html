@@ -6,331 +6,316 @@
   <title>Chat 365</title>
   <style>
     :root {
-      --bg: #f4f5f8;
-      --surface: #ffffff;
-      --surface-2: #f9fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: rgba(37, 99, 235, 0.1);
-      --bubble-other: #eef2f7;
-      --danger: #dc2626;
+      --bg-1: #fff5f8;
+      --bg-2: #ffe3ec;
+      --bg-3: #f7d6e6;
+      --card: rgba(255, 255, 255, 0.84);
+      --card-solid: #ffffff;
+      --text: #2a1320;
+      --muted: #7a5267;
+      --border: rgba(236, 72, 153, 0.2);
+      --accent: #ec4899;
+      --accent-2: #db2777;
+      --accent-soft: rgba(236, 72, 153, 0.12);
+      --glow: 0 20px 60px rgba(219, 39, 119, 0.18);
+      --bubble-other: #fff0f6;
+      --danger: #e11d48;
       --ok: #059669;
-      --radius-xl: 24px;
-      --radius-lg: 16px;
-      --radius-md: 12px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background:
-        radial-gradient(900px 500px at 10% -10%, rgba(37, 99, 235, 0.12), transparent 60%),
-        radial-gradient(800px 500px at 95% 110%, rgba(14, 165, 233, 0.12), transparent 60%),
-        var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(244, 114, 182, 0.34), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(251, 113, 133, 0.28), transparent 45%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+      position: relative;
+      overflow-x: hidden;
     }
 
-    /* Modern Split Auth Shell */
-    .auth-shell {
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(236, 72, 153, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(236, 72, 153, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(circle at center, #000 45%, transparent 95%);
+    }
+
+    /* Auth Card */
+    .auth-box {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 920px;
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      background: var(--surface);
+      max-width: 440px;
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      overflow: hidden;
-      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.08);
+      border-radius: 26px;
+      padding: 30px 26px;
+      box-shadow: var(--glow);
     }
 
-    .auth-hero {
-      padding: 44px 38px;
-      background: linear-gradient(155deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 32px;
+    .brand {
+      text-align: center;
+      margin-bottom: 22px;
     }
 
-    .logo-row {
+    .brand-badge {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: -0.3px;
-    }
-
-    .logo-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-    }
-
-    .hero-copy h1 {
-      font-size: 32px;
-      line-height: 1.15;
-      letter-spacing: -0.8px;
-      margin-bottom: 12px;
-    }
-
-    .hero-copy p {
-      color: rgba(255, 255, 255, 0.82);
-      font-size: 15px;
-      line-height: 1.55;
-    }
-
-    .hero-perks {
-      list-style: none;
-      display: grid;
-      gap: 10px;
-      font-size: 13.5px;
-      color: rgba(255, 255, 255, 0.9);
-    }
-
-    .hero-perks li::before {
-      content: "✓";
-      display: inline-grid;
-      place-items: center;
-      width: 18px;
-      height: 18px;
-      margin-right: 9px;
+      gap: 6px;
+      padding: 4px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2);
       font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      background: var(--accent-soft);
+      border: 1px solid rgba(236, 72, 153, 0.25);
+      margin-bottom: 10px;
     }
 
-    .auth-panel {
-      padding: 40px 36px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+    .brand h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      background: linear-gradient(120deg, #be185d, #ec4899, #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin-top: 4px;
     }
 
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: var(--surface-2);
+      background: rgba(255, 255, 255, 0.65);
       border: 1px solid var(--border);
       padding: 4px;
-      border-radius: var(--radius-md);
-      margin-bottom: 24px;
+      border-radius: 14px;
+      margin-bottom: 20px;
     }
 
     .tab-btn {
       border: none;
       background: transparent;
       padding: 10px;
-      border-radius: 9px;
+      border-radius: 11px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       cursor: pointer;
-      transition: 0.18s ease;
+      transition: 0.2s;
     }
 
     .tab-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.3);
+    }
+
+    .register-only {
+      display: none;
+    }
+
+    .register-only.show {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     .field {
-      margin-bottom: 15px;
+      margin-bottom: 12px;
     }
 
     .field label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
+      display: block;
+      font-size: 12.5px;
       font-weight: 600;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .hint {
-      font-size: 12px;
-      font-weight: 500;
       color: var(--muted);
+      margin-bottom: 5px;
     }
 
-    .hint.ok { color: var(--ok); }
-    .hint.err { color: var(--danger); }
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      font-size: 14.5px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.92);
+      outline: none;
+      transition: 0.2s;
+    }
 
-    .input-wrap {
-      position: relative;
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.16);
+    }
+
+    .hint-inline {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .pw-rules {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 8px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(255, 240, 246, 0.85);
+      border: 1px dashed rgba(236, 72, 153, 0.3);
+      margin-bottom: 12px;
+      font-size: 11.5px;
+    }
+
+    .pw-rule {
+      color: var(--muted);
       display: flex;
       align-items: center;
+      gap: 5px;
     }
 
-    .input-wrap input {
-      width: 100%;
-      padding: 12px 44px 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      font-size: 15px;
-      color: var(--text);
-      background: var(--surface);
-      outline: none;
-      transition: border-color 0.18s, box-shadow 0.18s;
+    .pw-rule.ok {
+      color: var(--ok);
+      font-weight: 600;
     }
 
-    .input-wrap input.no-toggle {
-      padding-right: 14px;
+    .auth-actions-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: -2px 0 12px;
     }
 
-    .input-wrap input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft);
-    }
-
-    .toggle-pw {
-      position: absolute;
-      right: 10px;
+    .btn-link {
       border: none;
       background: transparent;
-      color: var(--muted);
-      font-size: 12px;
+      color: var(--accent-2);
+      font-size: 13px;
       font-weight: 600;
-      padding: 4px 6px;
       cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
-
-    .toggle-pw:hover { color: var(--text); }
-
-    .register-only { display: none; }
-    .auth-shell.is-register .register-only { display: block; }
 
     .btn-primary {
       width: 100%;
-      margin-top: 6px;
-      padding: 13px;
+      padding: 12.5px;
       border: none;
-      border-radius: var(--radius-md);
-      background: var(--accent);
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ec4899, #e11d48);
       color: #fff;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.18s, transform 0.08s;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.25);
+      transition: transform 0.15s, opacity 0.2s;
     }
 
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-primary:active:not(:disabled) { transform: scale(0.99); }
-    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
 
-    .feedback {
-      margin-top: 12px;
-      min-height: 20px;
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .msg-feedback {
       font-size: 13px;
+      margin-top: 12px;
+      min-height: 18px;
       text-align: center;
-      color: var(--danger);
+      line-height: 1.4;
     }
 
-    /* Modal đặt tên cho tài khoản cũ */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      backdrop-filter: blur(4px);
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.active { display: flex; }
-
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 28px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
-    }
-
-    .modal-card h3 { font-size: 20px; margin-bottom: 6px; }
-    .modal-card p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+    .msg-feedback.error { color: var(--danger); font-weight: 600; }
+    .msg-feedback.success { color: var(--ok); font-weight: 600; }
 
     /* Chat App */
     .chat-app {
+      position: relative;
+      z-index: 1;
       display: none;
       width: 100%;
-      max-width: 880px;
+      max-width: 860px;
       height: 88vh;
-      max-height: 820px;
-      background: var(--surface);
+      max-height: 800px;
+      background: var(--card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
+      border-radius: 26px;
       overflow: hidden;
       flex-direction: column;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      box-shadow: var(--glow);
     }
 
-    .chat-app.active { display: flex; }
+    .chat-app.active {
+      display: flex;
+    }
 
     .chat-header {
-      padding: 16px 22px;
+      padding: 15px 22px;
       border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
-    .user-badge {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .chat-header-left h2 {
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(120deg, #be185d, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      font-size: 15px;
+    .chat-header-left span {
+      font-size: 12.5px;
+      color: var(--muted);
     }
 
-    .chat-header h2 { font-size: 17px; font-weight: 700; }
-    .chat-header span { font-size: 12.5px; color: var(--muted); }
-
-    .btn-ghost {
+    .btn-logout {
       padding: 8px 14px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--card-solid);
       color: var(--text);
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .btn-ghost:hover { background: var(--surface-2); }
+    .btn-logout:hover {
+      background: #fff0f6;
+    }
 
     .messages {
       flex: 1;
@@ -339,13 +324,13 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      background: var(--surface-2);
+      background: rgba(255, 248, 251, 0.55);
     }
 
     .msg {
-      max-width: 72%;
-      padding: 10px 14px;
-      border-radius: 16px;
+      max-width: 74%;
+      padding: 11px 15px;
+      border-radius: 18px;
       line-height: 1.45;
       font-size: 14.5px;
       word-wrap: break-word;
@@ -354,22 +339,24 @@
     .msg.other {
       align-self: flex-start;
       background: var(--bubble-other);
+      border: 1px solid rgba(236, 72, 153, 0.16);
       color: var(--text);
-      border-bottom-left-radius: 4px;
+      border-bottom-left-radius: 5px;
     }
 
     .msg.mine {
       align-self: flex-end;
-      background: var(--accent);
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
       color: #fff;
-      border-bottom-right-radius: 4px;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.24);
     }
 
     .msg-meta {
       font-size: 11px;
-      font-weight: 600;
-      opacity: 0.78;
+      opacity: 0.8;
       margin-bottom: 3px;
+      font-weight: 600;
     }
 
     .chat-status {
@@ -384,7 +371,7 @@
       border-top: 1px solid var(--border);
       display: flex;
       gap: 10px;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.86);
     }
 
     .chat-form input {
@@ -394,134 +381,109 @@
       border-radius: 999px;
       font-size: 15px;
       outline: none;
+      background: #fff;
     }
 
     .chat-form input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.14);
     }
 
     .chat-form button {
       padding: 0 22px;
       border: none;
       border-radius: 999px;
-      background: var(--accent);
+      background: linear-gradient(135deg, #ec4899, #e11d48);
       color: #fff;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .chat-form button:hover { background: var(--accent-hover); }
-
-    @media (max-width: 780px) {
-      .auth-shell { grid-template-columns: 1fr; max-width: 460px; }
-      .auth-hero { padding: 28px 24px; gap: 16px; }
-      .hero-copy h1 { font-size: 25px; }
-      .hero-perks { display: none; }
-      .auth-panel { padding: 28px 24px; }
-      .chat-app { height: 94vh; border-radius: 18px; }
+    @media (max-width: 520px) {
+      .grid-2, .pw-rules { grid-template-columns: 1fr; }
+      .auth-box { padding: 24px 18px; border-radius: 22px; }
     }
   </style>
 </head>
 <body>
 
   <!-- Màn hình Đăng nhập / Đăng ký -->
-  <section class="auth-shell" id="authShell">
-    <div class="auth-hero">
-      <div class="logo-row">
-        <div class="logo-mark">365</div>
-        <span>Chat 365</span>
-      </div>
-      <div class="hero-copy">
-        <h1>Nhắn tin tức thì, định danh riêng biệt.</h1>
-        <p>Mỗi tài khoản sở hữu một tên hiển thị duy nhất để dễ nhận diện và trò chuyện liền mạch trên mọi thiết bị.</p>
-      </div>
-      <ul class="hero-perks">
-        <li>Kiểm tra tên trùng theo thời gian thực</li>
-        <li>Đồng bộ tin nhắn tức thì qua Realtime Database</li>
-        <li>Đăng nhập email an toàn với Firebase Auth</li>
-      </ul>
+  <div class="auth-box" id="authBox">
+    <div class="brand">
+      <div class="brand-badge">Pink Gen-Z • Realtime</div>
+      <h1>Chat 365</h1>
+      <p>Kết nối nhanh với tên &amp; ID cá nhân riêng</p>
     </div>
 
-    <div class="auth-panel">
-      <div class="tabs">
-        <button type="button" class="tab-btn active" id="tabLogin">Đăng nhập</button>
-        <button type="button" class="tab-btn" id="tabRegister">Đăng ký</button>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabLogin">Đăng nhập</button>
+      <button type="button" class="tab-btn" id="tabRegister">Đăng ký</button>
+    </div>
+
+    <form id="authForm">
+      <!-- Chỉ hiện khi Đăng ký -->
+      <div class="register-only" id="registerFields">
+        <div class="grid-2">
+          <div class="field">
+            <label for="displayName">Tên hiển thị</label>
+            <input type="text" id="displayName" placeholder="Ví dụ: Minh Anh" maxlength="40" />
+          </div>
+          <div class="field">
+            <label for="customId">ID cá nhân riêng</label>
+            <input type="text" id="customId" placeholder="minhanh_365" maxlength="24" />
+          </div>
+        </div>
+        <div class="hint-inline" style="margin-top:-6px;margin-bottom:12px;">
+          ID: 3–24 ký tự gồm chữ thường, số hoặc dấu gạch dưới (_).
+        </div>
       </div>
 
-      <form id="authForm">
-        <div class="field register-only">
-          <label for="username">
-            <span>Tên hiển thị riêng</span>
-            <span class="hint" id="usernameHint">3–20 ký tự, chữ/số/_</span>
-          </label>
-          <div class="input-wrap">
-            <input
-              type="text"
-              id="username"
-              class="no-toggle"
-              placeholder="vd: duc_vutri"
-              maxlength="20"
-              autocomplete="off"
-            />
-          </div>
-        </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="ban@example.com" required />
+      </div>
 
+      <div class="field">
+        <label for="password">Mật khẩu</label>
+        <input type="password" id="password" placeholder="Nhập mật khẩu mạnh" required />
+      </div>
+
+      <!-- Chỉ hiện khi Đăng ký -->
+      <div class="register-only" id="confirmPasswordField">
         <div class="field">
-          <label for="email">Email</label>
-          <div class="input-wrap">
-            <input type="email" id="email" class="no-toggle" placeholder="ban@example.com" required />
-          </div>
+          <label for="confirmPassword">Nhập lại mật khẩu</label>
+          <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu" />
         </div>
 
-        <div class="field">
-          <label for="password">Mật khẩu</label>
-          <div class="input-wrap">
-            <input type="password" id="password" placeholder="Tối thiểu 6 ký tự" minlength="6" required />
-            <button type="button" class="toggle-pw" id="togglePw">Hiện</button>
-          </div>
+        <div class="pw-rules" id="pwRules">
+          <div class="pw-rule" id="ruleLen">○ Tối thiểu 8 ký tự</div>
+          <div class="pw-rule" id="ruleUpper">○ 1 chữ in hoa (A-Z)</div>
+          <div class="pw-rule" id="ruleLower">○ 1 chữ thường (a-z)</div>
+          <div class="pw-rule" id="ruleNum">○ 1 chữ số (0-9)</div>
+          <div class="pw-rule" id="ruleSpecial">○ 1 ký tự đặc biệt</div>
+          <div class="pw-rule" id="ruleMatch">○ 2 lần nhập khớp nhau</div>
         </div>
+      </div>
 
-        <button type="submit" class="btn-primary" id="authSubmit">Đăng nhập</button>
-        <div class="feedback" id="authFeedback"></div>
-      </form>
-    </div>
-  </section>
+      <div class="auth-actions-row" id="forgotRow">
+        <button type="button" class="btn-link" id="forgotBtn">Quên mật khẩu?</button>
+      </div>
 
-  <!-- Modal bắt buộc đặt tên riêng nếu tài khoản cũ chưa có -->
-  <div class="modal-backdrop" id="usernameModal">
-    <div class="modal-card">
-      <h3>Chọn tên hiển thị riêng</h3>
-      <p>Tài khoản của bạn chưa có tên riêng. Hãy chọn một tên không trùng nhau để bắt đầu chat.</p>
-      <form id="claimForm">
-        <div class="field">
-          <label for="claimUsername">
-            <span>Tên hiển thị</span>
-            <span class="hint" id="claimHint">3–20 ký tự, chữ/số/_</span>
-          </label>
-          <div class="input-wrap">
-            <input type="text" id="claimUsername" class="no-toggle" maxlength="20" required />
-          </div>
-        </div>
-        <button type="submit" class="btn-primary" id="claimSubmit">Xác nhận tên</button>
-        <div class="feedback" id="claimFeedback"></div>
-      </form>
-    </div>
+      <button type="submit" class="btn-primary" id="authSubmit">Đăng nhập</button>
+      <div class="msg-feedback" id="authFeedback"></div>
+    </form>
   </div>
 
   <!-- Giao diện Chat 365 -->
-  <main class="chat-app" id="chatApp">
-    <header class="chat-header">
-      <div class="user-badge">
-        <div class="avatar" id="avatarInitials">U</div>
-        <div>
-          <h2 id="currentUserName">Chat 365</h2>
-          <span id="currentUserEmail"></span>
-        </div>
+  <div class="chat-app" id="chatApp">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <h2>Chat 365</h2>
+        <span id="currentUserInfo"></span>
       </div>
-      <button type="button" class="btn-ghost" id="logoutBtn">Đăng xuất</button>
-    </header>
+      <button type="button" class="btn-logout" id="logoutBtn">Đăng xuất</button>
+    </div>
 
     <div class="messages" id="messages"></div>
 
@@ -529,7 +491,7 @@
       <input type="text" id="messageInput" placeholder="Nhập tin nhắn..." autocomplete="off" required />
       <button type="submit">Gửi</button>
     </form>
-  </main>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -537,19 +499,19 @@
       getAuth,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
+      sendPasswordResetEmail,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getDatabase,
       ref,
-      get,
-      set,
       push,
+      set,
+      get,
       query,
       limitToLast,
       onValue,
-      runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
@@ -567,140 +529,166 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    const authShell = document.getElementById("authShell");
+    // Elements
+    const authBox = document.getElementById("authBox");
     const chatApp = document.getElementById("chatApp");
     const tabLogin = document.getElementById("tabLogin");
     const tabRegister = document.getElementById("tabRegister");
+    const registerFields = document.getElementById("registerFields");
+    const confirmPasswordField = document.getElementById("confirmPasswordField");
+    const forgotRow = document.getElementById("forgotRow");
+    const forgotBtn = document.getElementById("forgotBtn");
     const authForm = document.getElementById("authForm");
-    const usernameInput = document.getElementById("username");
-    const usernameHint = document.getElementById("usernameHint");
-    const passwordInput = document.getElementById("password");
-    const togglePw = document.getElementById("togglePw");
     const authSubmit = document.getElementById("authSubmit");
     const authFeedback = document.getElementById("authFeedback");
 
-    const usernameModal = document.getElementById("usernameModal");
-    const claimForm = document.getElementById("claimForm");
-    const claimUsernameInput = document.getElementById("claimUsername");
-    const claimHint = document.getElementById("claimHint");
-    const claimSubmit = document.getElementById("claimSubmit");
-    const claimFeedback = document.getElementById("claimFeedback");
+    const displayNameInput = document.getElementById("displayName");
+    const customIdInput = document.getElementById("customId");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
 
-    const avatarInitials = document.getElementById("avatarInitials");
-    const currentUserNameEl = document.getElementById("currentUserName");
-    const currentUserEmailEl = document.getElementById("currentUserEmail");
+    const currentUserInfo = document.getElementById("currentUserInfo");
     const logoutBtn = document.getElementById("logoutBtn");
     const messagesEl = document.getElementById("messages");
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
 
     let mode = "login";
-    let currentProfile = null;
     let unsubscribeMessages = null;
-    let checkTimer = null;
+    let currentProfile = null;
 
-    const NAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;
-
-    function normalizeUsername(raw) {
-      return raw.trim().toLowerCase();
+    function setFeedback(text, type = "") {
+      authFeedback.textContent = text;
+      authFeedback.className = `msg-feedback ${type}`.trim();
     }
 
     function setMode(nextMode) {
       mode = nextMode;
-      authFeedback.textContent = "";
-      if (mode === "register") {
-        authShell.classList.add("is-register");
-        tabRegister.classList.add("active");
-        tabLogin.classList.remove("active");
-        authSubmit.textContent = "Tạo tài khoản";
-        usernameInput.required = true;
-      } else {
-        authShell.classList.remove("is-register");
-        tabLogin.classList.add("active");
-        tabRegister.classList.remove("active");
-        authSubmit.textContent = "Đăng nhập";
-        usernameInput.required = false;
-      }
+      setFeedback("");
+      const isRegister = mode === "register";
+
+      tabLogin.classList.toggle("active", !isRegister);
+      tabRegister.classList.toggle("active", isRegister);
+      registerFields.classList.toggle("show", isRegister);
+      confirmPasswordField.classList.toggle("show", isRegister);
+      forgotRow.style.display = isRegister ? "none" : "flex";
+      authSubmit.textContent = isRegister ? "Tạo tài khoản Chat 365" : "Đăng nhập";
+
+      displayNameInput.required = isRegister;
+      customIdInput.required = isRegister;
+      confirmPasswordInput.required = isRegister;
     }
 
     tabLogin.addEventListener("click", () => setMode("login"));
     tabRegister.addEventListener("click", () => setMode("register"));
 
-    togglePw.addEventListener("click", () => {
-      const hidden = passwordInput.type === "password";
-      passwordInput.type = hidden ? "text" : "password";
-      togglePw.textContent = hidden ? "Ẩn" : "Hiện";
+    function checkPasswordPolicy(pw, confirmPw) {
+      const len = pw.length >= 8;
+      const upper = /[A-Z]/.test(pw);
+      const lower = /[a-z]/.test(pw);
+      const num = /\d/.test(pw);
+      const special = /[^A-Za-z0-9]/.test(pw);
+      const match = pw.length > 0 && pw === confirmPw;
+
+      const setRule = (id, ok, label) => {
+        const el = document.getElementById(id);
+        el.classList.toggle("ok", ok);
+        el.textContent = `${ok ? "✓" : "○"} ${label}`;
+      };
+
+      setRule("ruleLen", len, "Tối thiểu 8 ký tự");
+      setRule("ruleUpper", upper, "1 chữ in hoa (A-Z)");
+      setRule("ruleLower", lower, "1 chữ thường (a-z)");
+      setRule("ruleNum", num, "1 chữ số (0-9)");
+      setRule("ruleSpecial", special, "1 ký tự đặc biệt");
+      setRule("ruleMatch", match, "2 lần nhập khớp nhau");
+
+      return len && upper && lower && num && special && match;
+    }
+
+    passwordInput.addEventListener("input", () => {
+      if (mode === "register") checkPasswordPolicy(passwordInput.value, confirmPasswordInput.value);
+    });
+    confirmPasswordInput.addEventListener("input", () => {
+      if (mode === "register") checkPasswordPolicy(passwordInput.value, confirmPasswordInput.value);
     });
 
-    function bindAvailabilityCheck(inputEl, hintEl) {
-      inputEl.addEventListener("input", () => {
-        clearTimeout(checkTimer);
-        const val = inputEl.value.trim();
-        if (!val) {
-          hintEl.textContent = "3–20 ký tự, chữ/số/_";
-          hintEl.className = "hint";
-          return;
-        }
-        if (!NAME_REGEX.test(val)) {
-          hintEl.textContent = "Chỉ dùng a-z, 0-9, _ (3–20)";
-          hintEl.className = "hint err";
-          return;
-        }
-        hintEl.textContent = "Đang kiểm tra...";
-        hintEl.className = "hint";
-        checkTimer = setTimeout(async () => {
-          const snap = await get(ref(db, `usernames/${normalizeUsername(val)}`));
-          if (inputEl.value.trim() !== val) return;
-          if (snap.exists()) {
-            hintEl.textContent = "Tên đã có người dùng";
-            hintEl.className = "hint err";
-          } else {
-            hintEl.textContent = "Tên khả dụng";
-            hintEl.className = "hint ok";
-          }
-        }, 300);
-      });
+    function normalizeCustomId(raw) {
+      return raw.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     }
 
-    bindAvailabilityCheck(usernameInput, usernameHint);
-    bindAvailabilityCheck(claimUsernameInput, claimHint);
-
-    async function claimUniqueUsername(uid, email, rawName) {
-      const trimmed = rawName.trim();
-      if (!NAME_REGEX.test(trimmed)) {
-        throw new Error("Tên chỉ gồm 3–20 ký tự chữ, số hoặc dấu gạch dưới (_).");
+    forgotBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      if (!email) {
+        setFeedback("Nhập email của bạn vào ô Email trước rồi bấm Quên mật khẩu.", "error");
+        emailInput.focus();
+        return;
       }
-      const key = normalizeUsername(trimmed);
-      const usernameRef = ref(db, `usernames/${key}`);
-
-      const txResult = await runTransaction(usernameRef, (current) => {
-        if (current !== null) return; // Abort nếu đã bị chiếm
-        return { uid, displayName: trimmed };
-      });
-
-      if (!txResult.committed) {
-        throw new Error("Tên này vừa có người đăng ký, hãy chọn tên khác.");
+      forgotBtn.disabled = true;
+      setFeedback("");
+      try {
+        await sendPasswordResetEmail(auth, email);
+        setFeedback("Đã gửi link đặt lại mật khẩu. Kiểm tra hộp thư (cả mục Spam).", "success");
+      } catch (err) {
+        setFeedback(mapAuthError(err.code), "error");
+      } finally {
+        forgotBtn.disabled = false;
       }
-
-      await set(ref(db, `users/${uid}`), {
-        username: trimmed,
-        usernameLower: key,
-        email,
-        updatedAt: serverTimestamp()
-      });
-
-      return trimmed;
-    }
+    });
 
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      authFeedback.textContent = "";
-      const email = document.getElementById("email").value.trim();
+      setFeedback("");
+
+      const email = emailInput.value.trim();
       const password = passwordInput.value;
 
       authSubmit.disabled = true;
       try {
-        if (mode === "register") {
-          const desiredName = usernameInput.value.trim();
-          if (!NAME_REGEX.test(desiredName)) {
-            throw new Error("Tên chỉ gồm 3–20 ký tự chữ, số hoặc dấu gạch 
+        if (mode === "login") {
+          await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          const displayName = displayNameInput.value.trim();
+          const customId = normalizeCustomId(customIdInput.value);
+          const confirmPassword = confirmPasswordInput.value;
+
+          if (!displayName) {
+            setFeedback("Vui lòng nhập tên hiển thị.", "error");
+            return;
+          }
+          if (!/^[a-z0-9_]{3,24}$/.test(customId)) {
+            setFeedback("ID cá nhân phải từ 3–24 ký tự (chỉ chữ thường, số, _).", "error");
+            return;
+          }
+          if (!checkPasswordPolicy(password, confirmPassword)) {
+            setFeedback("Mật khẩu chưa đạt đủ yêu cầu hoặc 2 lần nhập không khớp.", "error");
+            return;
+          }
+
+          // Kiểm tra ID cá nhân đã tồn tại chưa
+          const idSnap = await get(ref(db, `users_id/${customId}`));
+          if (idSnap.exists()) {
+            setFeedback(`ID @${customId} đã được sử dụng, hãy chọn ID khác.`, "error");
+            return;
+          }
+
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const uid = cred.user.uid;
+
+          await set(ref(db, `users/${uid}`), {
+            displayName,
+            customId,
+            email,
+            createdAt: serverTimestamp()
+          });
+          await set(ref(db, `users_id/${customId}`), uid);
+        }
+      } catch (err) {
+        setFeedback(mapAuthError(err.code), "error");
+      } finally {
+        authSubmit.disabled = false;
+      }
+    });
+
+    logoutBtn.ad
