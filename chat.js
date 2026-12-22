@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
-  getDatabase, ref, push, set, remove, onChildAdded, onValue,
+  getDatabase, ref, push, set, update, remove,
+  onChildAdded, onChildChanged, onValue,
   query, limitToLast, off, onDisconnect
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
@@ -208,7 +209,7 @@ function watchAllRoomsForUnread() {
         if (!msg) continue;
         const ts = Number(msg.createdAt || 0);
         if (ts > maxTs) maxTs = ts;
-        if (r.id !== getRoom() && ts > lastSeen && msg.sender !== myName) {
+        if (r.id !== getRoom() && ts > lastSeen && msg.sender !== myName && msg.senderId !== clientId) {
           count += 1;
         }
       }
@@ -398,12 +399,6 @@ function closeLightbox() {
   lbY = 0;
 }
 
-messagesEl.addEventListener("click", (e) => {
-  const img = e.target.closest(".msg-photo");
-  if (!img) return;
-  openLightbox(img.getAttribute("src") || "");
-});
-
 zoomInBtn.addEventListener("click", () => setLightboxZoom(lbScale + 0.5));
 zoomOutBtn.addEventListener("click", () => setLightboxZoom(lbScale - 0.5));
 zoomResetBtn.addEventListener("click", () => setLightboxZoom(1));
@@ -479,6 +474,69 @@ document.addEventListener("keydown", (e) => {
   if (!lightboxModal.hidden && e.key === "Escape") closeLightbox();
 });
 
+async function recallMessage(roomId, msgKey) {
+  if (!msgKey) return;
+  if (!confirm("Thu hồi tin nhắn này?")) return;
+  try {
+    await update(ref(db, `rooms/${roomId}/messages/${msgKey}`), {
+      text: "",
+      imageData: "",
+      recalled: true,
+      recalledAt: Date.now()
+    });
+  } catch (err) {
+    alert("Không thu hồi được: " + (err?.message || err));
+  }
+}
+
+function buildMessageElement(key, data) {
+  const myName = (nameInput.value.trim() || "Khách");
+  const isMine = data.senderId ? data.senderId === clientId : data.sender === myName;
+  const div = document.createElement("div");
+  div.dataset.key = key;
+  div.className = "msg" + (isMine ? " mine" : "") + (data.recalled ? " recalled" : "");
+
+  const timeStr = formatFullDateTime(data.createdAt);
+  const canRecall = !data.recalled && isMine;
+
+  let bodyHtml = "";
+  if (data.recalled) {
+    bodyHtml = `<div>Tin nhắn đã được thu hồi</div>`;
+  } else {
+    const safeImg = sanitizeImageDataUrl(data.imageData);
+    const text = (data.text || "").trim();
+    const photoHtml = safeImg
+      ? `<img class="msg-photo" src="${safeImg}" alt="Ảnh đính kèm" loading="lazy" />`
+      : "";
+    bodyHtml = `${text ? `<div>${escapeText(text)}</div>` : ""}${photoHtml}`;
+  }
+
+  const recallHtml = canRecall
+    ? `<button type="button" class="recall-btn" data-key="${escapeText(key)}">Thu hồi</button>`
+    : "";
+
+  div.innerHTML = `
+    <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
+    ${bodyHtml}
+    ${recallHtml}
+  `;
+  return div;
+}
+
+messagesEl.addEventListener("click", (e) => {
+  const recallBtn = e.target.closest(".recall-btn");
+  if (recallBtn) {
+    const key = recallBtn.getAttribute("data-key");
+    const room = messagesEl.dataset.room || getRoom();
+    recallMessage(room, key);
+    return;
+  }
+  const img = e.target.closest(".msg-photo");
+  if (img) {
+    openLightbox(img.getAttribute("src") || "");
+  }
+});
+
 function subscribeRoom() {
   if (currentMsgQuery) off(currentMsgQuery);
   if (currentTypingRef) off(currentTypingRef);
@@ -489,31 +547,31 @@ function subscribeRoom() {
   renderTypingBar();
 
   const room = getRoom();
+  messagesEl.dataset.room = room;
   localStorage.setItem("chat_room", room);
   markRoomAsRead(room, Date.now());
 
   currentMsgQuery = query(ref(db, `rooms/${room}/messages`), limitToLast(50));
+
   onChildAdded(currentMsgQuery, (snap) => {
     const data = snap.val();
     if (!data) return;
-    const myName = (nameInput.value.trim() || "Khách");
-    const div = document.createElement("div");
-    div.className = "msg" + (data.sender === myName ? " mine" : "");
-    const timeStr = formatFullDateTime(data.createdAt);
-    const safeImg = sanitizeImageDataUrl(data.imageData);
-    const text = (data.text || "").trim();
-    const photoHtml = safeImg
-      ? `<img class="msg-photo" src="${safeImg}" alt="Ảnh đính kèm" loading="lazy" />`
-      : "";
-
-    div.innerHTML = `
-      <div class="meta"><strong>${escapeText(data.sender)}</strong>${timeStr ? ` · ${escapeText(timeStr)}` : ""}</div>
-      ${text ? `<div>${escapeText(text)}</div>` : ""}
-      ${photoHtml}
-    `;
+    const div = buildMessageElement(snap.key, data);
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     markRoomAsRead(room, Number(data.createdAt || Date.now()));
+  });
+
+  onChildChanged(currentMsgQuery, (snap) => {
+    const data = snap.val();
+    if (!data) return;
+    const existing = messagesEl.querySelector(`.msg[data-key="${CSS.escape(snap.key)}"]`);
+    const nextDiv = buildMessageElement(snap.key, data);
+    if (existing) {
+      existing.replaceWith(nextDiv);
+    } else {
+      messagesEl.appendChild(nextDiv);
+    }
   });
 
   currentTypingRef = ref(db, `rooms/${room}/typing`);
@@ -565,6 +623,7 @@ chatForm.addEventListener("submit", async (e) => {
   try {
     await push(ref(db, `rooms/${room}/messages`), {
       sender,
+      senderId: clientId,
       text,
       imageData: pendingImageData || "",
       createdAt: now
