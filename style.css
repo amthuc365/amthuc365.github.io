@@ -1,0 +1,118 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #121212;
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    text-align: center;
+    background: #1e1e2e;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+h1 {
+    font-size: 24px;
+    margin-bottom: 15px;
+    color: #a6e3a1;
+}
+
+.menu {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.menu button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #313244;
+    color: #cdd6f4;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.menu button.active, .menu button:hover {
+    background: #89b4fa;
+    color: #11111b;
+}
+
+.score-board {
+    display: flex;
+    justify-content: space-around;
+    background: #181825;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.canvas-wrapper {
+    position: relative;
+    display: inline-block;
+    border: 3px solid #45475a;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+}
+
+canvas {
+    display: block;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(17, 17, 27, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.overlay p {
+    font-size: 22px;
+    font-weight: bold;
+    color: #f38ba8;
+}
+
+#start-btn {
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    background: #a6e3a1;
+    color: #11111b;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+#start-btn:hover {
+    transform: scale(1.05);
+}
+
+.hint {
+    margin-top: 15px;
+    font-size: 13px;
+    color: #a6adc8;
+}
