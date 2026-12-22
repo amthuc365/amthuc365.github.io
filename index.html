@@ -244,15 +244,6 @@
         berry: { body: "#8b5cf6", highlight: "#ddd6fe", wing: "#67e8f9", trail: "#c084fc" }
     };
 
-    const PIPE_PALETTES = [
-        { dark: "#059669", mid: "#34d399", light: "#a7f3d0", rim: "#10b981" }, // Ngọc bích
-        { dark: "#7c3aed", mid: "#a78bfa", light: "#ede9fe", rim: "#8b5cf6" }, // Tím oải hương
-        { dark: "#e11d48", mid: "#fb7185", light: "#ffe4e6", rim: "#f43f5e" }, // Hồng đào
-        { dark: "#0284c7", mid: "#38bdf8", light: "#e0f2fe", rim: "#0ea5e9" }, // Xanh coban
-        { dark: "#d97706", mid: "#fbbf24", light: "#fef3c7", rim: "#f59e0b" }, // Vàng hổ phách
-        { dark: "#0d9488", mid: "#2dd4bf", light: "#ccfbf1", rim: "#14b8a6" }  // Xanh bạc hà
-    ];
-
     let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
     let coins = Number(localStorage.getItem(COIN_KEY) || 0);
     let skinName = localStorage.getItem(SKIN_KEY) || "mint";
@@ -260,16 +251,12 @@
 
     let state = "idle"; // idle | playing | paused | gameover
     let score = 0;
-    let runCoins = 0;
     let shake = 0;
     let frame = 0;
-    let paletteCursor = 0;
 
     const bird = { x: 124, y: H * 0.44, vy: 0, r: 17, angle: 0 };
     let pipes = [];
-    let coinsList = [];
     let particles = [];
-    let popups = [];
     const clouds = [
         { x: 60, y: 110, s: 0.9, v: 0.32 },
         { x: 260, y: 185, s: 1.15, v: 0.24 },
@@ -297,11 +284,6 @@
         osc.stop(audioCtx.currentTime + dur);
     }
 
-    function playCoinSound() {
-        tone(1046, 0.07, "sine", 0.14);
-        setTimeout(() => tone(1318, 0.12, "triangle", 0.13), 65);
-    }
-
     function toggleSound() {
         soundOn = !soundOn;
         document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
@@ -321,34 +303,12 @@
         localStorage.setItem(COIN_KEY, String(coins));
     }
 
-    function pickPalette() {
-        const pal = PIPE_PALETTES[paletteCursor % PIPE_PALETTES.length];
-        paletteCursor++;
-        return pal;
-    }
-
     function spawnPipe() {
-        const gap = Math.max(128, 164 - Math.floor(score / 4) * 3);
+        const gap = Math.max(126, 162 - Math.floor(score / 4) * 3);
         const minTop = 68;
         const maxTop = H - GROUND_H - gap - 68;
         const topH = minTop + Math.random() * (maxTop - minTop);
-        const x = W + 24;
-        const w = 68;
-        const palette = pickPalette();
-
-        pipes.push({ x, w, topH, gap, passed: false, palette });
-
-        // Sinh đồng xu nằm trong khoảng hở của cặp ống (75% cơ hội)
-        if (Math.random() < 0.75) {
-            coinsList.push({
-                x: x + w / 2,
-                y: topH + gap / 2,
-                baseY: topH + gap / 2,
-                r: 13,
-                phase: Math.random() * Math.PI * 2,
-                collected: false
-            });
-        }
+        pipes.push({ x: W + 24, w: 68, topH, gap, passed: false });
     }
 
     function flap() {
@@ -378,14 +338,10 @@
         bird.vy = -7.2;
         bird.angle = -0.25;
         pipes = [];
-        coinsList = [];
         particles = [];
-        popups = [];
         score = 0;
-        runCoins = 0;
         shake = 0;
         frame = 0;
-        paletteCursor = Math.floor(Math.random() * PIPE_PALETTES.length);
         state = "playing";
         document.getElementById("overlay").classList.remove("show");
         document.getElementById("pauseBtn").textContent = "Tạm dừng";
@@ -422,33 +378,15 @@
         state = "gameover";
         shake = 10;
         tone(210, 0.22, "sawtooth", 0.12);
-        const bonusFromScore = score >= 3 ? Math.floor(score / 5) : 0;
-        coins += bonusFromScore;
+        const earned = Math.max(1, Math.floor(score / 3));
+        coins += earned;
         if (score > bestScore) bestScore = score;
         syncHUD();
         document.getElementById("ovTitle").textContent = "Chạm mây rồi!";
-        document.getElementById("ovDesc").textContent =
-            `Điểm: ${score} • Kỷ lục: ${bestScore} • Ăn được ${runCoins} xu` +
-            (bonusFromScore ? ` (+${bonusFromScore} thưởng)` : "");
+        document.getElementById("ovDesc").textContent = `Điểm: ${score} • Kỷ lục: ${bestScore} • +${earned} xu`;
         document.getElementById("startBtn").textContent = "Chơi lại";
         document.getElementById("startBtn").onclick = startGame;
         document.getElementById("overlay").classList.add("show");
-    }
-
-    function spawnCoinBurst(x, y) {
-        for (let i = 0; i < 10; i++) {
-            const ang = (Math.PI * 2 * i) / 10;
-            particles.push({
-                x,
-                y,
-                vx: Math.cos(ang) * (1.8 + Math.random() * 1.6),
-                vy: Math.sin(ang) * (1.8 + Math.random() * 1.6),
-                r: 3.2 + Math.random() * 2.5,
-                life: 1,
-                color: i % 2 ? "#facc15" : "#fef08a"
-            });
-        }
-        popups.push({ x, y: y - 8, vy: -1.4, life: 1, text: "+1 xu" });
     }
 
     function update() {
@@ -463,13 +401,6 @@
             p.y += p.vy;
             p.life -= 0.045;
             if (p.life <= 0) particles.splice(i, 1);
-        }
-
-        for (let i = popups.length - 1; i >= 0; i--) {
-            const pop = popups[i];
-            pop.y += pop.vy;
-            pop.life -= 0.028;
-            if (pop.life <= 0) popups.splice(i, 1);
         }
 
         if (shake > 0) shake *= 0.85;
@@ -492,28 +423,6 @@
         }
 
         if (frame % 98 === 0) spawnPipe();
-
-        // Kiểm tra chim chạm đồng xu
-        for (let i = coinsList.length - 1; i >= 0; i--) {
-            const coin = coinsList[i];
-            coin.x -= speed;
-            coin.y = coin.baseY + Math.sin(frame * 0.09 + coin.phase) * 5;
-
-            const dx = bird.x - coin.x;
-            const dy = bird.y - coin.y;
-            const hitDist = bird.r + coin.r + 3;
-            if (!coin.collected && dx * dx + dy * dy <= hitDist * hitDist) {
-                coin.collected = true;
-                coins += 1;
-                runCoins += 1;
-                syncHUD();
-                playCoinSound();
-                spawnCoinBurst(coin.x, coin.y);
-                coinsList.splice(i, 1);
-                continue;
-            }
-            if (coin.x < -40) coinsList.splice(i, 1);
-        }
 
         for (let i = pipes.length - 1; i >= 0; i--) {
             const p = pipes[i];
@@ -553,11 +462,10 @@
     }
 
     function drawPipe(p) {
-        const pal = p.palette || PIPE_PALETTES[0];
         const grad = ctx.createLinearGradient(p.x, 0, p.x + p.w, 0);
-        grad.addColorStop(0, pal.mid);
-        grad.addColorStop(0.45, pal.light);
-        grad.addColorStop(1, pal.dark);
+        grad.addColorStop(0, "#34d399");
+        grad.addColorStop(0.45, "#a7f3d0");
+        grad.addColorStop(1, "#059669");
 
         const botY = p.topH + p.gap;
         const botH = H - GROUND_H - botY;
@@ -568,15 +476,130 @@
         ctx.roundRect(p.x, botY, p.w, botH + 12, [16, 16, 0, 0]);
         ctx.fill();
 
-        ctx.fillStyle = pal.rim;
+        ctx.fillStyle = "#10b981";
         ctx.beginPath();
         ctx.roundRect(p.x - 5, p.topH - 22, p.w + 10, 22, 8);
         ctx.roundRect(p.x - 5, botY, p.w + 10, 22, 8);
         ctx.fill();
     }
 
-    function drawCoin(coin) {
-        const scaleX = Math.max(0.28, Math.abs(Math.cos(frame * 0.08 + coin.phase)));
+    function drawBird() {
+        const skin = SKINS[skinName];
         ctx.save();
-        ctx.translate(coin.x, coin.y);
- 
+        ctx.translate(bird.x, bird.y);
+        ctx.rotate(bird.angle);
+
+        ctx.fillStyle = skin.body;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bird.r + 2, bird.r - 1, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = skin.highlight;
+        ctx.beginPath();
+        ctx.ellipse(-4, -5, 8, 5, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        const wingY = Math.sin(frame * 0.45) * 4;
+        ctx.fillStyle = skin.wing;
+        ctx.beginPath();
+        ctx.ellipse(-5, wingY + 2, 9, 5.5, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(8, -4, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(9.5, -4, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.moveTo(14, 1);
+        ctx.lineTo(24, 5);
+        ctx.lineTo(14, 9);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    function draw() {
+        ctx.save();
+        if (shake > 0.4) {
+            ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        }
+
+        const sky = ctx.createLinearGradient(0, 0, 0, H - GROUND_H);
+        sky.addColorStop(0, "#38bdf8");
+        sky.addColorStop(0.62, "#e0f2fe");
+        sky.addColorStop(1, "#fef3c7");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = "rgba(254, 240, 138, 0.85)";
+        ctx.beginPath();
+        ctx.arc(W - 76, 86, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        clouds.forEach(drawCloud);
+        pipes.forEach(drawPipe);
+
+        for (const p of particles) {
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        const groundY = H - GROUND_H;
+        ctx.fillStyle = "#fef9c3";
+        ctx.fillRect(0, groundY, W, GROUND_H);
+        ctx.fillStyle = "#22c55e";
+        ctx.fillRect(0, groundY, W, 18);
+
+        const stripeOffset = (frame * (state === "playing" ? 3.2 : 1)) % 36;
+        ctx.fillStyle = "#4ade80";
+        for (let x = -stripeOffset; x < W + 36; x += 36) {
+            ctx.beginPath();
+            ctx.moveTo(x, groundY + 18);
+            ctx.lineTo(x + 18, groundY);
+            ctx.lineTo(x + 30, groundY);
+            ctx.lineTo(x + 12, groundY + 18);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        drawBird();
+        ctx.restore();
+    }
+
+    function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        flap();
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+            e.preventDefault();
+            flap();
+        } else if (e.code === "KeyP") {
+            togglePause();
+        }
+    });
+
+    setSkin(skinName);
+    syncHUD();
+    loop();
+</script>
+</body>
+</html>
