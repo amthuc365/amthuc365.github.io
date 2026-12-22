@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chat 365 — Firebase</title>
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link rel="stylesheet" href="./style.css?v=8" />
 </head>
 <body>
   <header>
@@ -25,10 +25,9 @@
 
   <div id="typingBar" class="typing-bar" aria-live="polite" hidden></div>
 
-  <div id="imagePreviewBar" class="image-preview-bar" hidden>
+  <div id="imagePopover" class="image-popover" hidden>
     <img id="imagePreviewThumb" alt="Xem trước ảnh" />
-    <span id="imagePreviewName">Đã chọn ảnh</span>
-    <button id="clearImageBtn" type="button" class="clear-img-btn">Xóa</button>
+    <button id="clearImageBtn" type="button" class="popover-close" aria-label="Bỏ ảnh">×</button>
   </div>
 
   <form id="chatForm">
@@ -38,6 +37,6 @@
     <button type="submit">Gửi</button>
   </form>
 
-  <script type="module" src="./chat.js?v=6"></script>
+  <script type="module" src="./chat.js?v=8"></script>
 </body>
 </html>
