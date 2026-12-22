@@ -186,7 +186,7 @@ button:active {
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 @keyframes msgPopIn {
@@ -223,11 +223,6 @@ button:active {
   transform-origin: bottom right;
 }
 
-.msg.deleted {
-  opacity: 0.78;
-  font-style: italic;
-}
-
 .meta {
   font-size: 0.74rem;
   color: var(--muted);
@@ -246,79 +241,6 @@ button:active {
   margin-top: 6px;
   object-fit: cover;
   cursor: zoom-in;
-}
-
-.msg-actions {
-  margin-top: 7px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-}
-
-.react-btn, .recall-btn {
-  background: rgba(255, 77, 141, 0.1);
-  color: var(--text);
-  border: 1px solid var(--border);
-  box-shadow: none;
-  padding: 2px 8px;
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
-
-.msg.mine .react-btn, .msg.mine .recall-btn {
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.28);
-}
-
-.react-btn.active {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: transparent;
-}
-
-.recall-btn {
-  margin-left: auto;
-  font-size: 0.72rem;
-}
-
-.reactions-row {
-  margin-top: 6px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.reaction-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  background: var(--accent-soft);
-  color: var(--text);
-  border: 1px solid var(--border);
-  box-shadow: none;
-}
-
-.reaction-pill.mine-reacted {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: transparent;
-}
-
-.msg.mine .reaction-pill {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
-.msg.mine .reaction-pill.mine-reacted {
-  background: #ffffff;
-  color: var(--accent);
 }
 
 .typing-bar {
