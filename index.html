@@ -3,34 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cờ Caro Tự Động (AI) - Xu, 60s & Âm thanh</title>
+    <title>Cờ Caro AI • Violet Future</title>
     <style>
         :root {
-            --bg: #0f172a;
-            --panel: #1e293b;
-            --board: #e6c68a;
-            --line: #78552b;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --x-color: #dc2626;
-            --o-color: #1d4ed8;
-            --win-bg: rgba(34, 197, 94, 0.35);
-            --coin: #fbbf24;
+            --bg-deep: #090414;
+            --bg-glow: radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.28), transparent 42%),
+                       radial-gradient(circle at 84% 20%, rgba(217, 70, 239, 0.22), transparent 38%),
+                       radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.14), transparent 48%);
+            --panel: rgba(24, 13, 48, 0.72);
+            --panel-border: rgba(192, 132, 252, 0.26);
+            --board-bg: rgba(17, 8, 36, 0.92);
+            --line: rgba(167, 139, 250, 0.22);
+            --text: #f5f3ff;
+            --muted: #c4b5fd;
+            --violet: #8b5cf6;
+            --fuchsia: #e879f9;
+            --cyan: #22d3ee;
+            --coin: #facc15;
+            --x-color: #fb7185;
+            --o-color: #67e8f9;
+            --win-bg: rgba(192, 132, 252, 0.28);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
+            background: var(--bg-deep);
+            background-image: var(--bg-glow);
             color: var(--text);
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 18px 12px 36px;
+            padding: 20px 12px 42px;
         }
         .app {
             width: 100%;
-            max-width: 720px;
+            max-width: 740px;
             display: flex;
             flex-direction: column;
             gap: 14px;
@@ -40,36 +48,60 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
         }
-        header h1 { font-size: 1.45rem; }
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        header h1 {
+            font-size: 1.55rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #fff, #e879f9, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
         .score-bar {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 700;
         }
         .pill {
             background: var(--panel);
-            padding: 6px 12px;
+            backdrop-filter: blur(12px);
+            padding: 7px 13px;
             border-radius: 999px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid var(--panel-border);
         }
         .pill.coins {
             color: var(--coin);
-            border-color: rgba(251, 191, 36, 0.45);
+            border-color: rgba(250, 204, 21, 0.45);
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.14);
         }
 
         .controls {
             background: var(--panel);
-            border-radius: 12px;
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
             padding: 12px 14px;
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
             align-items: center;
             justify-content: space-between;
+            box-shadow: 0 12px 32px rgba(76, 29, 149, 0.25);
         }
         .group {
             display: flex;
@@ -78,29 +110,37 @@
             align-items: center;
         }
         select, button {
-            padding: 8px 12px;
-            border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.14);
-            background: #0f172a;
+            padding: 8px 13px;
+            border-radius: 10px;
+            border: 1px solid rgba(192, 132, 252, 0.32);
+            background: rgba(15, 7, 34, 0.85);
             color: var(--text);
             font-weight: 600;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
+        select:hover, button:hover:not(:disabled) {
+            border-color: var(--fuchsia);
+            box-shadow: 0 0 14px rgba(217, 70, 239, 0.25);
+        }
+        button:active:not(:disabled) { transform: scale(0.97); }
         button.primary {
-            background: #16a34a;
-            border-color: #16a34a;
+            background: linear-gradient(135deg, #7c3aed, #d946ef);
+            border-color: transparent;
             color: #fff;
+            box-shadow: 0 6px 20px rgba(192, 38, 211, 0.42);
         }
-        button:disabled { opacity: 0.45; cursor: not-allowed; }
+        button:disabled { opacity: 0.42; cursor: not-allowed; }
         .toggle {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             color: var(--muted);
             cursor: pointer;
         }
+        .toggle input { accent-color: #d946ef; }
 
         .status-row {
             display: flex;
@@ -113,31 +153,46 @@
             font-size: 1rem;
             font-weight: 700;
             min-height: 24px;
-            color: #fde68a;
+            color: #f5d0fe;
+            text-shadow: 0 0 16px rgba(232, 121, 249, 0.35);
         }
         .timer {
             background: var(--panel);
-            border: 1px solid rgba(255,255,255,0.16);
-            padding: 4px 12px;
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            padding: 4px 13px;
             border-radius: 999px;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
-            color: #38bdf8;
+            color: var(--cyan);
+            box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
         }
         .timer.danger {
-            color: #f87171;
-            border-color: rgba(248, 113, 113, 0.6);
+            color: #fda4af;
+            border-color: rgba(251, 113, 133, 0.8);
+            box-shadow: 0 0 18px rgba(251, 113, 133, 0.42);
+            animation: pulse 0.8s infinite alternate;
+        }
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.06); }
         }
 
         .board-wrap {
-            background: var(--board);
-            padding: 10px;
-            border-radius: 12px;
-            box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+            background: linear-gradient(145deg, rgba(168, 85, 247, 0.55), rgba(236, 72, 153, 0.45), rgba(34, 211, 238, 0.35));
+            padding: 2px;
+            border-radius: 18px;
+            box-shadow: 0 22px 54px rgba(124, 58, 237, 0.35);
             aspect-ratio: 1 / 1;
             width: 100%;
-            max-width: 600px;
+            max-width: 610px;
             margin: 0 auto;
+        }
+        .board-inner {
+            width: 100%;
+            height: 100%;
+            background: var(--board-bg);
+            border-radius: 16px;
+            padding: 8px;
         }
         .board {
             width: 100%;
@@ -159,17 +214,34 @@
             cursor: pointer;
             position: relative;
             user-select: none;
+            transition: background 0.14s ease;
         }
-        .cell.x { color: var(--x-color); }
-        .cell.o { color: var(--o-color); }
-        .cell.last { box-shadow: inset 0 0 0 2px #f59e0b; }
-        .cell.win { background: var(--win-bg); }
+        .cell:hover { background: rgba(168, 85, 247, 0.14); }
+        .cell.x {
+            color: var(--x-color);
+            text-shadow: 0 0 12px rgba(251, 113, 133, 0.75);
+        }
+        .cell.o {
+            color: var(--o-color);
+            text-shadow: 0 0 12px rgba(103, 232, 249, 0.75);
+        }
+        .cell.last {
+            box-shadow: inset 0 0 0 2px #facc15;
+            background: rgba(250, 204, 21, 0.12);
+        }
+        .cell.win {
+            background: var(--win-bg);
+            box-shadow: inset 0 0 0 2px var(--fuchsia);
+        }
     </style>
 </head>
 <body>
 <div class="app">
     <header>
-        <h1>Cờ Caro Tự Động</h1>
+        <div class="brand">
+            <h1>CARO NEON VIOLET</h1>
+            <span class="sub">AI Arena • 60s Turn • Coin System</span>
+        </div>
         <div class="score-bar">
             <span class="pill coins">🪙 <span id="coinBalance">500</span> xu</span>
             <span class="pill">Bạn: <span id="scoreHuman">0</span></span>
@@ -208,15 +280,17 @@
     </div>
 
     <div class="board-wrap">
-        <div class="board" id="board"></div>
+        <div class="board-inner">
+            <div class="board" id="board"></div>
+        </div>
     </div>
 </div>
 
 <script>
     const SIZE = 15;
     const TURN_SECONDS = 60;
-    const WIN_REWARD = 100;   // Thưởng xu mỗi lượt thắng
-    const LOSE_PENALTY = 50;  // Trừ xu mỗi lượt thua
+    const WIN_REWARD = 100;
+    const LOSE_PENALTY = 50;
     const INITIAL_COINS = 500;
     const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 
@@ -259,12 +333,12 @@
     }
 
     function playMoveSound(player) {
-        playTone(player === "X" ? 520 : 390, 0.08, "triangle", 0.16);
+        playTone(player === "X" ? 560 : 420, 0.08, "triangle", 0.16);
     }
 
     function playWinSound() {
-        playTone(587, 0.12, "sine", 0.16);
-        setTimeout(() => playTone(784, 0.18, "sine", 0.16), 120);
+        playTone(620, 0.12, "sine", 0.16);
+        setTimeout(() => playTone(880, 0.2, "sine", 0.16), 120);
     }
 
     function playLoseSound() {
@@ -528,69 +602,4 @@
                 return cells;
             }
         }
-        return null;
-    }
-
-    function evaluateCell(r, c, player) {
-        const blockRule = document.getElementById("blockRule").checked;
-        let total = 0;
-        for (const [dr, dc] of DIRS) {
-            let count = 1, openEnds = 0;
-            let nr = r + dr, nc = c + dc;
-            while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === player) {
-                count++; nr += dr; nc += dc;
-            }
-            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === null) openEnds++;
-
-            let pr = r - dr, pc = c - dc;
-            while (pr >= 0 && pr < SIZE && pc >= 0 && pc < SIZE && board[pr][pc] === player) {
-                count++; pr -= dr; pc -= dc;
-            }
-            if (pr >= 0 && pr < SIZE && pc >= 0 && pc < SIZE && board[pr][pc] === null) openEnds++;
-
-            if (count >= 5) total += (blockRule && openEnds === 0) ? 50 : 1000000;
-            else if (count === 4) total += openEnds === 2 ? 120000 : (openEnds === 1 ? 25000 : 200);
-            else if (count === 3) total += openEnds === 2 ? 12000 : (openEnds === 1 ? 1800 : 50);
-            else if (count === 2) total += openEnds === 2 ? 600 : (openEnds === 1 ? 120 : 10);
-            else total += openEnds * 8;
-        }
-        return total;
-    }
-
-    function pickAIMove(ai, human) {
-        const diff = document.getElementById("difficulty").value;
-        const candidates = [];
-
-        for (let r = 0; r < SIZE; r++) {
-            for (let c = 0; c < SIZE; c++) {
-                if (board[r][c] !== null) continue;
-                let near = false;
-                for (let dr = -2; dr <= 2 && !near; dr++) {
-                    for (let dc = -2; dc <= 2; dc++) {
-                        const nr = r + dr, nc = c + dc;
-                        if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] !== null) {
-                            near = true; break;
-                        }
-                    }
-                }
-                if (!near && history.length > 0) continue;
-
-                const atk = evaluateCell(r, c, ai);
-                const def = evaluateCell(r, c, human);
-                const centerDist = Math.abs(r - 7) + Math.abs(c - 7);
-                const weight = diff === "hard" ? 1.15 : (diff === "medium" ? 0.95 : 0.4);
-                let score = atk + def * weight + (14 - centerDist) * 2;
-                if (diff === "easy") score += Math.random() * 18000;
-                if (diff === "medium") score += Math.random() * 800;
-                candidates.push({ r, c, score });
-            }
-        }
-        candidates.sort((a, b) => b.score - a.score);
-        return candidates[0] || null;
-    }
-
-    updateScoreUI();
-    resetGame();
-</script>
-</body>
-</html>
+        r
