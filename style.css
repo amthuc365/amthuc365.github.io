@@ -248,6 +248,18 @@ button:active {
   cursor: zoom-in;
 }
 
+.msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.msg-actions .recall-btn {
+  margin-top: 0;
+}
+
 .recall-btn {
   margin-top: 6px;
   padding: 3px 9px;
@@ -262,6 +274,33 @@ button:active {
   background: var(--accent-soft);
   color: var(--text);
   border: 1px solid var(--border);
+}
+
+.heart-btn {
+  padding: 3px 9px;
+  font-size: 0.74rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.msg:not(.mine) .heart-btn {
+  background: var(--accent-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.heart-btn.active {
+  background: rgba(255, 255, 255, 0.34);
+  transform: scale(1.03);
+}
+
+.msg:not(.mine) .heart-btn.active {
+  border-color: var(--accent);
 }
 
 .typing-bar {
@@ -424,3 +463,4 @@ form button {
     transition: none !important;
   }
 }
+
