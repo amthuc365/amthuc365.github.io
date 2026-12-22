@@ -18,7 +18,14 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-const ALLOWED_ROOMS = new Set(["viet-nam", "ha-noi", "da-nang", "sai-gon"]);
+const ROOMS = [
+  { id: "viet-nam", label: "Việt Nam" },
+  { id: "ha-noi", label: "Hà Nội" },
+  { id: "da-nang", label: "Đà Nẵng" },
+  { id: "sai-gon", label: "Sài Gòn" }
+];
+const ALLOWED_ROOMS = new Set(ROOMS.map((r) => r.id));
+
 const clientId = localStorage.getItem("chat_client_id") || (() => {
   const id = "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   localStorage.setItem("chat_client_id", id);
@@ -27,6 +34,7 @@ const clientId = localStorage.getItem("chat_client_id") || (() => {
 
 const headerEl = document.querySelector("header");
 const roomSelect = document.getElementById("roomSelect");
+const unreadBar = document.getElementById("unreadBar");
 const nameInput = document.getElementById("nameInput");
 const joinBtn = document.getElementById("joinBtn");
 const messagesEl = document.getElementById("messages");
@@ -34,7 +42,7 @@ const typingBar = document.getElementById("typingBar");
 const chatForm = document.getElementById("chatForm");
 const msgInput = document.getElementById("msgInput");
 
-// Nút đổi nhanh Sáng hồng / Tối
+// Nút đổi nhanh Sáng hồng / Tối (mặc định Sáng hồng)
 const themeBtn = document.createElement("button");
 themeBtn.type = "button";
 themeBtn.className = "theme-btn";
@@ -48,9 +56,7 @@ function applyTheme(theme) {
   localStorage.setItem("chat_theme", isDark ? "dark" : "light");
 }
 
-const savedTheme =
-  localStorage.getItem("chat_theme") ||
-  (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const savedTheme = localStorage.getItem("chat_theme") || "light";
 applyTheme(savedTheme);
 
 themeBtn.addEventListener("click", () => {
@@ -73,8 +79,25 @@ let typingStopTimer = null;
 let typingRenderTimer = null;
 let latestTypingMap = {};
 
+// Theo dõi tin nhắn mới ở tất cả các phòng
+const unreadCounts = Object.fromEntries(ROOMS.map((r) => [r.id, 0]));
+const latestMsgTs = Object.fromEntries(ROOMS.map((r) => [r.id, 0]));
+const roomWatchQueries = {};
+
 function getRoom() {
   return ALLOWED_ROOMS.has(roomSelect.value) ? roomSelect.value : "viet-nam";
+}
+
+function getLastSeen(roomId) {
+  return Number(localStorage.getItem(`chat_last_seen_${roomId}`) || 0);
+}
+
+function markRoomAsRead(roomId, ts = Date.now()) {
+  const prev = getLastSeen(roomId);
+  const nextTs = Math.max(prev, ts, latestMsgTs[roomId] || 0);
+  localStorage.setItem(`chat_last_seen_${roomId}`, String(nextTs));
+  unreadCounts[roomId] = 0;
+  renderUnreadUI();
 }
 
 function escapeText(str) {
@@ -99,6 +122,79 @@ function formatFullDateTime(ts) {
   });
   const capWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
   return `${capWeekday}, ${date} · ${time}`;
+}
+
+function renderUnreadUI() {
+  const activeRoom = getRoom();
+  let totalUnread = 0;
+  const chips = [];
+
+  for (const r of ROOMS) {
+    const count = r.id === activeRoom ? 0 : (unreadCounts[r.id] || 0);
+    totalUnread += count;
+
+    const option = roomSelect.querySelector(`option[value="${r.id}"]`);
+    if (option) {
+      option.textContent = count > 0 ? `${r.label} (${count})` : r.label;
+    }
+
+    if (count > 0) {
+      chips.push(
+        `<button type="button" class="unread-chip" data-room="${r.id}">${escapeText(r.label)} <strong>+${count}</strong></button>`
+      );
+    }
+  }
+
+  document.title = totalUnread > 0 ? `(${totalUnread}) Chat 365 — Firebase` : "Chat 365 — Firebase";
+
+  if (!chips.length) {
+    unreadBar.hidden = true;
+    unreadBar.innerHTML = "";
+    return;
+  }
+
+  unreadBar.hidden = false;
+  unreadBar.innerHTML = `<span>Tin mới (${totalUnread}):</span>${chips.join("")}`;
+}
+
+unreadBar.addEventListener("click", (e) => {
+  const chip = e.target.closest("[data-room]");
+  if (!chip) return;
+  const targetRoom = chip.getAttribute("data-room");
+  if (!ALLOWED_ROOMS.has(targetRoom)) return;
+  roomSelect.value = targetRoom;
+  subscribeRoom();
+});
+
+function watchAllRoomsForUnread() {
+  const myName = (nameInput.value.trim() || "Khách");
+
+  for (const r of ROOMS) {
+    if (roomWatchQueries[r.id]) off(roomWatchQueries[r.id]);
+
+    const q = query(ref(db, `rooms/${r.id}/messages`), limitToLast(20));
+    roomWatchQueries[r.id] = q;
+
+    onValue(q, (snap) => {
+      const val = snap.val() || {};
+      const lastSeen = getLastSeen(r.id);
+      let maxTs = latestMsgTs[r.id] || 0;
+      let count = 0;
+
+      for (const msg of Object.values(val)) {
+        if (!msg) continue;
+        const ts = Number(msg.createdAt || 0);
+        if (ts > maxTs) maxTs = ts;
+        if (r.id !== getRoom() && ts > lastSeen && msg.sender !== myName) {
+          count += 1;
+        }
+      }
+
+      latestMsgTs[r.id] = maxTs;
+      unreadCounts[r.id] = r.id === getRoom() ? 0 : count;
+      renderUnreadUI();
+    });
+  }
 }
 
 function renderTypingBar() {
@@ -147,6 +243,7 @@ function subscribeRoom() {
 
   const room = getRoom();
   localStorage.setItem("chat_room", room);
+  markRoomAsRead(room, Date.now());
 
   currentMsgQuery = query(ref(db, `rooms/${room}/messages`), limitToLast(50));
   onChildAdded(currentMsgQuery, (snap) => {
@@ -162,6 +259,7 @@ function subscribeRoom() {
     `;
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
+    markRoomAsRead(room, Number(data.createdAt || Date.now()));
   });
 
   currentTypingRef = ref(db, `rooms/${room}/typing`);
@@ -192,6 +290,7 @@ msgInput.addEventListener("input", () => {
 joinBtn.addEventListener("click", () => {
   localStorage.setItem("chat_name", nameInput.value.trim() || "Khách");
   subscribeRoom();
+  watchAllRoomsForUnread();
 });
 
 roomSelect.addEventListener("change", () => {
@@ -207,11 +306,13 @@ chatForm.addEventListener("submit", async (e) => {
 
   clearTimeout(typingStopTimer);
   localStorage.setItem("chat_name", sender);
+  const now = Date.now();
   await push(ref(db, `rooms/${room}/messages`), {
     sender,
     text,
-    createdAt: Date.now()
+    createdAt: now
   });
+  markRoomAsRead(room, now);
   await setTypingState(false);
   msgInput.value = "";
 });
@@ -224,3 +325,4 @@ window.addEventListener("pagehide", () => {
 });
 
 subscribeRoom();
+watchAllRoomsForUnread();
