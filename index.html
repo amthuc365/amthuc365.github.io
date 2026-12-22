@@ -57,19 +57,19 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 370px;
+      max-width: 375px;
       background: var(--glass);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
       border-radius: 28px;
-      padding: 36px 28px 28px;
+      padding: 34px 28px 28px;
       box-shadow: var(--glow);
     }
 
     .brand {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .brand h1 {
@@ -113,6 +113,15 @@
       margin-bottom: 14px;
     }
 
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
     .field input {
       width: 100%;
       height: 48px;
@@ -134,7 +143,7 @@
     .btn-primary {
       width: 100%;
       height: 48px;
-      margin-top: 4px;
+      margin-top: 6px;
       border: none;
       border-radius: 15px;
       background: linear-gradient(135deg, #ff4d8d, #d946ef);
@@ -372,7 +381,7 @@
 </head>
 <body>
 
-  <!-- Màn hình Đăng nhập / Đăng ký tối giản -->
+  <!-- Màn hình Đăng nhập / Đăng ký -->
   <div class="auth-box" id="authBox">
     <div class="brand">
       <h1>Chat 365</h1>
@@ -385,10 +394,12 @@
 
     <form id="authForm">
       <div class="field">
-        <input type="email" id="email" aria-label="Email" autocomplete="email" required />
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="email" required />
       </div>
       <div class="field">
-        <input type="password" id="password" aria-label="Mật khẩu" minlength="6" autocomplete="current-password" required />
+        <label for="password">Mật khẩu (tối thiểu 6 ký tự)</label>
+        <input type="password" id="password" minlength="6" autocomplete="current-password" required />
       </div>
       <button type="submit" class="btn-primary" id="authSubmit">Đăng nhập</button>
       <div class="error-msg" id="authError"></div>
