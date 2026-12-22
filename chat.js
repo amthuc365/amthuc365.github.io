@@ -43,10 +43,18 @@ const chatForm = document.getElementById("chatForm");
 const msgInput = document.getElementById("msgInput");
 
 const imageInput = document.getElementById("imageInput");
-const imagePreviewBar = document.getElementById("imagePreviewBar");
+const imagePopover = document.getElementById("imagePopover");
 const imagePreviewThumb = document.getElementById("imagePreviewThumb");
-const imagePreviewName = document.getElementById("imagePreviewName");
 const clearImageBtn = document.getElementById("clearImageBtn");
+
+// Lightbox xem ảnh & zoom
+const lightboxModal = document.getElementById("lightboxModal");
+const lightboxStage = document.getElementById("lightboxStage");
+const lightboxImg = document.getElementById("lightboxImg");
+const zoomInBtn = document.getElementById("zoomInBtn");
+const zoomOutBtn = document.getElementById("zoomOutBtn");
+const zoomResetBtn = document.getElementById("zoomResetBtn");
+const lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
 
 // Nút đổi nhanh Sáng hồng / Tối (mặc định Sáng hồng)
 const themeBtn = document.createElement("button");
@@ -84,7 +92,9 @@ let myTypingRef = null;
 let typingStopTimer = null;
 let typingRenderTimer = null;
 let latestTypingMap = {};
+
 let pendingImageData = "";
+let pendingObjectUrl = "";
 
 // Theo dõi tin nhắn mới ở tất cả các phòng
 const unreadCounts = Object.fromEntries(ROOMS.map((r) => [r.id, 0]));
@@ -115,7 +125,8 @@ function escapeText(str) {
 
 function sanitizeImageDataUrl(val) {
   if (typeof val !== "string") return "";
-  return /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val) ? val : "";
+  const clean = val.replace(/\s+/g, "");
+  return /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(clean) ? clean : "";
 }
 
 function formatFullDateTime(ts) {
@@ -244,12 +255,21 @@ async function setTypingState(isTyping) {
   } catch (_) {}
 }
 
-function compressImageToDataUrl(file, maxSide = 900, quality = 0.72) {
+function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function compressImageToDataUrl(file, maxSide = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
         let { width, height } = img;
         if (width > maxSide || height > maxSide) {
           if (width >= height) {
@@ -265,38 +285,65 @@ function compressImageToDataUrl(file, maxSide = 900, quality = 0.72) {
         canvas.height = height;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, width, height);
+        URL.revokeObjectURL(url);
         resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = reject;
-      img.src = reader.result;
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        reject(err);
+      }
     };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+    img.onerror = (err) => {
+      URL.revokeObjectURL(url);
+      reject(err);
+    };
+    img.src = url;
   });
 }
 
 function clearPendingImage() {
   pendingImageData = "";
+  if (pendingObjectUrl) {
+    URL.revokeObjectURL(pendingObjectUrl);
+    pendingObjectUrl = "";
+  }
   if (imageInput) imageInput.value = "";
   if (imagePreviewThumb) imagePreviewThumb.removeAttribute("src");
-  if (imagePreviewBar) imagePreviewBar.hidden = true;
+  if (imagePopover) imagePopover.hidden = true;
 }
 
 if (imageInput) {
   imageInput.addEventListener("change", async () => {
     const file = imageInput.files?.[0];
     if (!file) return;
+
+    if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
+    pendingObjectUrl = URL.createObjectURL(file);
+    if (imagePreviewThumb) imagePreviewThumb.src = pendingObjectUrl;
+    if (imagePopover) imagePopover.hidden = false;
+
     try {
-      const compressed = await compressImageToDataUrl(file);
-      if (compressed.length > 1_400_000) {
+      let prepared = "";
+      try {
+        prepared = await compressImageToDataUrl(file);
+      } catch {
+        const raw = await readFileAsDataUrl(file);
+        if (sanitizeImageDataUrl(raw) && raw.length <= 1_400_000) {
+          prepared = raw;
+        }
+      }
+
+      if (!prepared || !sanitizeImageDataUrl(prepared)) {
+        alert("Không đọc được định dạng ảnh này.");
+        clearPendingImage();
+        return;
+      }
+      if (prepared.length > 1_400_000) {
         alert("Ảnh hơi lớn sau khi nén, hãy chọn ảnh nhẹ hơn.");
         clearPendingImage();
         return;
       }
-      pendingImageData = compressed;
-      if (imagePreviewThumb) imagePreviewThumb.src = compressed;
-      if (imagePreviewName) imagePreviewName.textContent = file.name;
-      if (imagePreviewBar) imagePreviewBar.hidden = false;
+
+      pendingImageData = prepared;
     } catch {
       alert("Không đọc được ảnh này.");
       clearPendingImage();
@@ -307,6 +354,130 @@ if (imageInput) {
 if (clearImageBtn) {
   clearImageBtn.addEventListener("click", clearPendingImage);
 }
+
+// Zoom & kéo ảnh trong Lightbox
+let lbScale = 1;
+let lbX = 0;
+let lbY = 0;
+let isDragging = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let pinchStartDist = 0;
+let pinchStartScale = 1;
+let lastTapTime = 0;
+
+function applyLightboxTransform() {
+  lightboxImg.style.transform = `translate(${lbX}px, ${lbY}px) scale(${lbScale})`;
+  zoomResetBtn.textContent = `${Math.round(lbScale * 100)}%`;
+}
+
+function setLightboxZoom(nextScale) {
+  lbScale = Math.min(4, Math.max(1, Number(nextScale.toFixed(2))));
+  if (lbScale === 1) {
+    lbX = 0;
+    lbY = 0;
+  }
+  applyLightboxTransform();
+}
+
+function openLightbox(src) {
+  if (!src) return;
+  lbScale = 1;
+  lbX = 0;
+  lbY = 0;
+  lightboxImg.src = src;
+  applyLightboxTransform();
+  lightboxModal.hidden = false;
+}
+
+function closeLightbox() {
+  lightboxModal.hidden = true;
+  lightboxImg.removeAttribute("src");
+  lbScale = 1;
+  lbX = 0;
+  lbY = 0;
+}
+
+messagesEl.addEventListener("click", (e) => {
+  const img = e.target.closest(".msg-photo");
+  if (!img) return;
+  openLightbox(img.getAttribute("src") || "");
+});
+
+zoomInBtn.addEventListener("click", () => setLightboxZoom(lbScale + 0.5));
+zoomOutBtn.addEventListener("click", () => setLightboxZoom(lbScale - 0.5));
+zoomResetBtn.addEventListener("click", () => setLightboxZoom(1));
+lightboxCloseBtn.addEventListener("click", closeLightbox);
+
+lightboxStage.addEventListener("click", (e) => {
+  if (e.target === lightboxStage) closeLightbox();
+});
+
+lightboxImg.addEventListener("dblclick", () => {
+  setLightboxZoom(lbScale > 1 ? 1 : 2.2);
+});
+
+lightboxStage.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  setLightboxZoom(lbScale + (e.deltaY < 0 ? 0.35 : -0.35));
+}, { passive: false });
+
+lightboxStage.addEventListener("pointerdown", (e) => {
+  if (e.target !== lightboxImg) return;
+  const now = Date.now();
+  if (now - lastTapTime < 280) {
+    setLightboxZoom(lbScale > 1 ? 1 : 2.2);
+    lastTapTime = 0;
+    return;
+  }
+  lastTapTime = now;
+
+  if (lbScale <= 1) return;
+  isDragging = true;
+  dragStartX = e.clientX - lbX;
+  dragStartY = e.clientY - lbY;
+  lightboxImg.setPointerCapture(e.pointerId);
+});
+
+lightboxStage.addEventListener("pointermove", (e) => {
+  if (!isDragging || lbScale <= 1) return;
+  lbX = e.clientX - dragStartX;
+  lbY = e.clientY - dragStartY;
+  applyLightboxTransform();
+});
+
+lightboxStage.addEventListener("pointerup", () => {
+  isDragging = false;
+});
+
+function getTouchDistance(touches) {
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.hypot(dx, dy);
+}
+
+lightboxStage.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 2) {
+    isDragging = false;
+    pinchStartDist = getTouchDistance(e.touches);
+    pinchStartScale = lbScale;
+  }
+}, { passive: true });
+
+lightboxStage.addEventListener("touchmove", (e) => {
+  if (e.touches.length === 2 && pinchStartDist > 0) {
+    const dist = getTouchDistance(e.touches);
+    setLightboxZoom(pinchStartScale * (dist / pinchStartDist));
+  }
+}, { passive: true });
+
+lightboxStage.addEventListener("touchend", () => {
+  pinchStartDist = 0;
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!lightboxModal.hidden && e.key === "Escape") closeLightbox();
+});
 
 function subscribeRoom() {
   if (currentMsgQuery) off(currentMsgQuery);
@@ -412,6 +583,7 @@ typingRenderTimer = setInterval(renderTypingBar, 1000);
 window.addEventListener("pagehide", () => {
   clearInterval(typingRenderTimer);
   setTypingState(false);
+  if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
 });
 
 subscribeRoom();
