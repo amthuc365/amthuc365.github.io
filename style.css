@@ -424,3 +424,74 @@ form button {
     transition: none !important;
   }
 }
+
+/* =========================
+   LIKE MESSAGE - CHAT 365
+========================= */
+
+.msg-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 42px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.msg.mine .like-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: white;
+}
+
+.like-btn:hover {
+  background: rgba(255, 77, 141, 0.18);
+  filter: none;
+  transform: scale(1.05);
+}
+
+.like-btn:active {
+  transform: scale(0.92);
+}
+
+.like-btn.liked {
+  border-color: #ff4d8d;
+  background: #ffe0eb;
+  color: #e52d69;
+}
+
+.msg.mine .like-btn.liked {
+  background: rgba(255, 255, 255, 0.3);
+  color: white;
+  border-color: white;
+}
+
+.like-heart {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.like-count {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.like-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
