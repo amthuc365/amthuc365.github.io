@@ -52,18 +52,29 @@
         .like-btn.liked { background: #ffe3e8; color: var(--primary-hover); }
         .delete-btn { background: transparent; color: var(--text-muted); font-size: 0.85rem; padding: 6px 10px; }
         .delete-btn:hover { color: #d90429; background: #fff0f3; }
+
+        /* Comments & Replies */
         .comments-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-color); }
         .comment-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-        .comment-item { background: #fff9fa; border: 1px solid var(--border-color); border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .comment-item { background: #fff9fa; border: 1px solid var(--border-color); border-radius: 12px; padding: 8px 12px; }
+        .comment-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
         .comment-author { font-weight: 700; font-size: 0.82rem; color: var(--primary-hover); }
         .comment-text { font-size: 0.9rem; white-space: pre-wrap; word-break: break-word; }
-        .comment-meta-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+        .comment-meta-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
         .comment-time { font-size: 0.7rem; color: var(--text-muted); }
-        .comment-like-btn { background: transparent; color: var(--text-muted); padding: 2px 6px; font-size: 0.78rem; border-radius: 10px; }
+        .comment-like-btn, .reply-btn { background: transparent; color: var(--text-muted); padding: 2px 7px; font-size: 0.78rem; border-radius: 10px; }
         .comment-like-btn.liked { color: var(--primary-hover); background: #ffe3e8; }
-        .comment-actions { display: flex; align-items: center; gap: 4px; }
+        .reply-btn:hover { color: var(--primary-hover); background: #fff0f3; }
         .comment-del { background: transparent; color: var(--text-muted); padding: 2px 6px; font-size: 0.8rem; border-radius: 6px; }
         .comment-del:hover { color: #d90429; background: #ffe3e8; }
+
+        .replies-list { margin-top: 8px; margin-left: 14px; padding-left: 10px; border-left: 2px solid var(--border-color); display: flex; flex-direction: column; gap: 6px; }
+        .reply-item { background: #ffffff; border: 1px solid #ffecef; border-radius: 10px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+        .reply-form { display: flex; gap: 6px; align-items: center; margin-top: 8px; margin-left: 14px; }
+        .reply-form input { margin-bottom: 0; padding: 7px 10px; font-size: 0.85rem; }
+        .reply-send-btn { background: var(--primary); color: white; padding: 7px 11px; font-size: 0.82rem; white-space: nowrap; }
+        .reply-cancel-btn { background: var(--bg-color); color: var(--text-muted); padding: 7px 9px; font-size: 0.82rem; }
+
         .comment-form { display: flex; gap: 8px; align-items: center; }
         .comment-form input { margin-bottom: 0; padding: 9px 12px; font-size: 0.9rem; }
         .comment-send-btn { background: var(--primary); color: white; padding: 9px 14px; font-size: 0.88rem; white-space: nowrap; }
@@ -146,6 +157,7 @@
         var selectedImageBase64 = null;
         var postsRef = null;
         var openComments = {};
+        var activeReplyBox = {};
 
         var elAuthSection = document.getElementById('auth-section');
         var elMainSection = document.getElementById('main-section');
@@ -264,13 +276,31 @@
                     Object.keys(post.comments).forEach(function(cid) {
                         var item = post.comments[cid];
                         if (item && typeof item === 'object') {
+                            var replies = [];
+                            if (item.replies && typeof item.replies === 'object') {
+                                Object.keys(item.replies).forEach(function(rid) {
+                                    var rItem = item.replies[rid];
+                                    if (rItem && typeof rItem === 'object') {
+                                        replies.push({
+                                            id: rid,
+                                            authorId: rItem.authorId || '',
+                                            authorEmail: rItem.authorEmail || '',
+                                            text: rItem.text || '',
+                                            createdAt: rItem.createdAt || 0,
+                                            likes: (rItem.likes && typeof rItem.likes === 'object') ? rItem.likes : {}
+                                        });
+                                    }
+                                });
+                                replies.sort(function(a, b) { return a.createdAt - b.createdAt; });
+                            }
                             comments.push({
                                 id: cid,
                                 authorId: item.authorId || '',
                                 authorEmail: item.authorEmail || '',
                                 text: item.text || '',
                                 createdAt: item.createdAt || 0,
-                                likes: (item.likes && typeof item.likes === 'object') ? item.likes : {}
+                                likes: (item.likes && typeof item.likes === 'object') ? item.likes : {},
+                                replies: replies
                             });
                         }
                     });
@@ -355,7 +385,7 @@
                     } else {
                         delete openComments[post.id];
                         commentsBox.classList.add('hidden');
-                        }
+                    }
                 };
 
                 footer.appendChild(likeBtn);
@@ -368,9 +398,13 @@
                 comments.forEach(function(c) {
                     var cLikeCount = Object.keys(c.likes).length;
                     var cLiked = Boolean(currentUser && c.likes[currentUser.uid]);
+                    var replyKey = post.id + '_' + c.id;
 
                     var cItem = document.createElement('div');
                     cItem.className = 'comment-item';
+
+                    var cTop = document.createElement('div');
+                    cTop.className = 'comment-top';
 
                     var cBody = document.createElement('div');
                     var cAuthor = document.createElement('div');
@@ -399,27 +433,147 @@
                         });
                     };
 
+                    var replyBtn = document.createElement('button');
+                    replyBtn.type = 'button';
+                    replyBtn.className = 'reply-btn';
+                    replyBtn.textContent = '↩️ Trả lời';
+                    replyBtn.onclick = function() {
+                        activeReplyBox[replyKey] = !activeReplyBox[replyKey];
+                        renderFeed(posts);
+                    };
+
                     cMeta.appendChild(cTime);
                     cMeta.appendChild(cLikeBtn);
+                    cMeta.appendChild(replyBtn);
 
                     cBody.appendChild(cAuthor);
                     cBody.appendChild(cText);
                     cBody.appendChild(cMeta);
-                    cItem.appendChild(cBody);
+                    cTop.appendChild(cBody);
 
                     if (currentUser && (c.authorId === currentUser.uid || authorId === currentUser.uid)) {
-                        var cActions = document.createElement('div');
-                        cActions.className = 'comment-actions';
                         var cDel = document.createElement('button');
                         cDel.type = 'button';
                         cDel.className = 'comment-del';
                         cDel.textContent = '✕';
                         cDel.onclick = function() {
+                            delete activeReplyBox[replyKey];
                             db.ref('posts/' + post.id + '/comments/' + c.id).remove();
                         };
-                        cActions.appendChild(cDel);
-                        cItem.appendChild(cActions);
+                        cTop.appendChild(cDel);
                     }
+                    cItem.appendChild(cTop);
+
+                    if (c.replies.length) {
+                        var repliesList = document.createElement('div');
+                        repliesList.className = 'replies-list';
+
+                        c.replies.forEach(function(r) {
+                            var rLikeCount = Object.keys(r.likes).length;
+                            var rLiked = Boolean(currentUser && r.likes[currentUser.uid]);
+
+                            var rItem = document.createElement('div');
+                            rItem.className = 'reply-item';
+
+                            var rBody = document.createElement('div');
+                            var rAuthor = document.createElement('div');
+                            rAuthor.className = 'comment-author';
+                            rAuthor.textContent = '@' + (r.authorEmail ? r.authorEmail.split('@')[0] : 'ẩn danh');
+                            var rText = document.createElement('div');
+                            rText.className = 'comment-text';
+                            rText.textContent = r.text;
+
+                            var rMeta = document.createElement('div');
+                            rMeta.className = 'comment-meta-row';
+                            var rTime = document.createElement('span');
+                            rTime.className = 'comment-time';
+                            rTime.textContent = formatTime(r.createdAt);
+
+                            var rLikeBtn = document.createElement('button');
+                            rLikeBtn.type = 'button';
+                            rLikeBtn.className = 'comment-like-btn' + (rLiked ? ' liked' : '');
+                            rLikeBtn.textContent = (rLiked ? '❤️ ' : '🤍 ') + rLikeCount;
+                            rLikeBtn.onclick = function() {
+                                if (!currentUser) return;
+                                var rLikeRef = db.ref('posts/' + post.id + '/comments/' + c.id + '/replies/' + r.id + '/likes/' + currentUser.uid);
+                                rLikeRef.once('value', function(snap) {
+                                    if (snap.exists()) rLikeRef.remove();
+                                    else rLikeRef.set(true);
+                                });
+                            };
+
+                            rMeta.appendChild(rTime);
+                            rMeta.appendChild(rLikeBtn);
+                            rBody.appendChild(rAuthor);
+                            rBody.appendChild(rText);
+                            rBody.appendChild(rMeta);
+                            rItem.appendChild(rBody);
+
+                            if (currentUser && (r.authorId === currentUser.uid || c.authorId === currentUser.uid || authorId === currentUser.uid)) {
+                                var rDel = document.createElement('button');
+                                rDel.type = 'button';
+                                rDel.className = 'comment-del';
+                                rDel.textContent = '✕';
+                                rDel.onclick = function() {
+                                    db.ref('posts/' + post.id + '/comments/' + c.id + '/replies/' + r.id).remove();
+                                };
+                                rItem.appendChild(rDel);
+                            }
+                            repliesList.appendChild(rItem);
+                        });
+
+                        cItem.appendChild(repliesList);
+                    }
+
+                    if (activeReplyBox[replyKey]) {
+                        var rForm = document.createElement('div');
+                        rForm.className = 'reply-form';
+                        var rInput = document.createElement('input');
+                        rInput.type = 'text';
+                        rInput.placeholder = 'Trả lời @' + (c.authorEmail ? c.authorEmail.split('@')[0] : 'ẩn danh') + '...';
+                        var rSendBtn = document.createElement('button');
+                        rSendBtn.type = 'button';
+                        rSendBtn.className = 'reply-send-btn';
+                        rSendBtn.textContent = 'Gửi';
+                        var rCancelBtn = document.createElement('button');
+                        rCancelBtn.type = 'button';
+                        rCancelBtn.className = 'reply-cancel-btn';
+                        rCancelBtn.textContent = '✕';
+
+                        function sendReply() {
+                            if (!currentUser) return;
+                            var val = rInput.value.trim();
+                            if (!val) return;
+                            rSendBtn.disabled = true;
+                            openComments[post.id] = true;
+                            db.ref('posts/' + post.id + '/comments/' + c.id + '/replies').push().set({
+                                authorId: currentUser.uid,
+                                authorEmail: currentUser.email,
+                                text: val,
+                                createdAt: Date.now()
+                            }).then(function() {
+                                rInput.value = '';
+                                delete activeReplyBox[replyKey];
+                            }).catch(function(e) {
+                                setPostFeedback('', 'Lỗi trả lời: ' + e.message);
+                            }).finally(function() {
+                                rSendBtn.disabled = false;
+                            });
+                        }
+
+                        rSendBtn.onclick = sendReply;
+                        rInput.onkeydown = function(e) { if (e.key === 'Enter') sendReply(); };
+                        rCancelBtn.onclick = function() {
+                            delete activeReplyBox[replyKey];
+                            renderFeed(posts);
+                        };
+
+                        rForm.appendChild(rInput);
+                        rForm.appendChild(rSendBtn);
+                        rForm.appendChild(rCancelBtn);
+                        cItem.appendChild(rForm);
+                    }
+
                     commentList.appendChild(cItem);
                 });
 
@@ -503,4 +657,3 @@
     </script>
 </body>
 </html>
-    
