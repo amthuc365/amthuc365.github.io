@@ -3,29 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mạng Xã Hội Mini</title>
+    <title>Cây Tre — Mạng xã hội</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Thanh điều hướng -->
-    <header class="navbar">
-        <div class="logo">SocialHub</div>
-        <div id="user-info" class="user-info">
-            <button id="btn-login" class="btn-primary">Đăng nhập bằng Google</button>
-        </div>
+    <!-- Thanh điều hướng (chỉ hiện khi đã đăng nhập) -->
+    <header id="navbar" class="navbar hidden">
+        <div class="logo">Cây Tre</div>
+        <div id="user-info" class="user-info"></div>
     </header>
+
+    <!-- Màn hình Đăng nhập / Đăng ký kiểu Facebook -->
+    <section id="auth-screen" class="auth-screen">
+        <div class="auth-wrap">
+            <div class="auth-brand">
+                <h1 class="brand-title">Cây Tre</h1>
+                <p class="brand-subtitle">Kết nối bạn bè, chia sẻ khoảnh khắc và câu chuyện mỗi ngày quanh bạn.</p>
+            </div>
+
+            <div class="auth-card">
+                <form id="login-form" class="auth-form">
+                    <input type="email" id="login-email" placeholder="Email" required autocomplete="email">
+                    <input type="password" id="login-password" placeholder="Mật khẩu" required autocomplete="current-password">
+                    <button type="submit" id="btn-email-login" class="btn-fb-primary">Đăng nhập</button>
+                    <button type="button" id="btn-forgot-password" class="btn-link">Quên mật khẩu?</button>
+                </form>
+
+                <div class="divider"></div>
+
+                <button type="button" id="btn-open-register" class="btn-fb-green">Tạo tài khoản mới</button>
+
+                <div class="divider-text"><span>hoặc</span></div>
+
+                <button type="button" id="btn-login" class="btn-google">Tiếp tục với Google</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Đăng ký tài khoản mới -->
+    <div id="register-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="register-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="register-title">Đăng ký</h2>
+                    <p>Nhanh chóng và dễ dàng.</p>
+                </div>
+                <button type="button" id="btn-close-register" class="modal-close" aria-label="Đóng">✕</button>
+            </div>
+            <form id="register-form" class="auth-form">
+                <input type="text" id="reg-name" placeholder="Họ và tên" required autocomplete="name">
+                <input type="email" id="reg-email" placeholder="Email" required autocomplete="email">
+                <input type="password" id="reg-password" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" minlength="6" required autocomplete="new-password">
+                <button type="submit" id="btn-submit-register" class="btn-fb-green">Đăng ký</button>
+            </form>
+        </div>
+    </div>
 
     <!-- Khu vực nội dung chính (Ẩn khi chưa đăng nhập) -->
     <main id="main-app" class="container hidden">
-        <!-- Cột trái: Danh sách người dùng & Kết bạn -->
         <aside class="sidebar">
             <h3>Gợi ý kết bạn</h3>
             <ul id="users-list" class="users-list"></ul>
         </aside>
 
-        <!-- Cột phải: Đăng bài & Bảng tin -->
         <section class="feed-section">
-            <!-- Khung tạo bài viết -->
             <div class="card create-post">
                 <textarea id="post-content" rows="3" placeholder="Bạn đang nghĩ gì thế?"></textarea>
                 <div class="post-actions">
@@ -36,12 +77,10 @@
                 </div>
             </div>
 
-            <!-- Danh sách bài viết -->
             <div id="posts-feed" class="posts-feed"></div>
         </section>
     </main>
 
-    <!-- Nhúng Firebase SDK & Script xử lý -->
     <script type="module" src="app.js"></script>
 </body>
 </html>
