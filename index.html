@@ -382,4 +382,130 @@
                     }
                 };
 
-                footer
+                footer.appendChild(likeBtn);
+                footer.appendChild(commentToggleBtn);
+                card.appendChild(footer);
+
+                var commentList = document.createElement('div');
+                commentList.className = 'comment-list';
+
+                comments.forEach(function(c) {
+                    var cItem = document.createElement('div');
+                    cItem.className = 'comment-item';
+
+                    var cBody = document.createElement('div');
+                    var cAuthor = document.createElement('div');
+                    cAuthor.className = 'comment-author';
+                    cAuthor.textContent = '@' + (c.authorEmail ? c.authorEmail.split('@')[0] : 'ẩn danh');
+                    var cText = document.createElement('div');
+                    cText.className = 'comment-text';
+                    cText.textContent = c.text;
+                    var cTime = document.createElement('div');
+                    cTime.className = 'comment-time';
+                    cTime.textContent = formatTime(c.createdAt);
+
+                    cBody.appendChild(cAuthor);
+                    cBody.appendChild(cText);
+                    cBody.appendChild(cTime);
+                    cItem.appendChild(cBody);
+
+                    if (currentUser && (c.authorId === currentUser.uid || authorId === currentUser.uid)) {
+                        var cDel = document.createElement('button');
+                        cDel.type = 'button';
+                        cDel.className = 'comment-del';
+                        cDel.textContent = '✕';
+                        cDel.onclick = function() {
+                            db.ref('posts/' + post.id + '/comments/' + c.id).remove();
+                        };
+                        cItem.appendChild(cDel);
+                    }
+                    commentList.appendChild(cItem);
+                });
+
+                var form = document.createElement('div');
+                form.className = 'comment-form';
+                var cInput = document.createElement('input');
+                cInput.type = 'text';
+                cInput.placeholder = 'Viết bình luận...';
+                var sendBtn = document.createElement('button');
+                sendBtn.type = 'button';
+                sendBtn.className = 'comment-send-btn';
+                sendBtn.textContent = 'Gửi';
+
+                function sendComment() {
+                    if (!currentUser) return;
+                    var val = cInput.value.trim();
+                    if (!val) return;
+                    sendBtn.disabled = true;
+                    openComments[post.id] = true;
+                    db.ref('posts/' + post.id + '/comments').push().set({
+                        authorId: currentUser.uid,
+                        authorEmail: currentUser.email,
+                        text: val,
+                        createdAt: Date.now()
+                    }).then(function() {
+                        cInput.value = '';
+                    }).catch(function(e) {
+                        setPostFeedback('', 'Lỗi bình luận: ' + e.message);
+                    }).finally(function() {
+                        sendBtn.disabled = false;
+                    });
+                }
+
+                sendBtn.onclick = sendComment;
+                cInput.onkeydown = function(e) {
+                    if (e.key === 'Enter') sendComment();
+                };
+
+                form.appendChild(cInput);
+                form.appendChild(sendBtn);
+                commentsBox.appendChild(commentList);
+                commentsBox.appendChild(form);
+                card.appendChild(commentsBox);
+
+                elFeed.appendChild(card);
+            });
+        }
+
+        function startFeedListener() {
+            if (postsRef) postsRef.off();
+            postsRef = db.ref('posts');
+            postsRef.on('value', function(snapshot) {
+                var posts = [];
+                snapshot.forEach(function(child) {
+                    var val = child.val();
+                    if (val && typeof val === 'object') {
+                        val.id = child.key;
+                        posts.push(val);
+                    }
+                });
+                posts.sort(function(a, b) {
+                    return (b.createdAt || b.timestamp || 0) - (a.createdAt || a.timestamp || 0);
+                });
+                renderFeed(posts);
+            }, function(err) {
+                elFeed.innerHTML = '<div class="error-msg">Lỗi tải bảng tin: ' + err.message + '</div>';
+            });
+        }
+
+        auth.onAuthStateChanged(function(user) {
+            currentUser = user;
+            if (user) {
+                elAuthSection.classList.add('hidden');
+                elMainSection.classList.remove('hidden');
+                elUserNav.classList.remove('hidden');
+                document.getElementById('current-user-email').textContent = (user.email || '').split('@')[0];
+                startFeedListener();
+            } else {
+                if (postsRef) {
+                    postsRef.off();
+                    postsRef = null;
+                }
+                elAuthSection.classList.remove('hidden');
+                elMainSection.classList.add('hidden');
+                elUserNav.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
