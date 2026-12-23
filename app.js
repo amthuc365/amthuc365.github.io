@@ -3,14 +3,14 @@ import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signO
 import { getDatabase, ref, set, push, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 // 1. DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY
-const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-    projectId: "YOUR_PROJECT",
-    storageBucket: "YOUR_PROJECT.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
+const firebaseConfig = { 
+  apiKey : "AIzaSyDUmj54YGZR4Ki49M7aZpAp6Vi5-0Oekqw" , 
+  authDomain : "chat-365-vutriduc.firebaseapp.com" , 
+  URL cơ sở dữ liệu : "https://chat-365-vutriduc-default-rtdb.asia-southeast1.firebasedatabase.app" , 
+  projectId : "chat-365-vutriduc" , 
+  storageBucket : "chat-365-vutriduc.firebasestorage.app" , 
+  messagingSenderId : "655482399408" , 
+  appId : "1:655482399408:web:b7039da16cee2d45372975" 
 };
 
 // 2. DÁN API KEY CỦA IMGBB ĐỂ UPLOAD ẢNH MIỄN PHÍ (Lấy tại api.imgbb.com)
