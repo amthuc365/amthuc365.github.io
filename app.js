@@ -3,6 +3,10 @@ import {
   getAuth,
   signInWithPopup,
   GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  updateProfile,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -15,7 +19,6 @@ import {
   update
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-// 1. Cấu hình Firebase
 const firebaseConfig = {
   apiKey: "AIzaSyDUmj54YGZR4Ki49M7aZpAp6Vi5-0Oekqw",
   authDomain: "chat-365-vutriduc.firebaseapp.com",
@@ -26,8 +29,8 @@ const firebaseConfig = {
   appId: "1:655482399408:web:b7039da16cee2d45372975"
 };
 
-// 2. API Key ImgBB
 const IMGBB_API_KEY = "f87437c8b5f068bf22173c4ed5cbabb9";
+const DEFAULT_AVATAR = "https://ui-avatars.com/api/?name=Cay+Tre&background=e7f3ff&color=1877f2";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -36,62 +39,156 @@ const provider = new GoogleAuthProvider();
 
 let currentUser = null;
 
-// --- XỬ LÝ ĐĂNG NHẬP / ĐĂNG XUẤT ---
-const userInfoDiv = document.getElementById("user-info");
+// DOM elements
+const navbar = document.getElementById("navbar");
+const authScreen = document.getElementById("auth-screen");
 const mainApp = document.getElementById("main-app");
+const userInfoDiv = document.getElementById("user-info");
 
-function bindLoginButton() {
-  const btnLogin = document.getElementById("btn-login");
-  if (!btnLogin) return;
+const loginForm = document.getElementById("login-form");
+const btnForgotPassword = document.getElementById("btn-forgot-password");
+const btnGoogleLogin = document.getElementById("btn-login");
 
-  btnLogin.onclick = async () => {
-    try {
-      await signInWithPopup(auth, provider);
-    } catch (err) {
-      alert("Lỗi đăng nhập: " + err.message);
-    }
-  };
+const registerModal = document.getElementById("register-modal");
+const registerForm = document.getElementById("register-form");
+const btnOpenRegister = document.getElementById("btn-open-register");
+const btnCloseRegister = document.getElementById("btn-close-register");
+
+function avatarForUser(user) {
+  if (user?.photoURL) return user.photoURL;
+  const label = encodeURIComponent(user?.displayName || user?.email || "CT");
+  return `https://ui-avatars.com/api/?name=${label}&background=e7f3ff&color=1877f2`;
 }
 
-bindLoginButton();
+function formatAuthError(err) {
+  switch (err?.code) {
+    case "auth/email-already-in-use":
+      return "Email này đã được đăng ký.";
+    case "auth/invalid-email":
+      return "Địa chỉ email không hợp lệ.";
+    case "auth/weak-password":
+      return "Mật khẩu cần ít nhất 6 ký tự.";
+    case "auth/invalid-credential":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+      return "Email hoặc mật khẩu không đúng.";
+    default:
+      return err?.message || "Đã xảy ra lỗi xác thực.";
+  }
+}
 
-onAuthStateChanged(auth, (user) => {
+// Modal đăng ký
+btnOpenRegister.onclick = () => registerModal.classList.remove("hidden");
+btnCloseRegister.onclick = () => registerModal.classList.add("hidden");
+registerModal.onclick = (e) => {
+  if (e.target === registerModal) registerModal.classList.add("hidden");
+};
+
+// Đăng nhập Email/Mật khẩu
+loginForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const email = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-password").value;
+  const submitBtn = document.getElementById("btn-email-login");
+
+  submitBtn.disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (err) {
+    alert("Lỗi đăng nhập: " + formatAuthError(err));
+  } finally {
+    submitBtn.disabled = false;
+  }
+};
+
+// Quên mật khẩu
+btnForgotPassword.onclick = async () => {
+  const email = document.getElementById("login-email").value.trim();
+  if (!email) {
+    return alert("Nhập email của bạn vào ô Email ở trên rồi bấm Quên mật khẩu.");
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    alert("Đã gửi email đặt lại mật khẩu. Kiểm tra hộp thư (cả mục Spam).");
+  } catch (err) {
+    alert("Không thể gửi email: " + formatAuthError(err));
+  }
+};
+
+// Đăng ký tài khoản mới
+registerForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const name = document.getElementById("reg-name").value.trim();
+  const email = document.getElementById("reg-email").value.trim();
+  const password = document.getElementById("reg-password").value;
+  const submitBtn = document.getElementById("btn-submit-register");
+
+  submitBtn.disabled = true;
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    const defaultPhoto = avatarForUser({ displayName: name, email });
+    await updateProfile(cred.user, { displayName: name, photoURL: defaultPhoto });
+
+    await set(ref(db, `users/${cred.user.uid}`), {
+      name,
+      photo: defaultPhoto,
+      email
+    });
+
+    registerForm.reset();
+    registerModal.classList.add("hidden");
+  } catch (err) {
+    alert("Lỗi đăng ký: " + formatAuthError(err));
+  } finally {
+    submitBtn.disabled = false;
+  }
+};
+
+// Đăng nhập Google
+btnGoogleLogin.onclick = async () => {
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (err) {
+    alert("Lỗi đăng nhập Google: " + formatAuthError(err));
+  }
+};
+
+// Theo dõi trạng thái đăng nhập
+onAuthStateChanged(auth, async (user) => {
   if (user) {
     currentUser = user;
+    const displayName = user.displayName || user.email?.split("@")[0] || "Người dùng";
+    const photo = avatarForUser(user);
 
-    // Lưu thông tin user lên Firebase để người khác tìm & kết bạn
-    set(ref(db, `users/${user.uid}`), {
-      name: user.displayName || "Người dùng",
-      photo: user.photoURL || "",
+    await set(ref(db, `users/${user.uid}`), {
+      name: displayName,
+      photo,
       email: user.email || ""
     });
 
     userInfoDiv.innerHTML = `
-      <img src="${user.photoURL || ""}" alt="Avatar">
-      <span>${user.displayName || "Người dùng"}</span>
+      <img src="${photo}" alt="Avatar">
+      <span>${displayName}</span>
       <button id="btn-logout" class="btn-secondary">Thoát</button>
     `;
+    document.getElementById("btn-logout").onclick = () => signOut(auth);
 
-    document.getElementById("btn-logout").onclick = async () => {
-      try {
-        await signOut(auth);
-      } catch (err) {
-        alert("Lỗi đăng xuất: " + err.message);
-      }
-    };
-
+    authScreen.classList.add("hidden");
+    registerModal.classList.add("hidden");
+    navbar.classList.remove("hidden");
     mainApp.classList.remove("hidden");
+
     loadUsers();
     loadPosts();
   } else {
     currentUser = null;
+    navbar.classList.add("hidden");
     mainApp.classList.add("hidden");
-    userInfoDiv.innerHTML = `<button id="btn-login" class="btn-primary">Đăng nhập bằng Google</button>`;
-    bindLoginButton();
+    authScreen.classList.remove("hidden");
   }
 });
 
-// --- HIỂN THỊ DANH SÁCH NGƯỜI DÙNG & KẾT BẠN ---
+// --- DANH SÁCH NGƯỜI DÙNG & KẾT BẠN ---
 function loadUsers() {
   const usersRef = ref(db, "users");
   const friendsRef = ref(db, `friends/${currentUser.uid}`);
@@ -113,7 +210,7 @@ function loadUsers() {
         li.className = "user-item";
         li.innerHTML = `
           <div class="user-item-info">
-            <img src="${u.photo || ""}" alt="Avatar">
+            <img src="${u.photo || DEFAULT_AVATAR}" alt="Avatar">
             <span>${u.name || "Người dùng"}</span>
           </div>
           <button class="${isFriend ? "btn-secondary" : "btn-primary"}" onclick="toggleFriend('${uid}', ${isFriend})">
@@ -139,7 +236,7 @@ window.toggleFriend = async (targetUid, isFriend) => {
   }
 };
 
-// --- UPLOAD ẢNH & ĐĂNG BÀI VIẾT ---
+// --- UPLOAD ẢNH & ĐĂNG BÀI ---
 const postImageInput = document.getElementById("post-image");
 const fileNameSpan = document.getElementById("file-name");
 const btnPost = document.getElementById("btn-post");
@@ -181,11 +278,13 @@ btnPost.onclick = async () => {
       imageUrl = await uploadImageToImgBB(file);
     }
 
+    const displayName = currentUser.displayName || currentUser.email?.split("@")[0] || "Người dùng";
     const newPostRef = push(ref(db, "posts"));
+
     await set(newPostRef, {
       authorId: currentUser.uid,
-      authorName: currentUser.displayName || "Người dùng",
-      authorPhoto: currentUser.photoURL || "",
+      authorName: displayName,
+      authorPhoto: avatarForUser(currentUser),
       content,
       imageUrl,
       timestamp: Date.now(),
@@ -203,7 +302,7 @@ btnPost.onclick = async () => {
   }
 };
 
-// --- HIỂN THỊ BẢNG TIN & THẢ TIM ---
+// --- BẢNG TIN & THẢ TIM ---
 function loadPosts() {
   const postsRef = ref(db, "posts");
 
@@ -226,7 +325,7 @@ function loadPosts() {
       postEl.className = "card";
       postEl.innerHTML = `
         <div class="post-header">
-          <img src="${post.authorPhoto || ""}" alt="Avatar">
+          <img src="${post.authorPhoto || DEFAULT_AVATAR}" alt="Avatar">
           <div>
             <div class="post-author">${post.authorName || "Người dùng"}</div>
             <div class="post-time">${dateStr}</div>
