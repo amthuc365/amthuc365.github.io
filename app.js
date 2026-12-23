@@ -15,7 +15,6 @@ import {
   ref,
   set,
   push,
-  remove,
   onValue,
   update
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
@@ -42,7 +41,6 @@ let currentUser = null;
 let usersCache = {};
 let friendsCache = {};
 let postsCache = {};
-let openCommentsPosts = new Set();
 let activeView = "feed"; // "feed" | "profile"
 let viewedProfileUid = null;
 
@@ -265,7 +263,6 @@ function subscribeRealtimeData() {
     const me = usersCache[currentUser.uid];
     if (me) renderNavbarUser(me.name || "Người dùng", me.photo || DEFAULT_AVATAR);
     renderUsersSidebar();
-    renderFeed();
     if (activeView === "profile") renderProfileView();
   });
 
@@ -393,19 +390,25 @@ function renderProfileView() {
   };
 
   const coverEl = document.getElementById("profile-cover");
-  coverEl.style.backgroundImage = profile.cover ? `url("${profile.cover}")` : "";
+  if (profile.cover) {
+    coverEl.style.backgroundImage = `url("${profile.cover}")`;
+  } else {
+    coverEl.style.backgroundImage = "";
+  }
 
   document.getElementById("profile-avatar").src = profile.photo || DEFAULT_AVATAR;
   document.getElementById("profile-name").textContent = profile.name || "Người dùng";
   document.getElementById("profile-bio").textContent =
     profile.bio || (uid === currentUser?.uid ? "Chưa có tiểu sử. Bấm Chỉnh sửa hồ sơ để thêm." : "Chưa có tiểu sử.");
 
+  // Đếm bài viết của người này
   const userPostEntries = Object.entries(postsCache)
     .filter(([, post]) => post.authorId === uid)
     .sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
 
   document.getElementById("profile-post-count").textContent = userPostEntries.length;
 
+  // Bạn bè của người này (nếu là mình dùng friendsCache, nếu là người khác đếm từ danh sách user khác nếu có)
   const friendIds = uid === currentUser?.uid
     ? Object.keys(friendsCache).filter((id) => friendsCache[id])
     : [];
@@ -432,6 +435,7 @@ function renderProfileView() {
     });
   }
 
+  // Nút hành động trên trang cá nhân
   const actionsEl = document.getElementById("profile-actions");
   if (uid === currentUser?.uid) {
     actionsEl.innerHTML = `<button type="button" class="btn-primary" onclick="openEditProfileModal()">✏️ Chỉnh sửa hồ sơ</button>`;
@@ -444,6 +448,7 @@ function renderProfileView() {
     `;
   }
 
+  // Danh sách bài viết của người này
   const profileFeed = document.getElementById("profile-posts-feed");
   profileFeed.innerHTML = "";
   if (userPostEntries.length === 0) {
@@ -506,8 +511,7 @@ btnPost.onclick = async () => {
       content,
       imageUrl,
       timestamp: Date.now(),
-      likes: {},
-      comments: {}
+      likes: {}
     });
 
     document.getElementById("post-content").value = "";
@@ -521,45 +525,7 @@ btnPost.onclick = async () => {
   }
 };
 
-// --- BẢNG TIN, THẢ TIM & BÌNH LUẬN ---
-function renderCommentsHtml(postId, commentsObj = {}) {
-  const entries = Object.entries(commentsObj).sort(
-    (a, b) => (a[1].timestamp || 0) - (b[1].timestamp || 0)
-  );
-
-  const itemsHtml = entries.map(([commentId, c]) => {
-    const author = usersCache[c.authorId] || {};
-    const name = author.name || c.authorName || "Người dùng";
-    const photo = author.photo || c.authorPhoto || DEFAULT_AVATAR;
-    const timeStr = new Date(c.timestamp || Date.now()).toLocaleString("vi-VN");
-    const canDelete = currentUser && c.authorId === currentUser.uid;
-
-    return `
-      <div class="comment-item">
-        <img src="${escapeHtml(photo)}" alt="Avatar" onclick="openProfile('${escapeHtml(c.authorId || "")}')">
-        <div class="comment-bubble">
-          <div class="comment-head">
-            <span class="comment-author" onclick="openProfile('${escapeHtml(c.authorId || "")}')">${escapeHtml(name)}</span>
-            <span class="comment-time">${escapeHtml(timeStr)}</span>
-          </div>
-          <div class="comment-text">${escapeHtml(c.text || "")}</div>
-        </div>
-        ${canDelete ? `<button type="button" class="comment-delete" title="Xóa bình luận" onclick="deleteComment('${postId}', '${commentId}')">✕</button>` : ""}
-      </div>
-    `;
-  }).join("");
-
-  return `
-    <div class="comments-section">
-      <div class="comment-list">${itemsHtml}</div>
-      <form class="comment-form" onsubmit="submitComment(event, '${postId}')">
-        <input type="text" class="comment-input" placeholder="Viết bình luận..." required maxlength="500">
-        <button type="submit" class="comment-submit">Gửi</button>
-      </form>
-    </div>
-  `;
-}
-
+// --- BẢNG TIN & THẢ TIM ---
 function createPostElement(id, post) {
   const authorProfile = usersCache[post.authorId] || {};
   const authorName = authorProfile.name || post.authorName || "Người dùng";
@@ -568,11 +534,52 @@ function createPostElement(id, post) {
   const likesObj = post.likes || {};
   const likeCount = Object.keys(likesObj).length;
   const isLiked = !!(currentUser && likesObj[currentUser.uid]);
-
-  const commentsObj = post.comments || {};
-  const commentCount = Object.keys(commentsObj).length;
-  const isCommentsOpen = openCommentsPosts.has(id) || commentCount > 0;
-
   const dateStr = new Date(post.timestamp || Date.now()).toLocaleString("vi-VN");
 
   const postEl = document.createElement("div");
+  postEl.className = "card";
+  postEl.innerHTML = `
+    <div class="post-header">
+      <div class="post-author-link" onclick="openProfile('${escapeHtml(post.authorId || "")}')">
+        <img src="${escapeHtml(authorPhoto)}" alt="Avatar">
+        <div>
+          <div class="post-author">${escapeHtml(authorName)}</div>
+          <div class="post-time">${escapeHtml(dateStr)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="post-text">${escapeHtml(post.content || "")}</div>
+    ${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" class="post-img" alt="Ảnh bài viết">` : ""}
+    <div class="post-footer">
+      <button class="btn-secondary" onclick="toggleLike('${id}', ${isLiked})">
+        ${isLiked ? "❤️" : "🤍"} Thích (${likeCount})
+      </button>
+    </div>
+  `;
+  return postEl;
+}
+
+function renderFeed() {
+  const feed = document.getElementById("posts-feed");
+  if (!feed) return;
+  feed.innerHTML = "";
+
+  const entries = Object.entries(postsCache).sort(
+    (a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0)
+  );
+
+  entries.forEach(([id, post]) => {
+    feed.appendChild(createPostElement(id, post));
+  });
+}
+
+window.toggleLike = async (postId, isLiked) => {
+  if (!currentUser) return;
+  const likeRef = ref(db, `posts/${postId}/likes/${currentUser.uid}`);
+
+  try {
+    await set(likeRef, isLiked ? null : true);
+  } catch (err) {
+    alert("Lỗi thả tim: " + err.message);
+  }
+};
