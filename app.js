@@ -70,6 +70,17 @@ const btnCloseEditProfile = document.getElementById("btn-close-edit-profile");
 const editAvatarInput = document.getElementById("edit-avatar");
 const editCoverInput = document.getElementById("edit-cover");
 
+const createPostModal = document.getElementById("create-post-modal");
+const btnCloseCreatePost = document.getElementById("btn-close-create-post");
+const modalPostContent = document.getElementById("modal-post-content");
+const modalPostImage = document.getElementById("modal-post-image");
+const modalFileName = document.getElementById("modal-file-name");
+const btnModalPost = document.getElementById("btn-modal-post");
+
+const postImageInput = document.getElementById("post-image");
+const fileNameSpan = document.getElementById("file-name");
+const btnPost = document.getElementById("btn-post");
+
 function escapeHtml(text = "") {
   return String(text)
     .replaceAll("&", "&amp;")
@@ -134,6 +145,25 @@ btnOpenRegister.onclick = () => registerModal.classList.remove("hidden");
 btnCloseRegister.onclick = () => registerModal.classList.add("hidden");
 registerModal.onclick = (e) => {
   if (e.target === registerModal) registerModal.classList.add("hidden");
+};
+
+// Modal đăng bài nhanh (Trang cá nhân)
+window.openCreatePostModal = () => {
+  if (!currentUser) return;
+  modalPostContent.value = "";
+  modalPostImage.value = "";
+  modalFileName.textContent = "";
+  createPostModal.classList.remove("hidden");
+  modalPostContent.focus();
+};
+
+btnCloseCreatePost.onclick = () => createPostModal.classList.add("hidden");
+createPostModal.onclick = (e) => {
+  if (e.target === createPostModal) createPostModal.classList.add("hidden");
+};
+
+modalPostImage.onchange = () => {
+  modalFileName.textContent = modalPostImage.files[0] ? modalPostImage.files[0].name : "";
 };
 
 // Đăng nhập Email/Mật khẩu
@@ -233,6 +263,7 @@ onAuthStateChanged(auth, async (user) => {
 
     authScreen.classList.add("hidden");
     registerModal.classList.add("hidden");
+    createPostModal.classList.add("hidden");
     navbar.classList.remove("hidden");
     switchView(activeView, activeView === "profile" ? viewedProfileUid : user.uid);
 
@@ -242,6 +273,7 @@ onAuthStateChanged(auth, async (user) => {
     navbar.classList.add("hidden");
     mainApp.classList.add("hidden");
     profileView.classList.add("hidden");
+    createPostModal.classList.add("hidden");
     authScreen.classList.remove("hidden");
   }
 });
@@ -390,25 +422,19 @@ function renderProfileView() {
   };
 
   const coverEl = document.getElementById("profile-cover");
-  if (profile.cover) {
-    coverEl.style.backgroundImage = `url("${profile.cover}")`;
-  } else {
-    coverEl.style.backgroundImage = "";
-  }
+  coverEl.style.backgroundImage = profile.cover ? `url("${profile.cover}")` : "";
 
   document.getElementById("profile-avatar").src = profile.photo || DEFAULT_AVATAR;
   document.getElementById("profile-name").textContent = profile.name || "Người dùng";
   document.getElementById("profile-bio").textContent =
     profile.bio || (uid === currentUser?.uid ? "Chưa có tiểu sử. Bấm Chỉnh sửa hồ sơ để thêm." : "Chưa có tiểu sử.");
 
-  // Đếm bài viết của người này
   const userPostEntries = Object.entries(postsCache)
     .filter(([, post]) => post.authorId === uid)
     .sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
 
   document.getElementById("profile-post-count").textContent = userPostEntries.length;
 
-  // Bạn bè của người này (nếu là mình dùng friendsCache, nếu là người khác đếm từ danh sách user khác nếu có)
   const friendIds = uid === currentUser?.uid
     ? Object.keys(friendsCache).filter((id) => friendsCache[id])
     : [];
@@ -435,10 +461,12 @@ function renderProfileView() {
     });
   }
 
-  // Nút hành động trên trang cá nhân
   const actionsEl = document.getElementById("profile-actions");
   if (uid === currentUser?.uid) {
-    actionsEl.innerHTML = `<button type="button" class="btn-primary" onclick="openEditProfileModal()">✏️ Chỉnh sửa hồ sơ</button>`;
+    actionsEl.innerHTML = `
+      <button type="button" class="btn-primary" onclick="openCreatePostModal()">✍️ Đăng bài</button>
+      <button type="button" class="btn-secondary" onclick="openEditProfileModal()">✏️ Chỉnh sửa hồ sơ</button>
+    `;
   } else {
     const isFriend = !!friendsCache[uid];
     actionsEl.innerHTML = `
@@ -448,7 +476,6 @@ function renderProfileView() {
     `;
   }
 
-  // Danh sách bài viết của người này
   const profileFeed = document.getElementById("profile-posts-feed");
   profileFeed.innerHTML = "";
   if (userPostEntries.length === 0) {
@@ -461,10 +488,6 @@ function renderProfileView() {
 }
 
 // --- UPLOAD ẢNH & ĐĂNG BÀI ---
-const postImageInput = document.getElementById("post-image");
-const fileNameSpan = document.getElementById("file-name");
-const btnPost = document.getElementById("btn-post");
-
 postImageInput.onchange = () => {
   fileNameSpan.textContent = postImageInput.files[0] ? postImageInput.files[0].name : "";
 };
@@ -485,16 +508,12 @@ async function uploadImageToImgBB(file) {
   return data.data.url;
 }
 
-btnPost.onclick = async () => {
+async function publishPost({ content, file, buttonEl, textareaEl, fileInputEl, fileNameEl, onSuccess }) {
   if (!currentUser) return alert("Bạn cần đăng nhập trước!");
-
-  const content = document.getElementById("post-content").value.trim();
-  const file = postImageInput.files[0];
-
   if (!content && !file) return alert("Hãy nhập nội dung hoặc chọn ảnh!");
 
-  btnPost.disabled = true;
-  btnPost.textContent = "Đang đăng...";
+  buttonEl.disabled = true;
+  buttonEl.textContent = "Đang đăng...";
 
   try {
     let imageUrl = "";
@@ -514,16 +533,38 @@ btnPost.onclick = async () => {
       likes: {}
     });
 
-    document.getElementById("post-content").value = "";
-    postImageInput.value = "";
-    fileNameSpan.textContent = "";
+    textareaEl.value = "";
+    fileInputEl.value = "";
+    fileNameEl.textContent = "";
+    if (onSuccess) onSuccess();
   } catch (err) {
     alert("Lỗi khi đăng bài: " + err.message);
   } finally {
-    btnPost.disabled = false;
-    btnPost.textContent = "Đăng bài";
+    buttonEl.disabled = false;
+    buttonEl.textContent = "Đăng bài";
   }
-};
+}
+
+btnPost.onclick = () =>
+  publishPost({
+    content: document.getElementById("post-content").value.trim(),
+    file: postImageInput.files[0],
+    buttonEl: btnPost,
+    textareaEl: document.getElementById("post-content"),
+    fileInputEl: postImageInput,
+    fileNameEl: fileNameSpan
+  });
+
+btnModalPost.onclick = () =>
+  publishPost({
+    content: modalPostContent.value.trim(),
+    file: modalPostImage.files[0],
+    buttonEl: btnModalPost,
+    textareaEl: modalPostContent,
+    fileInputEl: modalPostImage,
+    fileNameEl: modalFileName,
+    onSuccess: () => createPostModal.classList.add("hidden")
+  });
 
 // --- BẢNG TIN & THẢ TIM ---
 function createPostElement(id, post) {
@@ -540,46 +581,4 @@ function createPostElement(id, post) {
   postEl.className = "card";
   postEl.innerHTML = `
     <div class="post-header">
-      <div class="post-author-link" onclick="openProfile('${escapeHtml(post.authorId || "")}')">
-        <img src="${escapeHtml(authorPhoto)}" alt="Avatar">
-        <div>
-          <div class="post-author">${escapeHtml(authorName)}</div>
-          <div class="post-time">${escapeHtml(dateStr)}</div>
-        </div>
-      </div>
-    </div>
-    <div class="post-text">${escapeHtml(post.content || "")}</div>
-    ${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" class="post-img" alt="Ảnh bài viết">` : ""}
-    <div class="post-footer">
-      <button class="btn-secondary" onclick="toggleLike('${id}', ${isLiked})">
-        ${isLiked ? "❤️" : "🤍"} Thích (${likeCount})
-      </button>
-    </div>
-  `;
-  return postEl;
-}
-
-function renderFeed() {
-  const feed = document.getElementById("posts-feed");
-  if (!feed) return;
-  feed.innerHTML = "";
-
-  const entries = Object.entries(postsCache).sort(
-    (a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0)
-  );
-
-  entries.forEach(([id, post]) => {
-    feed.appendChild(createPostElement(id, post));
-  });
-}
-
-window.toggleLike = async (postId, isLiked) => {
-  if (!currentUser) return;
-  const likeRef = ref(db, `posts/${postId}/likes/${currentUser.uid}`);
-
-  try {
-    await set(likeRef, isLiked ? null : true);
-  } catch (err) {
-    alert("Lỗi thả tim: " + err.message);
-  }
-};
+      <div class="post-author-link" onclick="openProfile
