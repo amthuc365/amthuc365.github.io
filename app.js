@@ -15,6 +15,7 @@ import {
   ref,
   set,
   push,
+  remove,
   onValue,
   update
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
@@ -41,6 +42,7 @@ let currentUser = null;
 let usersCache = {};
 let friendsCache = {};
 let postsCache = {};
+let openCommentsPosts = new Set();
 let activeView = "feed"; // "feed" | "profile"
 let viewedProfileUid = null;
 
@@ -69,17 +71,6 @@ const editProfileForm = document.getElementById("edit-profile-form");
 const btnCloseEditProfile = document.getElementById("btn-close-edit-profile");
 const editAvatarInput = document.getElementById("edit-avatar");
 const editCoverInput = document.getElementById("edit-cover");
-
-const createPostModal = document.getElementById("create-post-modal");
-const btnCloseCreatePost = document.getElementById("btn-close-create-post");
-const modalPostContent = document.getElementById("modal-post-content");
-const modalPostImage = document.getElementById("modal-post-image");
-const modalFileName = document.getElementById("modal-file-name");
-const btnModalPost = document.getElementById("btn-modal-post");
-
-const postImageInput = document.getElementById("post-image");
-const fileNameSpan = document.getElementById("file-name");
-const btnPost = document.getElementById("btn-post");
 
 function escapeHtml(text = "") {
   return String(text)
@@ -145,25 +136,6 @@ btnOpenRegister.onclick = () => registerModal.classList.remove("hidden");
 btnCloseRegister.onclick = () => registerModal.classList.add("hidden");
 registerModal.onclick = (e) => {
   if (e.target === registerModal) registerModal.classList.add("hidden");
-};
-
-// Modal đăng bài nhanh (Trang cá nhân)
-window.openCreatePostModal = () => {
-  if (!currentUser) return;
-  modalPostContent.value = "";
-  modalPostImage.value = "";
-  modalFileName.textContent = "";
-  createPostModal.classList.remove("hidden");
-  modalPostContent.focus();
-};
-
-btnCloseCreatePost.onclick = () => createPostModal.classList.add("hidden");
-createPostModal.onclick = (e) => {
-  if (e.target === createPostModal) createPostModal.classList.add("hidden");
-};
-
-modalPostImage.onchange = () => {
-  modalFileName.textContent = modalPostImage.files[0] ? modalPostImage.files[0].name : "";
 };
 
 // Đăng nhập Email/Mật khẩu
@@ -263,7 +235,6 @@ onAuthStateChanged(auth, async (user) => {
 
     authScreen.classList.add("hidden");
     registerModal.classList.add("hidden");
-    createPostModal.classList.add("hidden");
     navbar.classList.remove("hidden");
     switchView(activeView, activeView === "profile" ? viewedProfileUid : user.uid);
 
@@ -273,7 +244,6 @@ onAuthStateChanged(auth, async (user) => {
     navbar.classList.add("hidden");
     mainApp.classList.add("hidden");
     profileView.classList.add("hidden");
-    createPostModal.classList.add("hidden");
     authScreen.classList.remove("hidden");
   }
 });
@@ -295,6 +265,7 @@ function subscribeRealtimeData() {
     const me = usersCache[currentUser.uid];
     if (me) renderNavbarUser(me.name || "Người dùng", me.photo || DEFAULT_AVATAR);
     renderUsersSidebar();
+    renderFeed();
     if (activeView === "profile") renderProfileView();
   });
 
@@ -463,10 +434,7 @@ function renderProfileView() {
 
   const actionsEl = document.getElementById("profile-actions");
   if (uid === currentUser?.uid) {
-    actionsEl.innerHTML = `
-      <button type="button" class="btn-primary" onclick="openCreatePostModal()">✍️ Đăng bài</button>
-      <button type="button" class="btn-secondary" onclick="openEditProfileModal()">✏️ Chỉnh sửa hồ sơ</button>
-    `;
+    actionsEl.innerHTML = `<button type="button" class="btn-primary" onclick="openEditProfileModal()">✏️ Chỉnh sửa hồ sơ</button>`;
   } else {
     const isFriend = !!friendsCache[uid];
     actionsEl.innerHTML = `
@@ -488,6 +456,10 @@ function renderProfileView() {
 }
 
 // --- UPLOAD ẢNH & ĐĂNG BÀI ---
+const postImageInput = document.getElementById("post-image");
+const fileNameSpan = document.getElementById("file-name");
+const btnPost = document.getElementById("btn-post");
+
 postImageInput.onchange = () => {
   fileNameSpan.textContent = postImageInput.files[0] ? postImageInput.files[0].name : "";
 };
@@ -508,12 +480,16 @@ async function uploadImageToImgBB(file) {
   return data.data.url;
 }
 
-async function publishPost({ content, file, buttonEl, textareaEl, fileInputEl, fileNameEl, onSuccess }) {
+btnPost.onclick = async () => {
   if (!currentUser) return alert("Bạn cần đăng nhập trước!");
+
+  const content = document.getElementById("post-content").value.trim();
+  const file = postImageInput.files[0];
+
   if (!content && !file) return alert("Hãy nhập nội dung hoặc chọn ảnh!");
 
-  buttonEl.disabled = true;
-  buttonEl.textContent = "Đang đăng...";
+  btnPost.disabled = true;
+  btnPost.textContent = "Đang đăng...";
 
   try {
     let imageUrl = "";
@@ -530,43 +506,60 @@ async function publishPost({ content, file, buttonEl, textareaEl, fileInputEl, f
       content,
       imageUrl,
       timestamp: Date.now(),
-      likes: {}
+      likes: {},
+      comments: {}
     });
 
-    textareaEl.value = "";
-    fileInputEl.value = "";
-    fileNameEl.textContent = "";
-    if (onSuccess) onSuccess();
+    document.getElementById("post-content").value = "";
+    postImageInput.value = "";
+    fileNameSpan.textContent = "";
   } catch (err) {
     alert("Lỗi khi đăng bài: " + err.message);
   } finally {
-    buttonEl.disabled = false;
-    buttonEl.textContent = "Đăng bài";
+    btnPost.disabled = false;
+    btnPost.textContent = "Đăng bài";
   }
+};
+
+// --- BẢNG TIN, THẢ TIM & BÌNH LUẬN ---
+function renderCommentsHtml(postId, commentsObj = {}) {
+  const entries = Object.entries(commentsObj).sort(
+    (a, b) => (a[1].timestamp || 0) - (b[1].timestamp || 0)
+  );
+
+  const itemsHtml = entries.map(([commentId, c]) => {
+    const author = usersCache[c.authorId] || {};
+    const name = author.name || c.authorName || "Người dùng";
+    const photo = author.photo || c.authorPhoto || DEFAULT_AVATAR;
+    const timeStr = new Date(c.timestamp || Date.now()).toLocaleString("vi-VN");
+    const canDelete = currentUser && c.authorId === currentUser.uid;
+
+    return `
+      <div class="comment-item">
+        <img src="${escapeHtml(photo)}" alt="Avatar" onclick="openProfile('${escapeHtml(c.authorId || "")}')">
+        <div class="comment-bubble">
+          <div class="comment-head">
+            <span class="comment-author" onclick="openProfile('${escapeHtml(c.authorId || "")}')">${escapeHtml(name)}</span>
+            <span class="comment-time">${escapeHtml(timeStr)}</span>
+          </div>
+          <div class="comment-text">${escapeHtml(c.text || "")}</div>
+        </div>
+        ${canDelete ? `<button type="button" class="comment-delete" title="Xóa bình luận" onclick="deleteComment('${postId}', '${commentId}')">✕</button>` : ""}
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div class="comments-section">
+      <div class="comment-list">${itemsHtml}</div>
+      <form class="comment-form" onsubmit="submitComment(event, '${postId}')">
+        <input type="text" class="comment-input" placeholder="Viết bình luận..." required maxlength="500">
+        <button type="submit" class="comment-submit">Gửi</button>
+      </form>
+    </div>
+  `;
 }
 
-btnPost.onclick = () =>
-  publishPost({
-    content: document.getElementById("post-content").value.trim(),
-    file: postImageInput.files[0],
-    buttonEl: btnPost,
-    textareaEl: document.getElementById("post-content"),
-    fileInputEl: postImageInput,
-    fileNameEl: fileNameSpan
-  });
-
-btnModalPost.onclick = () =>
-  publishPost({
-    content: modalPostContent.value.trim(),
-    file: modalPostImage.files[0],
-    buttonEl: btnModalPost,
-    textareaEl: modalPostContent,
-    fileInputEl: modalPostImage,
-    fileNameEl: modalFileName,
-    onSuccess: () => createPostModal.classList.add("hidden")
-  });
-
-// --- BẢNG TIN & THẢ TIM ---
 function createPostElement(id, post) {
   const authorProfile = usersCache[post.authorId] || {};
   const authorName = authorProfile.name || post.authorName || "Người dùng";
@@ -575,10 +568,11 @@ function createPostElement(id, post) {
   const likesObj = post.likes || {};
   const likeCount = Object.keys(likesObj).length;
   const isLiked = !!(currentUser && likesObj[currentUser.uid]);
+
+  const commentsObj = post.comments || {};
+  const commentCount = Object.keys(commentsObj).length;
+  const isCommentsOpen = openCommentsPosts.has(id) || commentCount > 0;
+
   const dateStr = new Date(post.timestamp || Date.now()).toLocaleString("vi-VN");
 
   const postEl = document.createElement("div");
-  postEl.className = "card";
-  postEl.innerHTML = `
-    <div class="post-header">
-      <div class="post-author-link" onclick="openProfile
