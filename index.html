@@ -145,6 +145,29 @@
         </div>
     </section>
 
+        <!-- Modal Đăng bài nhanh (dùng ở Trang cá nhân) -->
+    <div id="create-post-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="create-post-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="create-post-title">Tạo bài viết</h2>
+                    <p>Đăng lên trang cá nhân và bảng tin Cây Tre.</p>
+                </div>
+                <button type="button" id="btn-close-create-post" class="modal-close" aria-label="Đóng">✕</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="modal-post-content" rows="4" placeholder="Bạn đang nghĩ gì thế?"></textarea>
+                <div class="post-actions">
+                    <label for="modal-post-image" class="btn-upload">📷 Chọn ảnh</label>
+                    <input type="file" id="modal-post-image" accept="image/*" hidden>
+                    <span id="modal-file-name" class="file-hint"></span>
+                    <button type="button" id="btn-modal-post" class="btn-primary">Đăng bài</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     <script type="module" src="app.js"></script>
 </body>
 </html>
