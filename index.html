@@ -610,10 +610,10 @@
             </div>
 
             <div class="nav-search-popover hidden" id="nav-search-popover">
-                <div class="nav-search-top">
-                    <input type="text" id="feed-search-input" placeholder="Nhập từ khoá bài viết hoặc tên người dùng...">
+                <form class="nav-search-top" role="search" autocomplete="off" onsubmit="return false;">
+                    <input type="search" id="feed-search-input" name="senhong_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" placeholder="Nhập từ khoá bài viết hoặc tên người dùng...">
                     <button type="button" class="btn-soft" id="nav-search-close">✕</button>
-                </div>
+                </form>
                 <div class="nav-search-scopes">
                     <button type="button" class="btn-soft active" id="search-scope-all-users">Tất cả người dùng</button>
                     <button type="button" class="btn-soft" id="search-scope-posts">Bài đăng</button>
@@ -629,8 +629,10 @@
             <div class="card auth-box">
                 <h2 id="auth-title">Senhong</h2>
                 <p class="auth-sub">Mạng xã hội Sen hồng — kết nối hiện đại, tinh tế</p>
-                <input type="email" id="email-input" placeholder="Email...">
-                <input type="password" id="password-input" placeholder="Mật khẩu (tối thiểu 6 ký tự)...">
+                <form id="auth-form" autocomplete="on" onsubmit="return false;">
+                    <input type="email" id="email-input" name="email" autocomplete="username" placeholder="Email...">
+                    <input type="password" id="password-input" name="password" autocomplete="current-password" placeholder="Mật khẩu (tối thiểu 6 ký tự)...">
+                </form>
                 <button type="button" class="btn-primary" style="width:100%;" id="auth-submit-btn">Đăng Nhập</button>
                 <div id="auth-error" class="error-msg"></div>
                 <div class="toggle-auth">
@@ -696,7 +698,7 @@
             <div class="card">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                     <h3 style="margin:0;">Mọi người</h3>
-                    <input type="text" id="user-search-input" placeholder="🔍 Tìm theo tên người dùng..." style="max-width:260px;margin-bottom:0;padding:8px 12px;">
+                    <input type="search" id="user-search-input" name="senhong_user_filter" autocomplete="off" data-form-type="other" placeholder="🔍 Tìm theo tên người dùng..." style="max-width:260px;margin-bottom:0;padding:8px 12px;">
                 </div>
                 <div id="users-list"></div>
             </div>
@@ -1112,9 +1114,9 @@
             if (willOpen) {
                 var sInp = document.getElementById('feed-search-input');
                 sInp.value = '';
+                sInp.setAttribute('readonly', 'readonly');
                 feedQuery = '';
                 renderSearchPopoverResults();
-                setTimeout(function() { sInp.focus(); }, 40);
             }
         };
         document.getElementById('nav-search-close').onclick = closeSearchPopover;
