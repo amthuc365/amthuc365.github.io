@@ -2,7 +2,7 @@
  * senhong-broadcast.js — Module gửi thông báo/tin nhắn từ tư cách "Senhong"
  * Cách dùng:
  *  - Đổi ADMIN_EMAILS thành email admin của bạn (mặc định có sẵn duc@xmail.com).
- *  - Khi admin đăng nhập sẽ thấy nút 📢 nhỏ ở góc dưới bên trái/phải để gửi thông báo
+ *  - Khi admin đăng nhập sẽ thấy nút 📢 nhỏ ở góc dưới bên phải để gửi thông báo
  *    đến tất cả người dùng đã đăng ký (hoặc 1 người dùng cụ thể).
  *  - Mọi người dùng khi mở web sẽ thấy hộp thông báo xinh xắn từ Senhong.
  */
@@ -12,6 +12,13 @@
     function isAdmin(user) {
         if (!user || !user.email) return false;
         return ADMIN_EMAILS.indexOf(user.email.toLowerCase()) !== -1;
+    }
+
+    function notifyError(msg) {
+        if (typeof showToast === 'function') {
+            showToast('⚠️ ' + msg);
+        }
+        try { alert(msg); } catch (e) {}
     }
 
     var style = document.createElement('style');
@@ -64,6 +71,17 @@
             background: #fff; border-radius: 20px; padding: 18px;
             box-shadow: 0 24px 60px rgba(0,0,0,0.3);
         }
+        .sh-err {
+            color: #be123c;
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.82rem;
+            margin-bottom: 10px;
+            display: none;
+            word-break: break-word;
+        }
     `;
     document.head.appendChild(style);
 
@@ -89,7 +107,16 @@
     }
 
     function openSendModal() {
-        if (typeof db === 'undefined') return;
+        if (typeof db === 'undefined' || typeof auth === 'undefined') {
+            notifyError('Chưa khởi tạo kết nối Firebase.');
+            return;
+        }
+        var current = auth.currentUser;
+        if (!current) {
+            notifyError('Bạn cần đăng nhập để gửi thông báo.');
+            return;
+        }
+
         var bg = document.createElement('div');
         bg.className = 'sh-modal-bg';
         bg.innerHTML =
@@ -101,7 +128,8 @@
                 '<select id="sh-target" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(236,72,153,0.3);margin-bottom:8px;">' +
                     '<option value="ALL">📢 Gửi tới TẤT CẢ người dùng</option>' +
                 '</select>' +
-                '<textarea id="sh-text" placeholder="Nhập lời chúc hoặc thông báo từ Senhong..." style="width:100%;min-height:90px;padding:10px;border-radius:10px;border:1px solid rgba(236,72,153,0.3);margin-bottom:10px;"></textarea>' +
+                '<textarea id="sh-text" autocomplete="off" placeholder="Nhập lời chúc hoặc thông báo từ Senhong..." style="width:100%;min-height:90px;padding:10px;border-radius:10px;border:1px solid rgba(236,72,153,0.3);margin-bottom:10px;"></textarea>' +
+                '<div id="sh-err" class="sh-err"></div>' +
                 '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
                     '<button type="button" id="sh-cancel" style="background:#f4f4f5;border:none;border-radius:10px;padding:8px 14px;cursor:pointer;">Huỷ</button>' +
                     '<button type="button" id="sh-send" style="background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;">Gửi ngay</button>' +
@@ -109,8 +137,16 @@
             '</div>';
         document.body.appendChild(bg);
 
+        var errEl = bg.querySelector('#sh-err');
+        var sendBtn = bg.querySelector('#sh-send');
         var sel = bg.querySelector('#sh-target');
-        if (typeof usersMap === 'object') {
+
+        function setErr(msg) {
+            errEl.textContent = msg;
+            errEl.style.display = msg ? 'block' : 'none';
+        }
+
+        if (typeof usersMap === 'object' && usersMap) {
             Object.keys(usersMap).forEach(function (uid) {
                 var u = usersMap[uid] || {};
                 var opt = document.createElement('option');
@@ -125,18 +161,38 @@
         bg.querySelector('#sh-cancel').onclick = close;
         bg.onclick = function (e) { if (e.target === bg) close(); };
 
-        bg.querySelector('#sh-send').onclick = function () {
+        sendBtn.onclick = function () {
+            setErr('');
             var text = bg.querySelector('#sh-text').value.trim();
             var target = sel.value;
-            if (!text) return;
-            db.ref('systemNotices').push().set({
+            if (!text) {
+                setErr('Vui lòng nhập nội dung thông báo trước khi gửi.');
+                return;
+            }
+            if (!isAdmin(auth.currentUser)) {
+                setErr('Tài khoản hiện tại không nằm trong danh sách ADMIN_EMAILS.');
+                return;
+            }
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Đang gửi...';
+
+            var ref = db.ref('systemNotices').push();
+            ref.set({
                 sender: 'Senhong',
+                senderUid: auth.currentUser.uid,
                 target: target,
                 text: text,
                 createdAt: Date.now()
             }).then(function () {
                 if (typeof showToast === 'function') showToast('🌸 Đã gửi thông báo từ Senhong!');
                 close();
+            }).catch(function (err) {
+                var code = (err && err.code) ? err.code + ': ' : '';
+                var detail = (err && err.message) ? err.message : 'Không thể ghi vào systemNotices.';
+                setErr('Gửi thất bại (' + code + detail + '). Kiểm tra Firebase Realtime Database Rules cho nhánh /systemNotices.');
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Gửi ngay';
             });
         };
     }
@@ -168,6 +224,8 @@
                     if (localStorage.getItem('sh_seen_' + user.uid + '_' + key)) return;
                 } catch (e) {}
                 showNotice(item, key, user.uid);
+            }, function (err) {
+                console.warn('Lỗi đọc systemNotices:', err && err.message ? err.message : err);
             });
         });
     }

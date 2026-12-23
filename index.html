@@ -610,8 +610,18 @@
             </div>
 
             <div class="nav-search-popover hidden" id="nav-search-popover">
-                <div class="nav-search-top">
-                    <input type="text" id="feed-search-input" placeholder="Nhập từ khoá bài viết hoặc tên người dùng...">
+                <div class="nav-search-top" role="search">
+                    <input
+                        type="search"
+                        id="feed-search-input"
+                        name="senhong_search_query"
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        inputmode="search"
+                        data-lpignore="true"
+                        placeholder="Nhập từ khoá bài viết hoặc tên người dùng...">
                     <button type="button" class="btn-soft" id="nav-search-close">✕</button>
                 </div>
                 <div class="nav-search-scopes">
