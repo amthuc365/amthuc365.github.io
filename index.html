@@ -57,7 +57,11 @@
         .comment-item { background: #fff9fa; border: 1px solid var(--border-color); border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
         .comment-author { font-weight: 700; font-size: 0.82rem; color: var(--primary-hover); }
         .comment-text { font-size: 0.9rem; white-space: pre-wrap; word-break: break-word; }
+        .comment-meta-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
         .comment-time { font-size: 0.7rem; color: var(--text-muted); }
+        .comment-like-btn { background: transparent; color: var(--text-muted); padding: 2px 6px; font-size: 0.78rem; border-radius: 10px; }
+        .comment-like-btn.liked { color: var(--primary-hover); background: #ffe3e8; }
+        .comment-actions { display: flex; align-items: center; gap: 4px; }
         .comment-del { background: transparent; color: var(--text-muted); padding: 2px 6px; font-size: 0.8rem; border-radius: 6px; }
         .comment-del:hover { color: #d90429; background: #ffe3e8; }
         .comment-form { display: flex; gap: 8px; align-items: center; }
@@ -148,10 +152,7 @@
         var elUserNav = document.getElementById('user-nav');
         var elFeed = document.getElementById('feed-container');
 
-        function setAuthError(msg) {
-            document.getElementById('auth-error').textContent = msg || '';
-        }
-
+        function setAuthError(msg) { document.getElementById('auth-error').textContent = msg || ''; }
         function setPostFeedback(status, error) {
             document.getElementById('post-status').textContent = status || '';
             document.getElementById('post-error').textContent = error || '';
@@ -169,25 +170,15 @@
             setAuthError('');
             var email = document.getElementById('email-input').value.trim();
             var password = document.getElementById('password-input').value;
-            if (!email || !password) {
-                setAuthError('Vui lòng nhập đầy đủ email và mật khẩu.');
-                return;
-            }
+            if (!email || !password) return setAuthError('Vui lòng nhập đầy đủ email và mật khẩu.');
             var btn = document.getElementById('auth-submit-btn');
             btn.disabled = true;
-            var task = isLoginMode
-                ? auth.signInWithEmailAndPassword(email, password)
-                : auth.createUserWithEmailAndPassword(email, password);
-            task.catch(function(e) {
-                setAuthError((e.code ? e.code + ': ' : '') + e.message);
-            }).finally(function() {
-                btn.disabled = false;
-            });
+            var task = isLoginMode ? auth.signInWithEmailAndPassword(email, password) : auth.createUserWithEmailAndPassword(email, password);
+            task.catch(function(e) { setAuthError((e.code ? e.code + ': ' : '') + e.message); })
+                .finally(function() { btn.disabled = false; });
         };
 
-        document.getElementById('logout-btn').onclick = function() {
-            auth.signOut();
-        };
+        document.getElementById('logout-btn').onclick = function() { auth.signOut(); };
 
         document.getElementById('image-input').onchange = function(event) {
             setPostFeedback('', '');
@@ -199,14 +190,9 @@
                 img.onload = function() {
                     var canvas = document.createElement('canvas');
                     var MAX_WIDTH = 640;
-                    var width = img.width;
-                    var height = img.height;
-                    if (width > MAX_WIDTH) {
-                        height = height * (MAX_WIDTH / width);
-                        width = MAX_WIDTH;
-                    }
-                    canvas.width = width;
-                    canvas.height = height;
+                    var width = img.width, height = img.height;
+                    if (width > MAX_WIDTH) { height = height * (MAX_WIDTH / width); width = MAX_WIDTH; }
+                    canvas.width = width; canvas.height = height;
                     canvas.getContext('2d').drawImage(img, 0, 0, width, height);
                     selectedImageBase64 = canvas.toDataURL('image/jpeg', 0.6);
                     document.getElementById('image-preview').src = selectedImageBase64;
@@ -226,15 +212,9 @@
 
         document.getElementById('publish-btn').onclick = function() {
             setPostFeedback('', '');
-            if (!currentUser) {
-                setPostFeedback('', 'Bạn chưa đăng nhập.');
-                return;
-            }
+            if (!currentUser) return setPostFeedback('', 'Bạn chưa đăng nhập.');
             var text = document.getElementById('post-text').value.trim();
-            if (!text && !selectedImageBase64) {
-                setPostFeedback('', 'Hãy viết gì đó hoặc chọn ảnh!');
-                return;
-            }
+            if (!text && !selectedImageBase64) return setPostFeedback('', 'Hãy viết gì đó hoặc chọn ảnh!');
             var btn = document.getElementById('publish-btn');
             btn.disabled = true;
             btn.textContent = 'Đang đăng...';
@@ -259,9 +239,7 @@
 
         function formatTime(ts) {
             if (!ts) return 'Vừa xong';
-            return new Date(ts).toLocaleString('vi-VN', {
-                hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
-            });
+            return new Date(ts).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
         }
 
         function renderFeed(posts) {
@@ -291,7 +269,8 @@
                                 authorId: item.authorId || '',
                                 authorEmail: item.authorEmail || '',
                                 text: item.text || '',
-                                createdAt: item.createdAt || 0
+                                createdAt: item.createdAt || 0,
+                                likes: (item.likes && typeof item.likes === 'object') ? item.likes : {}
                             });
                         }
                     });
@@ -303,7 +282,6 @@
 
                 var header = document.createElement('div');
                 header.className = 'post-header';
-
                 var meta = document.createElement('div');
                 var authorEl = document.createElement('div');
                 authorEl.className = 'author-email';
@@ -368,9 +346,7 @@
 
                 var commentsBox = document.createElement('div');
                 commentsBox.className = 'comments-box';
-                if (!openComments[post.id] && comments.length === 0) {
-                    commentsBox.classList.add('hidden');
-                }
+                if (!openComments[post.id] && comments.length === 0) commentsBox.classList.add('hidden');
 
                 commentToggleBtn.onclick = function() {
                     if (commentsBox.classList.contains('hidden')) {
@@ -379,7 +355,7 @@
                     } else {
                         delete openComments[post.id];
                         commentsBox.classList.add('hidden');
-                    }
+                        }
                 };
 
                 footer.appendChild(likeBtn);
@@ -390,6 +366,9 @@
                 commentList.className = 'comment-list';
 
                 comments.forEach(function(c) {
+                    var cLikeCount = Object.keys(c.likes).length;
+                    var cLiked = Boolean(currentUser && c.likes[currentUser.uid]);
+
                     var cItem = document.createElement('div');
                     cItem.className = 'comment-item';
 
@@ -400,16 +379,37 @@
                     var cText = document.createElement('div');
                     cText.className = 'comment-text';
                     cText.textContent = c.text;
-                    var cTime = document.createElement('div');
+
+                    var cMeta = document.createElement('div');
+                    cMeta.className = 'comment-meta-row';
+                    var cTime = document.createElement('span');
                     cTime.className = 'comment-time';
                     cTime.textContent = formatTime(c.createdAt);
 
+                    var cLikeBtn = document.createElement('button');
+                    cLikeBtn.type = 'button';
+                    cLikeBtn.className = 'comment-like-btn' + (cLiked ? ' liked' : '');
+                    cLikeBtn.textContent = (cLiked ? '❤️ ' : '🤍 ') + cLikeCount;
+                    cLikeBtn.onclick = function() {
+                        if (!currentUser) return;
+                        var cLikeRef = db.ref('posts/' + post.id + '/comments/' + c.id + '/likes/' + currentUser.uid);
+                        cLikeRef.once('value', function(snap) {
+                            if (snap.exists()) cLikeRef.remove();
+                            else cLikeRef.set(true);
+                        });
+                    };
+
+                    cMeta.appendChild(cTime);
+                    cMeta.appendChild(cLikeBtn);
+
                     cBody.appendChild(cAuthor);
                     cBody.appendChild(cText);
-                    cBody.appendChild(cTime);
+                    cBody.appendChild(cMeta);
                     cItem.appendChild(cBody);
 
                     if (currentUser && (c.authorId === currentUser.uid || authorId === currentUser.uid)) {
+                        var cActions = document.createElement('div');
+                        cActions.className = 'comment-actions';
                         var cDel = document.createElement('button');
                         cDel.type = 'button';
                         cDel.className = 'comment-del';
@@ -417,7 +417,8 @@
                         cDel.onclick = function() {
                             db.ref('posts/' + post.id + '/comments/' + c.id).remove();
                         };
-                        cItem.appendChild(cDel);
+                        cActions.appendChild(cDel);
+                        cItem.appendChild(cActions);
                     }
                     commentList.appendChild(cItem);
                 });
@@ -453,9 +454,7 @@
                 }
 
                 sendBtn.onclick = sendComment;
-                cInput.onkeydown = function(e) {
-                    if (e.key === 'Enter') sendComment();
-                };
+                cInput.onkeydown = function(e) { if (e.key === 'Enter') sendComment(); };
 
                 form.appendChild(cInput);
                 form.appendChild(sendBtn);
@@ -479,9 +478,7 @@
                         posts.push(val);
                     }
                 });
-                posts.sort(function(a, b) {
-                    return (b.createdAt || b.timestamp || 0) - (a.createdAt || a.timestamp || 0);
-                });
+                posts.sort(function(a, b) { return (b.createdAt || b.timestamp || 0) - (a.createdAt || a.timestamp || 0); });
                 renderFeed(posts);
             }, function(err) {
                 elFeed.innerHTML = '<div class="error-msg">Lỗi tải bảng tin: ' + err.message + '</div>';
@@ -497,10 +494,7 @@
                 document.getElementById('current-user-email').textContent = (user.email || '').split('@')[0];
                 startFeedListener();
             } else {
-                if (postsRef) {
-                    postsRef.off();
-                    postsRef = null;
-                }
+                if (postsRef) { postsRef.off(); postsRef = null; }
                 elAuthSection.classList.remove('hidden');
                 elMainSection.classList.add('hidden');
                 elUserNav.classList.add('hidden');
@@ -509,3 +503,4 @@
     </script>
 </body>
 </html>
+    
