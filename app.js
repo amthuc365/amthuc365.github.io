@@ -14,7 +14,7 @@ const firebaseConfig = {
 };
 
 // 2. DÁN API KEY CỦA IMGBB ĐỂ UPLOAD ẢNH MIỄN PHÍ (Lấy tại api.imgbb.com)
-const IMGBB_API_KEY = "YOUR_IMGBB_API_KEY";
+const IMGBB_API_KEY = "f87437c8b5f068bf22173c4ed5cbabb9";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
