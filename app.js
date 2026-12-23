@@ -16,7 +16,8 @@ import {
   set,
   push,
   onValue,
-  update
+  update,
+  remove
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
@@ -401,14 +402,12 @@ function renderProfileView() {
   document.getElementById("profile-bio").textContent =
     profile.bio || (uid === currentUser?.uid ? "Chưa có tiểu sử. Bấm Chỉnh sửa hồ sơ để thêm." : "Chưa có tiểu sử.");
 
-  // Đếm bài viết của người này
   const userPostEntries = Object.entries(postsCache)
     .filter(([, post]) => post.authorId === uid)
     .sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
 
   document.getElementById("profile-post-count").textContent = userPostEntries.length;
 
-  // Bạn bè của người này (nếu là mình dùng friendsCache, nếu là người khác đếm từ danh sách user khác nếu có)
   const friendIds = uid === currentUser?.uid
     ? Object.keys(friendsCache).filter((id) => friendsCache[id])
     : [];
@@ -435,7 +434,6 @@ function renderProfileView() {
     });
   }
 
-  // Nút hành động trên trang cá nhân
   const actionsEl = document.getElementById("profile-actions");
   if (uid === currentUser?.uid) {
     actionsEl.innerHTML = `<button type="button" class="btn-primary" onclick="openEditProfileModal()">✏️ Chỉnh sửa hồ sơ</button>`;
@@ -448,7 +446,6 @@ function renderProfileView() {
     `;
   }
 
-  // Danh sách bài viết của người này
   const profileFeed = document.getElementById("profile-posts-feed");
   profileFeed.innerHTML = "";
   if (userPostEntries.length === 0) {
@@ -525,7 +522,7 @@ btnPost.onclick = async () => {
   }
 };
 
-// --- BẢNG TIN & THẢ TIM ---
+// --- BẢNG TIN, THẢ TIM & XÓA BÀI ---
 function createPostElement(id, post) {
   const authorProfile = usersCache[post.authorId] || {};
   const authorName = authorProfile.name || post.authorName || "Người dùng";
@@ -534,6 +531,7 @@ function createPostElement(id, post) {
   const likesObj = post.likes || {};
   const likeCount = Object.keys(likesObj).length;
   const isLiked = !!(currentUser && likesObj[currentUser.uid]);
+  const isOwner = !!(currentUser && post.authorId === currentUser.uid);
   const dateStr = new Date(post.timestamp || Date.now()).toLocaleString("vi-VN");
 
   const postEl = document.createElement("div");
@@ -551,9 +549,10 @@ function createPostElement(id, post) {
     <div class="post-text">${escapeHtml(post.content || "")}</div>
     ${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" class="post-img" alt="Ảnh bài viết">` : ""}
     <div class="post-footer">
-      <button class="btn-secondary" onclick="toggleLike('${id}', ${isLiked})">
+      <button type="button" class="btn-secondary" onclick="toggleLike('${id}', ${isLiked})">
         ${isLiked ? "❤️" : "🤍"} Thích (${likeCount})
       </button>
+      ${isOwner ? `<button type="button" class="btn-danger" onclick="deletePost('${id}')">🗑️ Xóa</button>` : ""}
     </div>
   `;
   return postEl;
@@ -583,3 +582,10 @@ window.toggleLike = async (postId, isLiked) => {
     alert("Lỗi thả tim: " + err.message);
   }
 };
+
+window.deletePost = async (postId) => {
+  if (!currentUser || !postId) return;
+  const post = postsCache[postId];
+  if (!post || post.authorId !== currentUser.uid) {
+    return alert("Bạn chỉ có thể xóa bài viết của chính mình.");
+  
