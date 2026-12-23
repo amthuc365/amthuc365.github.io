@@ -1,133 +1,558 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Test Posts</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mạng Xã Hội Mini</title>
+    <style>
+        :root {
+            --bg-color: #fff5f7;
+            --card-bg: #ffffff;
+            --primary: #ff758f;
+            --primary-hover: #ff4d6d;
+            --text-main: #2b2d42;
+            --text-muted: #8d99ae;
+            --border-color: #ffe3e8;
+            --shadow: 0 4px 15px rgba(255, 117, 143, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-container {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+
+        .auth-box {
+            max-width: 400px;
+            margin: 50px auto;
+        }
+
+        .auth-box h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        input[type="email"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .error-msg {
+            margin-top: 10px;
+            color: #d90429;
+            font-size: 0.85rem;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .status-msg {
+            margin-top: 8px;
+            color: #2b9348;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .toggle-auth {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .toggle-auth span {
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .post-actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .file-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: var(--bg-color);
+        }
+
+        #image-preview-container {
+            position: relative;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        #image-preview {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .remove-preview {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .author-email {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .post-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .post-content {
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .post-image {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            max-height: 450px;
+            object-fit: contain;
+            background: #fafafa;
+        }
+
+        .post-footer {
+            display: flex;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .like-btn {
+            background: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .like-btn.liked {
+            background: #ffe3e8;
+            color: var(--primary-hover);
+        }
+
+        .delete-btn {
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 6px 10px;
+        }
+
+        .delete-btn:hover {
+            color: #d90429;
+            background: #fff0f3;
+        }
+
+        .hidden { display: none !important; }
+        .loading-text { text-align: center; color: var(--text-muted); padding: 20px; }
+    </style>
 </head>
 <body>
-  <h3>Test Firebase Posts</h3>
+    <header>
+        <div class="nav-container">
+            <div class="logo">🌸 Social Mini</div>
+            <div id="user-nav" class="user-info hidden">
+                <span id="current-user-email"></span>
+                <button type="button" class="btn-outline" onclick="logout()">Đăng xuất</button>
+            </div>
+        </div>
+    </header>
 
-  <div id="auth">
-    <input id="email" type="email" placeholder="email">
-    <input id="pass" type="password" placeholder="password">
-    <button type="button" onclick="login()">Đăng nhập</button>
-    <button type="button" onclick="signup()">Đăng ký</button>
-  </div>
+    <div id="auth-section" class="container">
+        <div class="card auth-box">
+            <h2 id="auth-title">Đăng Nhập</h2>
+            <input type="email" id="email-input" placeholder="Nhập email của bạn...">
+            <input type="password" id="password-input" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)...">
+            <button type="button" id="auth-submit-btn" class="btn-primary" onclick="handleAuth()">Đăng Nhập</button>
+            <div id="auth-error" class="error-msg"></div>
+            <div class="toggle-auth">
+                <span id="toggle-auth-text" onclick="toggleAuthMode()">Chưa có tài khoản? Đăng ký ngay</span>
+            </div>
+        </div>
+    </div>
 
-  <div id="app" style="display:none;">
-    <p>User: <span id="user"></span> <button type="button" onclick="logout()">Thoát</button></p>
-    <textarea id="text" rows="3" cols="35" placeholder="Nhập nội dung..."></textarea><br>
-    <button type="button" onclick="addPost()">Đăng bài</button>
-    <hr>
-    <div id="list"></div>
-  </div>
+    <div id="main-section" class="container hidden">
+        <div class="card">
+            <textarea id="post-text" placeholder="Hôm nay bạn đang nghĩ gì?"></textarea>
+            <div id="image-preview-container">
+                <img id="image-preview" src="" alt="Xem trước ảnh">
+                <button type="button" class="remove-preview" onclick="clearImage()">✕</button>
+            </div>
+            <div class="post-actions-bar">
+                <label class="file-label">
+                    📷 Thêm ảnh
+                    <input type="file" id="image-input" accept="image/*" class="hidden" onchange="previewImage(event)">
+                </label>
+                <button type="button" id="publish-btn" class="btn-primary" style="width: auto;" onclick="createPost()">Đăng bài</button>
+            </div>
+            <div id="post-status" class="status-msg"></div>
+            <div id="post-error" class="error-msg"></div>
+        </div>
+        <div id="feed-container">
+            <div class="loading-text">Đang tải bảng tin...</div>
+        </div>
+    </div>
 
-  <pre id="log" style="background:#eee;padding:8px;white-space:pre-wrap;"></pre>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyDUmj54YGZR4Ki49M7aZpAp6Vi5-0Oekqw",
-      authDomain: "chat-365-vutriduc.firebaseapp.com",
-      databaseURL: "https://chat-365-vutriduc-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "chat-365-vutriduc",
-      storageBucket: "chat-365-vutriduc.firebasestorage.app",
-      messagingSenderId: "655482399408",
-      appId: "1:655482399408:web:b7039da16cee2d45372975"
-    };
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDUmj54YGZR4Ki49M7aZpAp6Vi5-0Oekqw",
+            authDomain: "chat-365-vutriduc.firebaseapp.com",
+            databaseURL: "https://chat-365-vutriduc-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "chat-365-vutriduc",
+            storageBucket: "chat-365-vutriduc.firebasestorage.app",
+            messagingSenderId: "655482399408",
+            appId: "1:655482399408:web:b7039da16cee2d45372975"
+        };
 
-    const logEl = document.getElementById("log");
-    function log(msg) {
-      logEl.textContent = msg + "\n" + logEl.textContent;
-    }
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.database();
-    let me = null;
+        let isLoginMode = true;
+        let currentUser = null;
+        let selectedImageBase64 = null;
 
-    function login() {
-      auth.signInWithEmailAndPassword(email.value.trim(), pass.value)
-        .catch(e => log("LOGIN ERR: " + e.code + " | " + e.message));
-    }
-
-    function signup() {
-      auth.createUserWithEmailAndPassword(email.value.trim(), pass.value)
-        .catch(e => log("SIGNUP ERR: " + e.code + " | " + e.message));
-    }
-
-    function logout() {
-      auth.signOut().catch(e => log("LOGOUT ERR: " + e.message));
-    }
-
-    auth.onAuthStateChanged(user => {
-      me = user;
-      document.getElementById("auth").style.display = user ? "none" : "block";
-      document.getElementById("app").style.display = user ? "block" : "none";
-      if (user) {
-        document.getElementById("user").textContent = user.email + " (" + user.uid + ")";
-        log("AUTH OK: " + user.uid);
-        watchPosts();
-      }
-    });
-
-    function addPost() {
-      const content = document.getElementById("text").value.trim();
-      if (!content) return log("EMPTY TEXT");
-      if (!me) return log("NO USER");
-
-      const ref = db.ref("posts").push();
-      log("PUSHING key=" + ref.key);
-
-      ref.set({
-        uid: me.uid,
-        email: me.email,
-        text: content,
-        createdAt: Date.now()
-      })
-      .then(() => {
-        document.getElementById("text").value = "";
-        log("POST OK");
-      })
-      .catch(e => {
-        log("POST ERR: " + (e.code || "") + " | " + e.message);
-      });
-    }
-
-    function delPost(id) {
-      db.ref("posts/" + id).remove()
-        .then(() => log("DEL OK: " + id))
-        .catch(e => log("DEL ERR: " + (e.code || "") + " | " + e.message));
-    }
-
-    function watchPosts() {
-      db.ref("posts").off();
-      db.ref("posts").on("value", snap => {
-        const list = document.getElementById("list");
-        list.innerHTML = "";
-        const items = [];
-        snap.forEach(s => items.push({ id: s.key, ...s.val() }));
-        items.reverse();
-
-        for (const p of items) {
-          const div = document.createElement("div");
-          div.style.marginBottom = "8px";
-          const canDel = me && p.uid === me.uid;
-          div.textContent = (p.email || "?") + ": " + (p.text || "") + " ";
-          if (canDel) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.textContent = "Xoá";
-            btn.onclick = () => delPost(p.id);
-            div.appendChild(btn);
-          }
-          list.appendChild(div);
+        function setAuthError(msg) {
+            document.getElementById('auth-error').innerText = msg || '';
         }
-      }, e => log("READ ERR: " + (e.code || "") + " | " + e.message));
-    }
-  </script>
+
+        function setPostFeedback(status, error) {
+            document.getElementById('post-status').innerText = status || '';
+            document.getElementById('post-error').innerText = error || '';
+        }
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            setAuthError('');
+            document.getElementById('auth-title').innerText = isLoginMode ? 'Đăng Nhập' : 'Đăng Ký Tài Khoản';
+            document.getElementById('auth-submit-btn').innerText = isLoginMode ? 'Đăng Nhập' : 'Đăng Ký';
+            document.getElementById('toggle-auth-text').innerText = isLoginMode
+                ? 'Chưa có tài khoản? Đăng ký ngay'
+                : 'Đã có tài khoản? Đăng nhập';
+        }
+
+        async function handleAuth() {
+            setAuthError('');
+            const email = document.getElementById('email-input').value.trim();
+            const password = document.getElementById('password-input').value;
+            if (!email || !password) {
+                setAuthError('Vui lòng nhập đầy đủ email và mật khẩu.');
+                return;
+            }
+            const btn = document.getElementById('auth-submit-btn');
+            btn.disabled = true;
+            try {
+                if (isLoginMode) {
+                    await auth.signInWithEmailAndPassword(email, password);
+                } else {
+                    await auth.createUserWithEmailAndPassword(email, password);
+                }
+            } catch (e) {
+                setAuthError((e.code ? e.code + ': ' : '') + e.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function logout() {
+            auth.signOut();
+        }
+
+        auth.onAuthStateChanged((user) => {
+            currentUser = user;
+            if (user) {
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('main-section').classList.remove('hidden');
+                document.getElementById('user-nav').classList.remove('hidden');
+                document.getElementById('current-user-email').innerText = (user.email || '').split('@')[0];
+                loadPosts();
+            } else {
+                document.getElementById('auth-section').classList.remove('hidden');
+                document.getElementById('main-section').classList.add('hidden');
+                document.getElementById('user-nav').classList.add('hidden');
+            }
+        });
+
+        function previewImage(event) {
+            setPostFeedback('', '');
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 640;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                    selectedImageBase64 = canvas.toDataURL('image/jpeg', 0.6);
+                    document.getElementById('image-preview').src = selectedImageBase64;
+                    document.getElementById('image-preview-container').style.display = 'block';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearImage() {
+            selectedImageBase64 = null;
+            document.getElementById('image-input').value = '';
+            document.getElementById('image-preview-container').style.display = 'none';
+        }
+
+        async function createPost() {
+            setPostFeedback('', '');
+            if (!currentUser) return setPostFeedback('', 'Bạn chưa đăng nhập.');
+            const text = document.getElementById('post-text').value.trim();
+            if (!text && !selectedImageBase64) {
+                return setPostFeedback('', 'Hãy viết gì đó hoặc chọn ảnh!');
+            }
+
+            const btn = document.getElementById('publish-btn');
+            btn.disabled = true;
+            btn.innerText = 'Đang đăng...';
+
+            try {
+                await db.ref('posts').push().set({
+                    authorId: currentUser.uid,
+                    authorEmail: currentUser.email,
+                    text,
+                    image: selectedImageBase64 || null,
+                    createdAt: Date.now(),
+                    likes: {}
+                });
+                document.getElementById('post-text').value = '';
+                clearImage();
+                setPostFeedback('Đã đăng bài thành công!', '');
+            } catch (e) {
+                setPostFeedback('', 'Lỗi đăng bài: ' + (e.code || '') + ' ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Đăng bài';
+            }
+        }
+
+        function toggleLike(postId) {
+            if (!currentUser) return;
+            const ref = db.ref(`posts/${postId}/likes/${currentUser.uid}`);
+            ref.once('value', (s) => s.exists() ? ref.remove() : ref.set(true));
+        }
+
+        function deletePost(postId) {
+            if (confirm('Xoá bài viết này?')) {
+                db.ref(`posts/${postId}`).remove().catch((e) => setPostFeedback('', e.message));
+            }
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.innerText = str;
+            return div.innerHTML;
+        }
+
+        function formatTime(ts) {
+            if (!ts) return 'Vừa xong';
+            return new Date(ts).toLocaleString('vi-VN', {
+                hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
+            });
+        }
+
+        function loadPosts() {
+            const feed = document.getElementById('feed-container');
+            db.ref('posts').off();
+            db.ref('posts').on('value', (snapshot) => {
+                feed.innerHTML = '';
+                const posts = [];
+                snapshot.forEach((c) => posts.push({ id: c.key, ...c.val() }));
+                posts.sort((a, b) => (b.createdAt || b.timestamp || 0) - (a.createdAt || a.timestamp || 0));
+
+                if (!posts.length) {
+                    feed.innerHTML = '<div class="loading-text">Chưa có bài viết nào.</div>';
+                    return;
+                }
+
+                posts.forEach((post) => {
+                    const authorId = post.authorId || post.uid;
+                    const email = post.authorEmail || post.email || '';
+                    const text = post.text || '';
+                    const likes = post.likes || {};
+                    const count = Object.keys(likes).length;
+                    const liked = currentUser && likes[currentUser.uid];
+                    const owner = currentUser && authorId === currentUser.uid;
+                    const name = email ? email.split('@')[0] : 'Ẩn danh';
+                    const timeVal = post.createdAt || post.timestamp;
+
+                    const el = document.createElement('div');
+                    el.className = 'card';
+                    el.innerHTML = `
+                        <div class="post-header">
+                            <div>
+                                <div class="author-email">@${escapeHTML(name)}</div>
+                                <div class="post-time">${formatTime(timeVal)}</div>
+                            </div>
+                            ${owner ? `<button type="button" class="delete-btn" onclick="deletePost('${post.id}')">🗑️ Xoá</button>` : ''}
+                        </div>
+                        ${text ? `<div class="post-content">${escapeHTML(text)}</div>` : ''}
+                        ${post.image ? `<img src="${post.image}" class="post-image" loading="lazy">` : ''}
+                        <div class="post-footer">
+                            <button type="button" class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
+                                ${liked ? '❤️' : '🤍'} <span>${count}</span>
+                            </button>
+                        </div>
+                    `;
+                    feed.appendChild(el);
+                });
+            }, (err) => {
+                feed.innerHTML = `<div class="error-msg">Lỗi tải bảng tin: ${escapeHTML(err.message)}</div>`;
+            });
+        }
+    </script>
 </body>
 </html>
