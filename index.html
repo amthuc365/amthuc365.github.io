@@ -81,6 +81,15 @@
         </section>
     </main>
 
+    <script>
+  window.addEventListener("error", (e) => {
+    alert("Lỗi JS: " + (e.message || e.filename));
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    alert("Lỗi Promise: " + (e.reason?.message || e.reason));
+  });
+</script>
+    
     <script type="module" src="app.js"></script>
 </body>
 </html>
