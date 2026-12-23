@@ -660,3 +660,25 @@ button:disabled { opacity: 0.65; cursor: not-allowed; }
     .profile-meta { padding-top: 0; }
     .profile-stats { justify-content: center; }
 }
+
+.modal-body {
+    padding: 18px 22px 24px;
+}
+
+.modal-body textarea {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 15px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #cce3d6;
+    border-radius: 14px;
+    color: var(--text-main);
+    outline: none;
+    resize: vertical;
+    margin-bottom: 12px;
+}
+
+.modal-body textarea:focus {
+    border-color: var(--brand-bright);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+}
