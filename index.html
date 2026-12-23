@@ -25,11 +25,13 @@
         .card { background: var(--card-bg); border-radius: 16px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border-color); box-shadow: var(--shadow); }
         .auth-box { max-width: 400px; margin: 50px auto; }
         .auth-box h2 { text-align: center; margin-bottom: 20px; color: var(--primary); }
-        input[type="email"], input[type="password"], textarea { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 10px; outline: none; font-size: 0.95rem; }
+        input[type="email"], input[type="password"], input[type="text"], textarea { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 10px; outline: none; font-size: 0.95rem; }
+        input:focus, textarea:focus { border-color: var(--primary); }
         textarea { resize: vertical; min-height: 80px; }
         button { cursor: pointer; border: none; border-radius: 10px; padding: 10px 18px; font-weight: 600; font-size: 0.95rem; }
         button:disabled { opacity: 0.65; cursor: not-allowed; }
         .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
         .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 6px 12px; font-size: 0.85rem; }
         .error-msg { margin-top: 10px; color: #d90429; font-size: 0.85rem; text-align: center; word-break: break-word; }
         .status-msg { margin-top: 8px; color: #2b9348; font-size: 0.85rem; text-align: center; }
@@ -45,11 +47,26 @@
         .post-time { font-size: 0.75rem; color: var(--text-muted); }
         .post-content { margin-bottom: 12px; white-space: pre-wrap; word-break: break-word; }
         .post-image { width: 100%; border-radius: 12px; margin-bottom: 12px; max-height: 450px; object-fit: contain; background: #fafafa; }
-        .post-footer { display: flex; align-items: center; padding-top: 10px; border-top: 1px solid var(--border-color); }
-        .like-btn { background: var(--bg-color); color: var(--text-main); display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; }
+        .post-footer { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+        .like-btn, .comment-toggle-btn { background: var(--bg-color); color: var(--text-main); display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; }
         .like-btn.liked { background: #ffe3e8; color: var(--primary-hover); }
         .delete-btn { background: transparent; color: var(--text-muted); font-size: 0.85rem; padding: 6px 10px; }
         .delete-btn:hover { color: #d90429; background: #fff0f3; }
+
+        /* Comments */
+        .comments-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-color); }
+        .comment-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+        .comment-item { background: #fff9fa; border: 1px solid var(--border-color); border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .comment-author { font-weight: 700; font-size: 0.82rem; color: var(--primary-hover); }
+        .comment-text { font-size: 0.9rem; white-space: pre-wrap; word-break: break-word; }
+        .comment-time { font-size: 0.7rem; color: var(--text-muted); }
+        .comment-del { background: transparent; color: var(--text-muted); padding: 2px 6px; font-size: 0.8rem; border-radius: 6px; }
+        .comment-del:hover { color: #d90429; background: #ffe3e8; }
+        .comment-form { display: flex; gap: 8px; align-items: center; }
+        .comment-form input { margin-bottom: 0; padding: 9px 12px; font-size: 0.9rem; }
+        .comment-send-btn { background: var(--primary); color: white; padding: 9px 14px; font-size: 0.88rem; white-space: nowrap; }
+        .comment-send-btn:hover:not(:disabled) { background: var(--primary-hover); }
+
         .hidden { display: none !important; }
         .loading-text { text-align: center; color: var(--text-muted); padding: 20px; }
     </style>
@@ -123,6 +140,7 @@
         let currentUser = null;
         let selectedImageBase64 = null;
         let postsRef = null;
+        const openCommentPosts = new Set();
 
         const elAuthSection = document.getElementById('auth-section');
         const elMainSection = document.getElementById('main-section');
@@ -210,7 +228,8 @@
                     text,
                     image: selectedImageBase64 || null,
                     createdAt: Date.now(),
-                    likes: {}
+                    likes: {},
+                    comments: {}
                 });
                 document.getElementById('post-text').value = '';
                 clearImage();
@@ -245,6 +264,11 @@
                 const isOwner = !!(currentUser && authorId === currentUser.uid);
                 const name = email ? email.split('@')[0] : 'Ẩn danh';
 
+                const commentsObj = post.comments && typeof post.comments === 'object' ? post.comments : {};
+                const comments = Object.entries(commentsObj)
+                    .map(([id, c]) => ({ id, ...(c || {}) }))
+                    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
                 const card = document.createElement('div');
                 card.className = 'card';
 
@@ -269,6 +293,7 @@
                     delBtn.addEventListener('click', async () => {
                         if (!confirm('Xoá bài viết này?')) return;
                         try {
+                            openCommentPosts.delete(post.id);
                             await db.ref('posts/' + post.id).remove();
                         } catch (e) {
                             setPostFeedback('', 'Lỗi xoá bài: ' + e.message);
@@ -295,6 +320,7 @@
 
                 const footer = document.createElement('div');
                 footer.className = 'post-footer';
+
                 const likeBtn = document.createElement('button');
                 likeBtn.type = 'button';
                 likeBtn.className = 'like-btn' + (isLiked ? ' liked' : '');
@@ -306,44 +332,36 @@
                     if (snap.exists()) await likeRef.remove();
                     else await likeRef.set(true);
                 });
-                footer.appendChild(likeBtn);
+
+                const commentToggleBtn = document.createElement('button');
+                commentToggleBtn.type = 'button';
+                commentToggleBtn.className = 'comment-toggle-btn';
+                commentToggleBtn.textContent = '💬 ' + comments.length;
+
+                const commentsBox = document.createElement('div');
+                commentsBox.className = 'comments-box';
+                const isOpen = openCommentPosts.has(post.id) || comments.length > 0;
+                if (!isOpen) commentsBox.classList.add('hidden');
+
+                commentToggleBtn.addEventListener('click', () => {
+                    if (commentsBox.classList.contains('hidden')) {
+                        openCommentPosts.add(post.id);
+                        commentsBox.classList.remove('hidden');
+                    } else {
+                        openCommentPosts.delete(post.id);
+                        commentsBox.classList.add('hidden');
+                    }
+                });
+
+                footer.append(likeBtn, commentToggleBtn);
                 card.appendChild(footer);
 
-                elFeed.appendChild(card);
-            });
-        }
+                const commentList = document.createElement('div');
+                commentList.className = 'comment-list';
+                comments.forEach((c) => {
+                    const item = document.createElement('div');
+                    item.className = 'comment-item';
 
-        function startFeedListener() {
-            if (postsRef) postsRef.off();
-            postsRef = db.ref('posts');
-            postsRef.on('value', (snapshot) => {
-                const posts = [];
-                snapshot.forEach((child) => {
-                    const val = child.val();
-                    if (val && typeof val === 'object') posts.push({ id: child.key, ...val });
-                });
-                posts.sort((a, b) => (b.createdAt || b.timestamp || 0) - (a.createdAt || a.timestamp || 0));
-                renderFeed(posts);
-            }, (err) => {
-                elFeed.innerHTML = '<div class="error-msg">Lỗi tải bảng tin: ' + err.message + '</div>';
-            });
-        }
-
-        auth.onAuthStateChanged((user) => {
-            currentUser = user;
-            if (user) {
-                elAuthSection.classList.add('hidden');
-                elMainSection.classList.remove('hidden');
-                elUserNav.classList.remove('hidden');
-                document.getElementById('current-user-email').textContent = (user.email || '').split('@')[0];
-                startFeedListener();
-            } else {
-                if (postsRef) { postsRef.off(); postsRef = null; }
-                elAuthSection.classList.remove('hidden');
-                elMainSection.classList.add('hidden');
-                elUserNav.classList.add('hidden');
-            }
-        });
-    </script>
-</body>
-</html>
+                    const body = document.createElement('div');
+                    const cAuthor = document.createElement('div');
+                    cAuthor.clas
