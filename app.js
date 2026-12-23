@@ -30,7 +30,7 @@ const firebaseConfig = {
 };
 
 const IMGBB_API_KEY = "f87437c8b5f068bf22173c4ed5cbabb9";
-const DEFAULT_AVATAR = "https://ui-avatars.com/api/?name=Cay+Tre&background=e7f3ff&color=1877f2";
+const DEFAULT_AVATAR = "https://ui-avatars.com/api/?name=Cay+Tre&background=dcfce7&color=047857";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -38,12 +38,22 @@ const db = getDatabase(app);
 const provider = new GoogleAuthProvider();
 
 let currentUser = null;
+let usersCache = {};
+let friendsCache = {};
+let postsCache = {};
+let activeView = "feed"; // "feed" | "profile"
+let viewedProfileUid = null;
 
 // DOM elements
 const navbar = document.getElementById("navbar");
 const authScreen = document.getElementById("auth-screen");
 const mainApp = document.getElementById("main-app");
+const profileView = document.getElementById("profile-view");
 const userInfoDiv = document.getElementById("user-info");
+
+const navHome = document.getElementById("nav-home");
+const tabFeed = document.getElementById("tab-feed");
+const tabMyProfile = document.getElementById("tab-my-profile");
 
 const loginForm = document.getElementById("login-form");
 const btnForgotPassword = document.getElementById("btn-forgot-password");
@@ -54,10 +64,24 @@ const registerForm = document.getElementById("register-form");
 const btnOpenRegister = document.getElementById("btn-open-register");
 const btnCloseRegister = document.getElementById("btn-close-register");
 
+const editProfileModal = document.getElementById("edit-profile-modal");
+const editProfileForm = document.getElementById("edit-profile-form");
+const btnCloseEditProfile = document.getElementById("btn-close-edit-profile");
+const editAvatarInput = document.getElementById("edit-avatar");
+const editCoverInput = document.getElementById("edit-cover");
+
+function escapeHtml(text = "") {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function avatarForUser(user) {
   if (user?.photoURL) return user.photoURL;
   const label = encodeURIComponent(user?.displayName || user?.email || "CT");
-  return `https://ui-avatars.com/api/?name=${label}&background=e7f3ff&color=1877f2`;
+  return `https://ui-avatars.com/api/?name=${label}&background=dcfce7&color=047857`;
 }
 
 function formatAuthError(err) {
@@ -76,6 +100,34 @@ function formatAuthError(err) {
       return err?.message || "Đã xảy ra lỗi xác thực.";
   }
 }
+
+// Điều hướng
+function switchView(view, uid = null) {
+  activeView = view;
+  if (view === "profile") {
+    viewedProfileUid = uid || currentUser?.uid;
+    mainApp.classList.add("hidden");
+    profileView.classList.remove("hidden");
+    tabFeed.classList.remove("active");
+    tabMyProfile.classList.toggle("active", viewedProfileUid === currentUser?.uid);
+    renderProfileView();
+  } else {
+    mainApp.classList.remove("hidden");
+    profileView.classList.add("hidden");
+    tabFeed.classList.add("active");
+    tabMyProfile.classList.remove("active");
+  }
+}
+
+navHome.onclick = () => switchView("feed");
+tabFeed.onclick = () => switchView("feed");
+tabMyProfile.onclick = () => switchView("profile", currentUser?.uid);
+
+window.openProfile = (uid) => {
+  if (!uid || !currentUser) return;
+  switchView("profile", uid);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
 // Modal đăng ký
 btnOpenRegister.onclick = () => registerModal.classList.remove("hidden");
@@ -132,6 +184,8 @@ registerForm.onsubmit = async (e) => {
     await set(ref(db, `users/${cred.user.uid}`), {
       name,
       photo: defaultPhoto,
+      cover: "",
+      bio: "",
       email
     });
 
@@ -157,74 +211,102 @@ btnGoogleLogin.onclick = async () => {
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     currentUser = user;
-    const displayName = user.displayName || user.email?.split("@")[0] || "Người dùng";
-    const photo = avatarForUser(user);
+    viewedProfileUid = user.uid;
 
-    await set(ref(db, `users/${user.uid}`), {
+    const existingSnap = await new Promise((resolve) => {
+      onValue(ref(db, `users/${user.uid}`), resolve, { onlyOnce: true });
+    });
+    const existing = existingSnap.val() || {};
+
+    const displayName = existing.name || user.displayName || user.email?.split("@")[0] || "Người dùng";
+    const photo = existing.photo || avatarForUser(user);
+
+    await update(ref(db, `users/${user.uid}`), {
       name: displayName,
       photo,
+      cover: existing.cover || "",
+      bio: existing.bio || "",
       email: user.email || ""
     });
 
-    userInfoDiv.innerHTML = `
-      <img src="${photo}" alt="Avatar">
-      <span>${displayName}</span>
-      <button id="btn-logout" class="btn-secondary">Thoát</button>
-    `;
-    document.getElementById("btn-logout").onclick = () => signOut(auth);
+    renderNavbarUser(displayName, photo);
 
     authScreen.classList.add("hidden");
     registerModal.classList.add("hidden");
     navbar.classList.remove("hidden");
-    mainApp.classList.remove("hidden");
+    switchView(activeView, activeView === "profile" ? viewedProfileUid : user.uid);
 
-    loadUsers();
-    loadPosts();
+    subscribeRealtimeData();
   } else {
     currentUser = null;
     navbar.classList.add("hidden");
     mainApp.classList.add("hidden");
+    profileView.classList.add("hidden");
     authScreen.classList.remove("hidden");
   }
 });
 
+function renderNavbarUser(displayName, photo) {
+  userInfoDiv.innerHTML = `
+    <button type="button" class="user-trigger" onclick="openProfile('${currentUser.uid}')">
+      <img src="${escapeHtml(photo)}" alt="Avatar">
+      <span class="user-name-label">${escapeHtml(displayName)}</span>
+    </button>
+    <button id="btn-logout" class="btn-secondary">Thoát</button>
+  `;
+  document.getElementById("btn-logout").onclick = () => signOut(auth);
+}
+
+function subscribeRealtimeData() {
+  onValue(ref(db, "users"), (snap) => {
+    usersCache = snap.val() || {};
+    const me = usersCache[currentUser.uid];
+    if (me) renderNavbarUser(me.name || "Người dùng", me.photo || DEFAULT_AVATAR);
+    renderUsersSidebar();
+    if (activeView === "profile") renderProfileView();
+  });
+
+  onValue(ref(db, `friends/${currentUser.uid}`), (snap) => {
+    friendsCache = snap.val() || {};
+    renderUsersSidebar();
+    if (activeView === "profile") renderProfileView();
+  });
+
+  onValue(ref(db, "posts"), (snap) => {
+    postsCache = snap.val() || {};
+    renderFeed();
+    if (activeView === "profile") renderProfileView();
+  });
+}
+
 // --- DANH SÁCH NGƯỜI DÙNG & KẾT BẠN ---
-function loadUsers() {
-  const usersRef = ref(db, "users");
-  const friendsRef = ref(db, `friends/${currentUser.uid}`);
+function renderUsersSidebar() {
+  const usersList = document.getElementById("users-list");
+  if (!usersList || !currentUser) return;
+  usersList.innerHTML = "";
 
-  onValue(friendsRef, (friendSnap) => {
-    const myFriends = friendSnap.val() || {};
+  Object.keys(usersCache).forEach((uid) => {
+    if (uid === currentUser.uid) return;
+    const u = usersCache[uid];
+    const isFriend = !!friendsCache[uid];
 
-    onValue(usersRef, (userSnap) => {
-      const usersList = document.getElementById("users-list");
-      usersList.innerHTML = "";
-      const users = userSnap.val() || {};
-
-      Object.keys(users).forEach((uid) => {
-        if (uid === currentUser.uid) return;
-        const u = users[uid];
-        const isFriend = !!myFriends[uid];
-
-        const li = document.createElement("li");
-        li.className = "user-item";
-        li.innerHTML = `
-          <div class="user-item-info">
-            <img src="${u.photo || DEFAULT_AVATAR}" alt="Avatar">
-            <span>${u.name || "Người dùng"}</span>
-          </div>
-          <button class="${isFriend ? "btn-secondary" : "btn-primary"}" onclick="toggleFriend('${uid}', ${isFriend})">
-            ${isFriend ? "Bạn bè ✓" : "+ Kết bạn"}
-          </button>
-        `;
-        usersList.appendChild(li);
-      });
-    });
+    const li = document.createElement("li");
+    li.className = "user-item";
+    li.innerHTML = `
+      <div class="user-item-info" onclick="openProfile('${uid}')">
+        <img src="${escapeHtml(u.photo || DEFAULT_AVATAR)}" alt="Avatar">
+        <span>${escapeHtml(u.name || "Người dùng")}</span>
+      </div>
+      <button class="${isFriend ? "btn-secondary" : "btn-primary"}" onclick="toggleFriend('${uid}', ${isFriend})">
+        ${isFriend ? "Bạn bè ✓" : "+ Kết bạn"}
+      </button>
+    `;
+    usersList.appendChild(li);
   });
 }
 
 window.toggleFriend = async (targetUid, isFriend) => {
-  if (!currentUser) return;
+  if (!currentUser || targetUid === currentUser.uid) return;
   const updates = {};
   updates[`friends/${currentUser.uid}/${targetUid}`] = isFriend ? null : true;
   updates[`friends/${targetUid}/${currentUser.uid}`] = isFriend ? null : true;
@@ -235,6 +317,148 @@ window.toggleFriend = async (targetUid, isFriend) => {
     alert("Lỗi cập nhật bạn bè: " + err.message);
   }
 };
+
+// --- CHỈNH SỬA HỒ SƠ CÁ NHÂN ---
+editAvatarInput.onchange = () => {
+  document.getElementById("edit-avatar-name").textContent = editAvatarInput.files[0]?.name || "";
+};
+editCoverInput.onchange = () => {
+  document.getElementById("edit-cover-name").textContent = editCoverInput.files[0]?.name || "";
+};
+
+window.openEditProfileModal = () => {
+  const me = usersCache[currentUser.uid] || {};
+  document.getElementById("edit-name").value = me.name || currentUser.displayName || "";
+  document.getElementById("edit-bio").value = me.bio || "";
+  editAvatarInput.value = "";
+  editCoverInput.value = "";
+  document.getElementById("edit-avatar-name").textContent = "";
+  document.getElementById("edit-cover-name").textContent = "";
+  editProfileModal.classList.remove("hidden");
+};
+
+btnCloseEditProfile.onclick = () => editProfileModal.classList.add("hidden");
+editProfileModal.onclick = (e) => {
+  if (e.target === editProfileModal) editProfileModal.classList.add("hidden");
+};
+
+editProfileForm.onsubmit = async (e) => {
+  e.preventDefault();
+  if (!currentUser) return;
+
+  const submitBtn = document.getElementById("btn-save-profile");
+  const name = document.getElementById("edit-name").value.trim();
+  const bio = document.getElementById("edit-bio").value.trim();
+  const avatarFile = editAvatarInput.files[0];
+  const coverFile = editCoverInput.files[0];
+
+  if (!name) return alert("Tên hiển thị không được để trống.");
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Đang lưu...";
+
+  try {
+    const me = usersCache[currentUser.uid] || {};
+    let photo = me.photo || avatarForUser(currentUser);
+    let cover = me.cover || "";
+
+    if (avatarFile) photo = await uploadImageToImgBB(avatarFile);
+    if (coverFile) cover = await uploadImageToImgBB(coverFile);
+
+    await updateProfile(currentUser, { displayName: name, photoURL: photo });
+    await update(ref(db, `users/${currentUser.uid}`), { name, bio, photo, cover });
+
+    editProfileModal.classList.add("hidden");
+  } catch (err) {
+    alert("Lỗi cập nhật hồ sơ: " + err.message);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Lưu thay đổi";
+  }
+};
+
+// --- RENDER TRANG CÁ NHÂN ---
+function renderProfileView() {
+  const uid = viewedProfileUid || currentUser?.uid;
+  if (!uid) return;
+
+  const profile = usersCache[uid] || {
+    name: uid === currentUser?.uid ? (currentUser.displayName || "Người dùng") : "Người dùng",
+    photo: DEFAULT_AVATAR,
+    cover: "",
+    bio: ""
+  };
+
+  const coverEl = document.getElementById("profile-cover");
+  if (profile.cover) {
+    coverEl.style.backgroundImage = `url("${profile.cover}")`;
+  } else {
+    coverEl.style.backgroundImage = "";
+  }
+
+  document.getElementById("profile-avatar").src = profile.photo || DEFAULT_AVATAR;
+  document.getElementById("profile-name").textContent = profile.name || "Người dùng";
+  document.getElementById("profile-bio").textContent =
+    profile.bio || (uid === currentUser?.uid ? "Chưa có tiểu sử. Bấm Chỉnh sửa hồ sơ để thêm." : "Chưa có tiểu sử.");
+
+  // Đếm bài viết của người này
+  const userPostEntries = Object.entries(postsCache)
+    .filter(([, post]) => post.authorId === uid)
+    .sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
+
+  document.getElementById("profile-post-count").textContent = userPostEntries.length;
+
+  // Bạn bè của người này (nếu là mình dùng friendsCache, nếu là người khác đếm từ danh sách user khác nếu có)
+  const friendIds = uid === currentUser?.uid
+    ? Object.keys(friendsCache).filter((id) => friendsCache[id])
+    : [];
+
+  document.getElementById("profile-friend-count").textContent = friendIds.length;
+  document.getElementById("profile-friends-sidebar-count").textContent = friendIds.length;
+
+  const friendsListEl = document.getElementById("profile-friends-list");
+  friendsListEl.innerHTML = "";
+  if (friendIds.length === 0) {
+    friendsListEl.innerHTML = `<li class="empty-state">Chưa có bạn bè hiển thị.</li>`;
+  } else {
+    friendIds.forEach((fid) => {
+      const f = usersCache[fid] || { name: "Người dùng", photo: DEFAULT_AVATAR };
+      const li = document.createElement("li");
+      li.className = "user-item";
+      li.innerHTML = `
+        <div class="user-item-info" onclick="openProfile('${fid}')">
+          <img src="${escapeHtml(f.photo || DEFAULT_AVATAR)}" alt="Avatar">
+          <span>${escapeHtml(f.name || "Người dùng")}</span>
+        </div>
+      `;
+      friendsListEl.appendChild(li);
+    });
+  }
+
+  // Nút hành động trên trang cá nhân
+  const actionsEl = document.getElementById("profile-actions");
+  if (uid === currentUser?.uid) {
+    actionsEl.innerHTML = `<button type="button" class="btn-primary" onclick="openEditProfileModal()">✏️ Chỉnh sửa hồ sơ</button>`;
+  } else {
+    const isFriend = !!friendsCache[uid];
+    actionsEl.innerHTML = `
+      <button type="button" class="${isFriend ? "btn-secondary" : "btn-primary"}" onclick="toggleFriend('${uid}', ${isFriend})">
+        ${isFriend ? "Bạn bè ✓" : "+ Kết bạn"}
+      </button>
+    `;
+  }
+
+  // Danh sách bài viết của người này
+  const profileFeed = document.getElementById("profile-posts-feed");
+  profileFeed.innerHTML = "";
+  if (userPostEntries.length === 0) {
+    profileFeed.innerHTML = `<div class="card empty-state">Chưa có bài viết nào.</div>`;
+  } else {
+    userPostEntries.forEach(([id, post]) => {
+      profileFeed.appendChild(createPostElement(id, post));
+    });
+  }
+}
 
 // --- UPLOAD ẢNH & ĐĂNG BÀI ---
 const postImageInput = document.getElementById("post-image");
@@ -274,17 +498,16 @@ btnPost.onclick = async () => {
 
   try {
     let imageUrl = "";
-    if (file) {
-      imageUrl = await uploadImageToImgBB(file);
-    }
+    if (file) imageUrl = await uploadImageToImgBB(file);
 
-    const displayName = currentUser.displayName || currentUser.email?.split("@")[0] || "Người dùng";
+    const me = usersCache[currentUser.uid] || {};
+    const displayName = me.name || currentUser.displayName || currentUser.email?.split("@")[0] || "Người dùng";
     const newPostRef = push(ref(db, "posts"));
 
     await set(newPostRef, {
       authorId: currentUser.uid,
       authorName: displayName,
-      authorPhoto: avatarForUser(currentUser),
+      authorPhoto: me.photo || avatarForUser(currentUser),
       content,
       imageUrl,
       timestamp: Date.now(),
@@ -303,44 +526,50 @@ btnPost.onclick = async () => {
 };
 
 // --- BẢNG TIN & THẢ TIM ---
-function loadPosts() {
-  const postsRef = ref(db, "posts");
+function createPostElement(id, post) {
+  const authorProfile = usersCache[post.authorId] || {};
+  const authorName = authorProfile.name || post.authorName || "Người dùng";
+  const authorPhoto = authorProfile.photo || post.authorPhoto || DEFAULT_AVATAR;
 
-  onValue(postsRef, (snapshot) => {
-    const feed = document.getElementById("posts-feed");
-    feed.innerHTML = "";
-    const data = snapshot.val();
-    if (!data) return;
+  const likesObj = post.likes || {};
+  const likeCount = Object.keys(likesObj).length;
+  const isLiked = !!(currentUser && likesObj[currentUser.uid]);
+  const dateStr = new Date(post.timestamp || Date.now()).toLocaleString("vi-VN");
 
-    const postIds = Object.keys(data).reverse();
-
-    postIds.forEach((id) => {
-      const post = data[id];
-      const likesObj = post.likes || {};
-      const likeCount = Object.keys(likesObj).length;
-      const isLiked = !!(currentUser && likesObj[currentUser.uid]);
-      const dateStr = new Date(post.timestamp || Date.now()).toLocaleString("vi-VN");
-
-      const postEl = document.createElement("div");
-      postEl.className = "card";
-      postEl.innerHTML = `
-        <div class="post-header">
-          <img src="${post.authorPhoto || DEFAULT_AVATAR}" alt="Avatar">
-          <div>
-            <div class="post-author">${post.authorName || "Người dùng"}</div>
-            <div class="post-time">${dateStr}</div>
-          </div>
+  const postEl = document.createElement("div");
+  postEl.className = "card";
+  postEl.innerHTML = `
+    <div class="post-header">
+      <div class="post-author-link" onclick="openProfile('${escapeHtml(post.authorId || "")}')">
+        <img src="${escapeHtml(authorPhoto)}" alt="Avatar">
+        <div>
+          <div class="post-author">${escapeHtml(authorName)}</div>
+          <div class="post-time">${escapeHtml(dateStr)}</div>
         </div>
-        <div class="post-text">${post.content || ""}</div>
-        ${post.imageUrl ? `<img src="${post.imageUrl}" class="post-img" alt="Ảnh bài viết">` : ""}
-        <div class="post-footer">
-          <button class="btn-secondary" onclick="toggleLike('${id}', ${isLiked})">
-            ${isLiked ? "❤️" : "🤍"} Thích (${likeCount})
-          </button>
-        </div>
-      `;
-      feed.appendChild(postEl);
-    });
+      </div>
+    </div>
+    <div class="post-text">${escapeHtml(post.content || "")}</div>
+    ${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" class="post-img" alt="Ảnh bài viết">` : ""}
+    <div class="post-footer">
+      <button class="btn-secondary" onclick="toggleLike('${id}', ${isLiked})">
+        ${isLiked ? "❤️" : "🤍"} Thích (${likeCount})
+      </button>
+    </div>
+  `;
+  return postEl;
+}
+
+function renderFeed() {
+  const feed = document.getElementById("posts-feed");
+  if (!feed) return;
+  feed.innerHTML = "";
+
+  const entries = Object.entries(postsCache).sort(
+    (a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0)
+  );
+
+  entries.forEach(([id, post]) => {
+    feed.appendChild(createPostElement(id, post));
   });
 }
 
