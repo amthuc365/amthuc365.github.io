@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mạng xã hội mini</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Mạng xã hội mini</h1>
+    <div id="userBox" hidden>
+      <span id="userName"></span>
+      <button id="logoutBtn" type="button">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="authBox" class="card" hidden>
+      <h2 id="authTitle">Đăng nhập</h2>
+      <form id="authForm">
+        <input id="nameInput" type="text" placeholder="Tên hiển thị" maxlength="40" hidden>
+        <input id="emailInput" type="email" placeholder="Email" autocomplete="email" required>
+        <input id="passwordInput" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" minlength="6" required>
+        <button id="authSubmit" type="submit" class="primary">Đăng nhập</button>
+      </form>
+      <button id="toggleAuth" type="button" class="link">Chưa có tài khoản? Đăng ký</button>
+      <button id="resetBtn" type="button" class="link">Quên mật khẩu?</button>
+      <p id="authMsg" class="msg"></p>
+    </section>
+
+    <div id="appBox" hidden>
+      <form id="postForm" class="card">
+        <textarea id="textInput" rows="3" maxlength="2000" placeholder="Bạn đang nghĩ gì?"></textarea>
+        <img id="preview" alt="Ảnh xem trước" hidden>
+        <div class="row">
+          <input id="imageInput" type="file" accept="image/*">
+          <button id="postBtn" type="submit" class="primary">Đăng</button>
+        </div>
+        <p id="postMsg" class="msg"></p>
+      </form>
+      <div id="feed"></div>
+    </div>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
