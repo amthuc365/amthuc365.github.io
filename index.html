@@ -297,6 +297,24 @@
         .feed-card { border-left: 4px solid var(--primary); position: relative; }
         .feed-card.featured { border: 1px solid rgba(236,72,153,0.38); border-left: 5px solid #a855f7; background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(253,242,248,0.94)); }
         .feed-card.highlight-post { animation: pulseHighlight 1.8s ease; }
+        .post-hidden-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+        .card.is-hidden-post {
+            opacity: 0.78;
+            border-style: dashed;
+            border-color: rgba(146, 64, 14, 0.35);
+        }
         @keyframes pulseHighlight {
             0%, 100% { box-shadow: var(--shadow); }
             50% { box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.45); }
@@ -820,6 +838,7 @@
                 <button type="button" class="btn-soft active" id="filter-all">Tất cả</button>
                 <button type="button" class="btn-soft" id="filter-media">Có ảnh</button>
                 <button type="button" class="btn-soft" id="filter-friends">Bạn bè</button>
+                <button type="button" class="btn-soft" id="filter-hidden">Đã ẩn</button>
             </div>
             <div id="feed-container"><div class="loading-text">Đang tải bảng tin Senhong...</div></div>
         </div>
@@ -1680,11 +1699,13 @@
             document.getElementById('filter-all').classList.toggle('active', f === 'all');
             document.getElementById('filter-media').classList.toggle('active', f === 'media');
             document.getElementById('filter-friends').classList.toggle('active', f === 'friends');
+            document.getElementById('filter-hidden').classList.toggle('active', f === 'hidden');
             renderAllPosts();
         }
         document.getElementById('filter-all').onclick = function() { setFeedFilter('all'); };
         document.getElementById('filter-media').onclick = function() { setFeedFilter('media'); };
         document.getElementById('filter-friends').onclick = function() { setFeedFilter('friends'); };
+        document.getElementById('filter-hidden').onclick = function() { setFeedFilter('hidden'); };
         document.getElementById('user-search-input').addEventListener('input', function(e) {
             userQuery = e.target.value.trim().toLowerCase();
             renderFriends();
@@ -1696,6 +1717,13 @@
                 var authorName = getUserName(authorId, post.authorEmail).toLowerCase();
                 var text = (typeof post.text === 'string' ? post.text : '').toLowerCase();
                 var imgs = Array.isArray(post.images) ? post.images : (post.image ? [post.image] : []);
+                var isHidden = Boolean(post.hidden);
+                var isOwner = Boolean(currentUser && authorId === currentUser.uid);
+                if (feedFilter === 'hidden') {
+                    if (!isHidden || !isOwner) return false;
+                } else {
+                    if (isHidden) return false;
+                }
                 if (feedFilter === 'media' && !imgs.length) return false;
                 if (feedFilter === 'friends' && !friendsMap[authorId] && authorId !== (currentUser && currentUser.uid)) return false;
                 if (feedQuery && text.indexOf(feedQuery) === -1 && authorName.indexOf(feedQuery) === -1) return false;
@@ -1704,7 +1732,12 @@
             renderPostsInto(document.getElementById('feed-container'), filteredFeed, true);
             if (currentTab === 'profile') {
                 var uid = viewingUid || currentUser.uid;
-                renderPostsInto(document.getElementById('profile-posts-container'), postsList.filter(function(p) { return (p.authorId || p.uid) === uid; }), false);
+                var isMeProfile = Boolean(currentUser && uid === currentUser.uid);
+                renderPostsInto(document.getElementById('profile-posts-container'), postsList.filter(function(p) {
+                    if ((p.authorId || p.uid) !== uid) return false;
+                    if (!isMeProfile && p.hidden) return false;
+                    return true;
+                }), false);
             }
         }
 
@@ -1738,13 +1771,19 @@
 
                 var card = document.createElement('div');
                 card.id = 'post-' + post.id;
-                card.className = 'card' + (isFeed ? ' feed-card' : '') + (isFeed && idx === 0 ? ' featured' : '');
+                card.className = 'card' + (isFeed ? ' feed-card' : '') + (isFeed && idx === 0 ? ' featured' : '') + (post.hidden ? ' is-hidden-post' : '');
 
                 var header = document.createElement('div'); header.className = 'post-header';
                 var authorRow = document.createElement('div'); authorRow.className = 'author-row'; authorRow.onclick = function() { switchTab('profile', authorId); };
                 var av = document.createElement('img'); av.className = 'avatar-sm'; av.src = getUserAvatar(authorId);
                 var meta = document.createElement('div');
                 var nm = document.createElement('div'); nm.className = 'author-name'; nm.textContent = '@' + getUserName(authorId, post.authorEmail);
+                if (post.hidden) {
+                    var hBadge = document.createElement('span');
+                    hBadge.className = 'post-hidden-badge';
+                    hBadge.textContent = '🙈 Đang ẩn';
+                    nm.appendChild(hBadge);
+                }
                 var tm = document.createElement('div'); tm.className = 'post-time'; tm.textContent = formatTime(post.createdAt || post.timestamp) + (post.updatedAt ? ' · đã sửa' : '');
                 meta.appendChild(nm); meta.appendChild(tm); authorRow.appendChild(av); authorRow.appendChild(meta); header.appendChild(authorRow);
 
@@ -1793,6 +1832,19 @@
                             renderAllPosts();
                         };
                         dropdown.appendChild(editItem);
+
+                        var toggleHideItem = document.createElement('button');
+                        toggleHideItem.type = 'button';
+                        toggleHideItem.className = 'post-menu-item';
+                        toggleHideItem.textContent = post.hidden ? '👁️ Hiện bài viết' : '🙈 Ẩn bài viết';
+                        toggleHideItem.onclick = function() {
+                            openPostMenuId = null;
+                            var nextHidden = !post.hidden;
+                            db.ref('posts/' + post.id).update({ hidden: nextHidden }).then(function() {
+                                showToast(nextHidden ? '🙈 Đã ẩn bài viết khỏi bảng tin' : '👁️ Đã hiện lại bài viết');
+                            });
+                        };
+                        dropdown.appendChild(toggleHideItem);
 
                         var delItem = document.createElement('button');
                         delItem.type = 'button';
